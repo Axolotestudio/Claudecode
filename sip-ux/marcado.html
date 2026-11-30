@@ -1,40 +1,17 @@
 <div class="sip" id="sip">
   <div class="sip-alertas" id="alertas" aria-live="polite"></div>
 
-  <section class="sip-buscador" id="buscador" aria-labelledby="sip-titulo">
+  <section class="sip-buscador" aria-labelledby="sip-titulo">
     <h1 class="sip-titulo" id="sip-titulo">Plantilla y nómina</h1>
     <form class="search" id="form-busqueda" role="search" autocomplete="off">
-      <input class="search__input" id="q" type="search" aria-label="Pregunta o persona" placeholder="Pregunta lo que necesites sobre el personal del IMSS"
-        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias" aria-describedby="q-ayuda">
-      <button class="search__limpiar" id="limpiar" type="button" aria-label="Borrar la búsqueda" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
+      <input class="search__input" id="q" type="search" aria-label="Pregunta, nombre o matrícula" placeholder="Pregunta, nombre o matrícula"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias">
       <button class="search__btn" type="submit" aria-label="Buscar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
       </button>
-      <ul class="sugerencias" id="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
+      <ul class="menu" id="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
     </form>
-    <p class="search__ayuda" id="q-ayuda">Pregunta con tus palabras o escribe un nombre o una matrícula.</p>
-
-    <div class="inicio" id="inicio">
-      <div class="ambito">
-        <div class="campo"><label class="campo__label" for="base-ooad">Mi ámbito</label><select class="select" id="base-ooad"></select></div>
-        <div class="campo"><label class="campo__label" for="base-unidad">Unidad</label><select class="select" id="base-unidad"></select></div>
-      </div>
-      <div class="cifras" id="cifras-inicio"></div>
-      <div class="grupo">
-        <h2 class="grupo__titulo">Preguntas frecuentes</h2>
-        <div class="sugeridas" id="frecuentes"></div>
-      </div>
-      <div class="grupo" id="grupo-recientes" hidden>
-        <h2 class="grupo__titulo">Tus últimas consultas</h2>
-        <div class="sugeridas" id="recientes"></div>
-      </div>
-    </div>
   </section>
 
-  <section class="resultado" id="resultado" hidden aria-labelledby="res-titulo">
-    <div class="entendi" id="entendi"></div>
-    <div id="res-cuerpo"></div>
-  </section>
+  <section class="resultado" id="resultado" hidden aria-labelledby="res-titulo"></section>
 </div>

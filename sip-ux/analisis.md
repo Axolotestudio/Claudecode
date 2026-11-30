@@ -33,15 +33,13 @@ Revisión de escritorio de SIP Web v2.0 (`frontend/index.html` + backend). Sin p
 | 8 | Cifras nacionales escritas a mano | `index.html:246, 263` | Se desfasan al cambiar el corte | v3 calcula todo del mismo conjunto de datos |
 | 9 | Ejemplos en píldoras doradas que parecen alertas; vistas de analista (evolución, «¿los datos cuadran?») mezcladas con las de dirección | `index.html:72, 205-206` | Ruido visual y de contenido | Sugerencias neutras; calidad de datos sale del flujo principal |
 
-## Cómo funciona la maqueta
-- **Buscador** con autocompletado (preguntas, OOAD, unidades, personas; flechas, Enter, Esc).
-- **Respuesta**: frase directa, cifra protagonista, referencia (promedio, mediana, nacional), gráfica top 10, tabla con «Ver las N» y CSV.
-- **Entendí**: ámbito, unidad, perfil y quincena editables; recalculan sin reescribir.
-- **Preguntas relacionadas**: acordeón con respuesta corta in situ y «Abrir como búsqueda». Se generan por tipo: bajar de nivel, comparar (% vacancia), perfil, evolución, costo, sueldos, contratación.
-- **Persona**: matrícula o nombre; sueldo oculto tras «Mostrar sueldo».
-- **Estados**: cargando (esqueleto), sin resultados, «No entendí» con 3 reformulaciones, campo vacío (ayuda en error), alertas flotantes 4 s (CSV, copiar).
-
-Preguntas probadas: las 5 de v2, la de la captura y «¿Cuánto cuesta la nómina de Nuevo León?», «¿Cómo han cambiado las vacantes en el año?», «¿Qué OOAD tienen mayor porcentaje de vacancia?», «¿Qué unidades de Chiapas tienen más vacantes?», «¿Cuántas vacantes hay en el país?», «Vacantes por tipo de unidad», «¿Qué perfiles faltan en Coahuila?».
+## Cómo funciona la maqueta (v4, simplificada)
+- **Inicio:** solo el título y la barra de búsqueda de Cartillas. Al enfocarla aparecen las últimas consultas o 4 sugerencias (opción de menú de Cartillas).
+- **Resultado** en una columna con dos bloques:
+  1. **Card base:** la cifra, una frase y una línea con el ámbito y la quincena. Debajo, una tabla de Cartillas con 5 filas y un solo valor, y «Ver las N», que abre la tabla completa y el CSV.
+  2. **Otras preguntas:** 4 cards de lista; un clic hace la siguiente búsqueda.
+- **Se quitó de la v3, por carga cognitiva:** selectores de ámbito, cifras de portada, preguntas frecuentes, la fila «Entendí» con 5 selects, «Copiar», la referencia de promedio y mediana, la columna lateral, la gráfica y el acordeón.
+- **Componentes:** solo los de Cartillas (barra de búsqueda, opción de menú, card base, card de lista, tabla, botón text, alerta), copiados de la guía; el CSS propio es únicamente de acomodo.
 
 ## Para llevarlo al sistema real
 1. `/api/preguntar` debe devolver, además de filas: interpretación estructurada (métrica, dimensión, orden, filtros), si se truncó y 4–6 preguntas relacionadas (el LLM puede generarlas con la misma llamada).

@@ -240,8 +240,8 @@ function responder(r) {
     const filasC = CONTRATOS.map(([c, s], i) => { const n = Math.round(tot.ocu * s * (1 + (i % 2 ? -.04 : .03))); return { etiqueta: c, valor: n, v: { ocu: n } }; });
     const t = filasC.reduce((a, b) => a + b.valor, 0);
     filasC.forEach(x => x.p = x.valor / t * 100);
-    out.frase = `En ${amb}, <strong>${pct(filasC[0].p)}</strong> del personal${perfilTxt} es de <strong>base</strong>; le sigue temporal con ${pct(filasC[1].p)}.`;
-    out.cifra = [nf(t), 'personas ocupadas'];
+    out.cifra = [pct(filasC[0].p), 'del personal es de base'];
+    out.frase = `Le sigue el personal temporal con ${pct(filasC[1].p)}.`;
     out.ref = `${nf(filasC[1].valor)} personas con contrato temporal; ${nf(filasC[2].valor + filasC[3].valor)} de confianza.`;
     out.columnas = [['Tipo de contratación', x => esc(x.etiqueta)], ['Personas', x => nf(x.valor)], ['% del total', x => pct(x.p)]];
     out.filas = filasC; out.grafica = { fmt: nf };
@@ -252,12 +252,13 @@ function responder(r) {
   if (r.dim === 'tiempo') {
     const s = serieTiempo(f, m), a = s[0].valor, b = s[ULTIMA - 1].valor, d = a ? (b - a) / a * 100 : 0;
     const pico = s.reduce((x, y) => (y.valor > x.valor ? y : x));
-    out.frase = `Cambio en ${METRICAS[m].l}${perfilTxt} ${de(amb)} entre la quincena 1 y la ${ULTIMA} de 2026: <strong>${d >= 0 ? '+' : '−'}${pct(Math.abs(d))}</strong>.`;
-    out.cifra = [fmtValor(m, b), `${METRICAS[m].l} en la quincena ${ULTIMA}`];
+    out.cifra = [`${d >= 0 ? '+' : '−'}${pct(Math.abs(d))}`, `${METRICAS[m].l}${perfilTxt} en el año`];
+    out.frase = `Pasaron de ${fmtValor(m, a)} en la quincena 1 a <strong>${fmtValor(m, b)}</strong> en la quincena ${ULTIMA}, en ${amb}.`;
     out.ref = `Inicio de año: ${fmtValor(m, a)}. Punto más alto: ${fmtValor(m, pico.valor)} en la quincena ${pico.q}.`;
     out.serie = s;
     out.columnas = [['Quincena', x => 'Quincena ' + x.q], ['Autorizadas', x => nf(x.v.aut)], ['Ocupadas', x => nf(x.v.ocu)], ['Vacantes', x => nf(x.v.vac)], ['% vacancia', x => pct(pctVac(x.v))]];
     out.filas = [...s].reverse();
+    out.corta = [s[ULTIMA - 1], s[14], s[9], s[4], s[0]];
     out.titulo = 'Detalle por quincena';
     return out;
   }
@@ -267,23 +268,23 @@ function responder(r) {
     const hijo = f.unidad ? 'perfil' : f.ooad ? 'unidad' : 'ooad';
     const fs = filas(hijo, f, m === 'pct' ? 'vac' : m).sort((a, b) => b.valor - a.valor);
     if (m === 'bruto') {
-      out.frase = `La nómina bruta${perfilTxt} ${de(amb)} en la ${quincena(f.periodo)} fue de <strong>${mdp(tot.bruto)}</strong>.`;
-      out.cifra = [mdp(tot.bruto), 'bruto'];
+      out.cifra = [mdp(tot.bruto), `de nómina bruta${perfilTxt}`];
+      out.frase = `Neto pagado: ${mdp(tot.neto)}.`;
       out.ref = `Impuesto: ${mdp(tot.imp)} · Neto: ${mdp(tot.neto)} · ${pesos(tot.bruto / Math.max(1, tot.ocu))} brutos por persona.${f.ooad ? ` Equivale a ${pct(tot.bruto / nac.bruto * 100)} de la nómina nacional.` : ''}`;
     } else if (m === 'muj') {
-      out.frase = `En ${amb} trabajan <strong>${nf(tot.muj)} mujeres</strong>${perfilTxt}, ${pct(tot.muj / Math.max(1, tot.ocu) * 100)} del personal ocupado.`;
-      out.cifra = [nf(tot.muj), 'mujeres'];
+      out.cifra = [nf(tot.muj), `mujeres${perfilTxt}`];
+      out.frase = `Son ${pct(tot.muj / Math.max(1, tot.ocu) * 100)} del personal ocupado en ${amb}.`;
       out.ref = `Personal ocupado${perfilTxt}: ${nf(tot.ocu)}.`;
     } else {
       const val = m === 'pct' ? pctVac(tot) : tot[m];
       const frases = {
-        vac: `${amb[0].toUpperCase() + amb.slice(1)} tiene <strong>${nf(tot.vac)} plazas vacantes</strong>${perfilTxt}, ${pct(pctVac(tot))} de sus ${nf(tot.aut)} plazas autorizadas.`,
-        ocu: `En ${amb} hay <strong>${nf(tot.ocu)} plazas ocupadas</strong>${perfilTxt} de ${nf(tot.aut)} autorizadas.`,
-        aut: `${amb[0].toUpperCase() + amb.slice(1)} tiene <strong>${nf(tot.aut)} plazas autorizadas</strong>${perfilTxt}: ${nf(tot.ocu)} ocupadas y ${nf(tot.vac)} vacantes.`,
-        pct: `La vacancia${perfilTxt} en ${amb} es de <strong>${pct(pctVac(tot))}</strong>.`
+        vac: `Son ${pct(pctVac(tot))} de las ${nf(tot.aut)} plazas autorizadas en ${amb}.`,
+        ocu: `De ${nf(tot.aut)} plazas autorizadas en ${amb}.`,
+        aut: `${nf(tot.ocu)} ocupadas y ${nf(tot.vac)} vacantes en ${amb}.`,
+        pct: `${nf(tot.vac)} vacantes de ${nf(tot.aut)} plazas en ${amb}.`
       };
       out.frase = frases[m];
-      out.cifra = [fmtValor(m, val), METRICAS[m].l];
+      out.cifra = [fmtValor(m, val), (m === 'pct' ? 'de vacancia' : METRICAS[m].l) + perfilTxt];
       out.ref = (f.ooad || f.perfil != null) ? `Referencia nacional${perfilTxt}: ${pct(pctVac(nac))} de vacancia.` : `Vacancia nacional: ${pct(pctVac(tot))}.`;
     }
     out.titulo = `Detalle por ${DIMS[hijo][0]}`;
@@ -304,15 +305,18 @@ function responder(r) {
   const dentro = r.dim === 'ooad' ? '' : ` en ${amb}`;
   const perfilR = r.dim === 'perfil' ? (f.base ? ' de base' : '') : perfilTxt;
   if (!asc && top.valor === 0) {
-    out.frase = `Ningun${r.dim === 'unidad' ? 'a' : 'o'} de ${r.dim === 'unidad' ? 'las' : 'los'} ${D[1]}${dentro} tiene ${nombreM}${perfilR} en la quincena ${f.periodo}.`;
+    out.cifra = ['0', `${nombreM}${perfilR}`];
+    out.frase = `Ningun${r.dim === 'unidad' ? 'a' : 'o'} de ${r.dim === 'unidad' ? 'las' : 'los'} ${D[1]}${dentro} tiene ${nombreM}${perfilR}.`;
   } else if (m === 'sueldo') {
-    out.frase = `El puesto${perfilTxt} con ${asc ? 'menor' : 'mayor'} sueldo${dentro} es <strong>${esc(top.nombre)}</strong>: <strong>${pesos(top.valor)}</strong> brutos por quincena en promedio.`;
+    out.cifra = [pesos(top.valor), 'brutos por quincena'];
+    out.frase = `<strong>${esc(top.nombre)}</strong> es el puesto${perfilTxt} con ${asc ? 'menor' : 'mayor'} sueldo promedio${dentro}.`;
   } else if (empatados.length > 1) {
-    out.frase = `<strong>${nf(empatados.length)} ${D[1]}</strong>${dentro} empatan con ${cual} ${nombreM}${perfilR}: <strong>${fmtValor(m, top.valor)}</strong> cada ${r.dim === 'unidad' ? 'una' : 'uno'}. Entre ${r.dim === 'unidad' ? 'ellas, la' : 'ellos, el'} de mayor plantilla es <strong>${esc([...empatados].sort((a, b) => b.v.aut - a.v.aut)[0].nombre)}</strong>.`;
+    out.cifra = [nf(empatados.length), `${D[1]} con ${fmtValor(m, top.valor)} ${nombreM}${perfilR}`];
+    out.frase = `Empatan con ${cual} ${nombreM}${dentro}. ${r.dim === 'unidad' ? 'La' : 'El'} de mayor plantilla es <strong>${esc([...empatados].sort((a, b) => b.v.aut - a.v.aut)[0].nombre)}</strong>.`;
   } else {
-    out.frase = `${r.dim === 'unidad' ? 'La unidad' : 'El ' + D[0]} con ${cual} ${nombreM}${perfilR}${dentro} es <strong>${esc(top.nombre)}</strong>, con <strong>${fmtValor(m, top.valor)}</strong>${m === 'vac' ? ` (${pct(pctVac(top.v))} de vacancia)` : ''}.`;
+    out.cifra = [fmtValor(m, top.valor), (m === 'pct' ? 'de vacancia' : METRICAS[m].l) + perfilR];
+    out.frase = `<strong>${esc(top.nombre)}</strong> es ${r.dim === 'unidad' ? 'la unidad' : 'el ' + D[0]} con ${cual} ${nombreM}${dentro}${m === 'vac' ? ` (${pct(pctVac(top.v))} de vacancia)` : ''}.`;
   }
-  out.cifra = [fmtValor(m, top.valor), m === 'sueldo' ? 'promedio quincenal' : METRICAS[m].l];
   const prom = fs.reduce((s, x) => s + x.valor, 0) / fs.length;
   const med = [...fs].sort((a, b) => a.valor - b.valor)[Math.floor(fs.length / 2)].valor;
   out.ref = `Se compararon ${nf(fs.length)} ${D[1]}${dentro}. Promedio: ${fmtValor(m, prom)}; mediana: ${fmtValor(m, med)}.`;
@@ -326,10 +330,7 @@ function responder(r) {
 
 function columnasPara(m, dim, f) {
   const nombre = [DIMS[dim][0][0].toUpperCase() + DIMS[dim][0].slice(1), x => {
-    const sub = x.sub ? `<small>${esc(x.sub)}</small>` : '';
-    if (x.ir) return `<button type="button" class="fila-link" data-ir='${JSON.stringify(x.ir)}'>${esc(x.etiqueta)}</button>${sub}`;
-    if (x.perfil != null && dim === 'perfil') return `<button type="button" class="fila-link" data-perfil="${x.perfil}">${esc(x.etiqueta)}</button>${sub}`;
-    return esc(x.etiqueta) + sub;
+    return esc(x.etiqueta) + (x.sub ? `<small>${esc(x.sub)}</small>` : '');
   }];
   if (m === 'sueldo') return [nombre, ['Personas', x => nf(x.v.ocu)], ['Sueldo promedio', x => pesos(x.valor)]];
   if (m === 'bruto') return [nombre, ['Ocupadas', x => nf(x.v.ocu)], ['Bruto', x => mdp(x.v.bruto)], ['Impuesto', x => mdp(x.v.imp)], ['Neto', x => mdp(x.v.neto)]];
@@ -362,226 +363,144 @@ function relacionadas(r, out) {
   if (r.metrica !== 'bruto') lista.push(`¿Cuánto cuesta la nómina ${en.replace('en el país', 'del país').replace(/^en /, 'de ')}?`);
   if (r.metrica !== 'sueldo') lista.push(`¿Qué puestos ganan menos ${en}?`);
   if (r.metrica !== 'contrato') lista.push(`¿Cuál es el personal por tipo de contratación ${en}?`);
+  if (out.empatados > 1 && r.metrica === 'vac') lista.unshift(`¿Qué unidades ${o ? 'de ' + o.nombre + ' ' : ''}tienen mayor porcentaje de vacancia?`);
   const vista = new Set([norm(r.texto)]);
-  return lista.filter(q => { const k = norm(q); if (vista.has(k)) return false; vista.add(k); return true; }).slice(0, 6);
+  return lista.filter(q => { const k = norm(q); if (vista.has(k)) return false; vista.add(k); return true; }).slice(0, 4);
 }
 
-/* ================= 7. Pintar ================= */
+/* ================= 7. Pintar (solo componentes Cartillas) ================= */
 const $ = id => document.getElementById(id);
 const raiz = $('sip'), q = $('q');
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const ICON = {
   buscar: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
   reloj: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   lugar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
   persona: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>',
-  abajo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   descargar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
-  enlace: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg>',
-  info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
-  cerrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  flecha: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  cerrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
-
-const S = { base: { ooad: '', unidad: '' }, actual: null, out: null, verTodo: false, recientes: [] };
+const SUGERIDAS = ['¿Qué unidades tienen más vacantes?', '¿Qué puestos ganan menos?', '¿Cuánto cuesta la nómina?', '¿Qué OOAD tienen mayor porcentaje de vacancia?'];
+const S = { actual: null, out: null, detalle: false, recientes: [] };
 try { S.recientes = JSON.parse(localStorage.getItem('sip-recientes') || '[]'); } catch (e) { S.recientes = []; }
-try { const b = JSON.parse(localStorage.getItem('sip-ambito') || 'null'); if (b && (b.ooad === '' || ooadPorCve(b.ooad))) S.base = b; } catch (e) { /* sin almacenamiento */ }
 
-function alerta(tipo, titulo, texto) {
+function alerta(titulo, texto) {
   const el = document.createElement('div');
-  el.className = `alert alert--${tipo}`;
-  el.innerHTML = `<span class="alert__icon">${tipo === 'success' ? ICON.ok : ICON.info}</span><div class="alert__text"><strong>${esc(titulo)}</strong><span>${esc(texto)}</span></div><button type="button" class="alert__close" aria-label="Cerrar aviso">${ICON.cerrar}</button>`;
+  el.className = 'alert alert--success';
+  el.innerHTML = `<span class="alert__icon">${ICON.ok}</span><div class="alert__text"><strong>${esc(titulo)}</strong><span>${esc(texto)}</span></div><button type="button" class="alert__close" aria-label="Cerrar aviso">${ICON.cerrar}</button>`;
   el.querySelector('button').onclick = () => el.remove();
   $('alertas').appendChild(el);
   setTimeout(() => el.remove(), 4000);
 }
 
-function grafLinea(s, m) {
-  const w = 720, h = 220, L = 70, R = 16, T = 12, B = 28;
-  const vs = s.map(x => x.valor), lo = Math.min(...vs) * .97, hi = Math.max(...vs) * 1.03;
-  const X = i => L + i * (w - L - R) / (s.length - 1), Y = v => T + (hi - v) * (h - T - B) / (hi - lo || 1);
-  const c1 = css('--color-primary-500'), cg = css('--color-neutral-100');
-  let g = '';
-  for (let k = 0; k <= 3; k++) { const v = lo + (hi - lo) * k / 3; g += `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cg}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(m === 'bruto' ? nf(v / 1e6) + ' M' : m === 'pct' ? nf(v, 1) + '%' : nf(v))}</text>`; }
-  s.forEach((x, i) => { if (i % 4 === 0) g += `<text x="${X(i)}" y="${h - 8}" text-anchor="${i === 0 ? 'start' : 'middle'}">Quincena ${x.q}</text>`; else if (i === s.length - 1) g += `<text x="${X(i)}" y="${h - 8}" text-anchor="end">${x.q}</text>`; });
-  const pts = s.map((x, i) => `${X(i)},${Y(x.valor)}`).join(' ');
-  return `<div class="grafica"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfica de línea por quincena">${g}<polyline points="${pts}" fill="none" stroke="${c1}" stroke-width="2.5"/><circle cx="${X(s.length - 1)}" cy="${Y(s[s.length - 1].valor)}" r="4.5" fill="${c1}"/></svg></div>`;
+function ambitoLinea(f) {
+  const a = ambitoTexto(f).replace(/^el OOAD /, '');
+  return [a[0].toUpperCase() + a.slice(1), f.perfil != null ? PERFILES[f.perfil] : '', f.base ? 'Base' : '', `Quincena ${f.periodo} de 2026`].filter(Boolean).join(' · ');
 }
-function tabla(out) {
-  const lim = S.verTodo ? out.filas.length : Math.min(out.filas.length, out.n || 10);
-  const sortCol = COL_ORDEN[out.metrica];
-  const th = out.columnas.map(([t]) => `<th scope="col"${t === sortCol && out.dimTabla ? ' aria-sort="' + (S.actual.orden === 'asc' ? 'ascending' : 'descending') + '"' : ''}>${esc(t)}</th>`).join('');
-  const nombreTop = out.empatados > 1 ? null : out.filas[0] && out.filas[0].etiqueta;
-  const tb = out.filas.slice(0, lim).map(x => `<tr${x.etiqueta === nombreTop && out.dimTabla && S.actual.orden ? ' class="destacada"' : ''}>${out.columnas.map(([, fn], i) => i === 0 ? `<th scope="row">${fn(x)}</th>` : `<td>${fn(x)}</td>`).join('')}</tr>`).join('');
-  const resto = out.filas.length - lim;
-  return `<div class="tabla-wrap"><table class="table${out.columnas.length === 5 ? ' table--5' : ''}"><caption class="sr-only">${esc(out.titulo)}</caption><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div>
-  <div class="tabla-pie"><span>${S.verTodo || !resto ? `${nf(out.filas.length)} filas` : `Mostrando ${nf(lim)} de ${nf(out.filas.length)}`}</span>
-  <span class="respuesta__acciones">${resto > 0 ? `<button type="button" class="btn btn--text" data-accion="ver-todo">Ver las ${nf(out.filas.length)}</button>` : S.verTodo && out.filas.length > 10 ? `<button type="button" class="btn btn--text" data-accion="ver-menos">Ver solo las primeras 10</button>` : ''}
-  <button type="button" class="btn btn--text" data-accion="csv">${ICON.descargar}Descargar CSV</button></span></div>`;
+function valorCorto(out, x) {
+  if (out.metrica === 'contrato') return pct(x.p);
+  if (out.serie) return fmtValor(out.metrica, x.valor);
+  return out.grafica.fmt(x.valor);
 }
+function etiquetaCorta(out, x) { return out.serie ? `Quincena ${x.q}` : x.etiqueta; }
 
-function opcionesOoad(val) { return '<option value="">Todo el país</option>' + OOADS.map(o => `<option value="${o.cve}"${o.cve === val ? ' selected' : ''}>${o.cve} ${esc(o.nombre)}</option>`).join(''); }
-function opcionesUnidad(ooad, val) {
-  const l = ooad ? ooadPorCve(ooad).unidades : [];
-  return `<option value="">${ooad ? 'Todas las unidades' : 'Elige un OOAD'}</option>` + l.map(u => `<option value="${u.id}"${u.id === val ? ' selected' : ''}>${esc(u.nombre)}</option>`).join('');
+function tablaCorta(out) {
+  const filas = out.corta || out.filas.slice(0, 5);
+  const col = out.serie ? 'Quincena' : out.metrica === 'contrato' ? 'Contratación' : DIMS[out.dimTabla][0][0].toUpperCase() + DIMS[out.dimTabla][0].slice(1);
+  const val = out.metrica === 'contrato' ? '% del personal' : out.cifra[1].split(' ')[0] === 'de' ? '%' : METRICAS[out.metrica].s[0].toUpperCase() + METRICAS[out.metrica].s.slice(1);
+  return `<div class="tabla-wrap"><table class="table"><thead><tr><th scope="col">${esc(col)}</th><th scope="col" class="num">${esc(val)}</th></tr></thead>
+  <tbody>${filas.map(x => `<tr><td>${esc(etiquetaCorta(out, x))}</td><td class="num">${esc(valorCorto(out, x))}</td></tr>`).join('')}</tbody></table></div>`;
 }
-function filtro(id, etiqueta, opciones, deshabilitado) {
-  return `<div class="entendi__filtro"><label for="${id}">${etiqueta}</label><select class="select" id="${id}"${deshabilitado ? ' disabled' : ''}>${opciones}</select></div>`;
+function tablaCompleta(out) {
+  return `<div class="tabla-wrap"><table class="table"><caption class="sr-only">${esc(out.titulo)}</caption><thead><tr>${out.columnas.map(([t], i) => `<th scope="col"${i ? ' class="num"' : ''}>${esc(t)}</th>`).join('')}</tr></thead>
+  <tbody>${out.filas.map(x => `<tr>${out.columnas.map(([, fn], i) => `<td${i ? ' class="num"' : ''}>${fn(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
-
-function describir(r) {
-  if (r.metrica === 'contrato') return 'personal por tipo de contratación';
-  const m = METRICAS[r.metrica].l + (r.f.base ? ' de base' : '');
-  if (r.dim === 'tiempo') return `${m}, quincena por quincena`;
-  if (!r.dim) return `total de ${m}`;
-  return `${DIMS[r.dim][1]} ordenad${r.dim === 'unidad' ? 'a' : 'o'}s por ${METRICAS[r.metrica].s}${r.f.base ? ' de base' : ''}, de ${r.orden === 'asc' ? 'menos a más' : 'más a menos'}`;
-}
-function pintarEntendi(r) {
-  const f = r.f;
-  $('entendi').innerHTML = `<span><strong>Entendí:</strong> ${esc(describir(r))}.</span>
-  <div class="entendi__filtros">
-    ${filtro('f-ooad', 'Ámbito', opcionesOoad(f.ooad))}
-    ${filtro('f-unidad', 'Unidad', opcionesUnidad(f.ooad, f.unidad), !f.ooad)}
-    ${filtro('f-perfil', 'Perfil', '<option value="">Todos los perfiles</option>' + PERFILES.map((p, i) => `<option value="${i}"${f.perfil === i ? ' selected' : ''}>${p}</option>`).join(''))}
-    ${filtro('f-contrato', 'Contratación', `<option value="">Todas</option><option value="base"${f.base ? ' selected' : ''}>Base</option>`, r.metrica === 'contrato')}
-    ${filtro('f-periodo', 'Periodo', Array.from({ length: ULTIMA }, (_, i) => ULTIMA - i).map(n => `<option value="${n}"${f.periodo === n ? ' selected' : ''}>Quincena ${n} de 2026</option>`).join(''), r.dim === 'tiempo')}
-  </div>`;
+function otras(lista) {
+  if (!lista.length) return '';
+  return `<section aria-labelledby="otras-titulo"><h2 class="bloque-titulo" id="otras-titulo">Otras preguntas</h2><div class="otras">${lista.map(t =>
+    `<button type="button" class="card card--list" data-preguntar="${esc(t)}"><span class="card__icon">${ICON.buscar}</span><span class="card__body"><span class="card__title">${esc(t)}</span></span></button>`).join('')}</div></section>`;
 }
 
 function pintarRespuesta() {
   const r = S.actual, out = S.out = responder(r);
-  pintarEntendi(r);
-  const rel = relacionadas(r, out);
-  const cuerpo = out.vacio ? `<section class="card"><h2 class="seccion-titulo" id="res-titulo">Sin resultados</h2><p class="respuesta__ref">No hay datos para esa combinación. Quita el filtro de perfil o cambia el ámbito.</p></section>` : `
-  <div class="layout">
-    <div class="columna">
-      <section class="card" aria-labelledby="res-titulo">
-        <h2 class="sr-only" id="res-titulo">Respuesta</h2>
-        <p class="respuesta__frase">${out.frase}</p>
-        <p class="respuesta__ref">${esc(out.ref)} Fuente: censo de personal y nómina, ${esc(quincena(r.f.periodo))}.</p>
-        <div class="respuesta__acciones"><button type="button" class="btn btn--outlined" data-accion="copiar">${ICON.enlace}Copiar respuesta</button></div>
-      </section>
-      <section class="card" aria-labelledby="det-titulo">
-        <h2 class="seccion-titulo" id="det-titulo">${esc(out.titulo)}</h2>
-        ${out.serie ? grafLinea(out.serie, out.metrica) : ''}
-        ${tabla(out)}
-      </section>
+  if (out.vacio) { $('resultado').innerHTML = `<article class="card card--base"><h2 class="respuesta__frase" id="res-titulo">No hay datos para esa búsqueda.</h2></article>${otras(SUGERIDAS)}`; return; }
+  const total = out.filas.length, plural = out.serie ? 'quincenas' : out.metrica === 'contrato' ? 'tipos de contratación' : DIMS[out.dimTabla][1];
+  $('resultado').innerHTML = `
+  <article class="card card--base" aria-labelledby="res-titulo">
+    <h2 class="respuesta__cifra" id="res-titulo">${esc(out.cifra[0])} <span>${esc(out.cifra[1])}</span></h2>
+    <p class="respuesta__frase">${out.frase}</p>
+    <p class="respuesta__ambito">${esc(ambitoLinea(r.f))}</p>
+    ${S.detalle ? tablaCompleta(out) : tablaCorta(out)}
+    <div class="acciones">
+      ${total > 5 ? `<button type="button" class="btn btn--text" data-accion="detalle" aria-expanded="${S.detalle}">${S.detalle ? 'Ver menos' : `Ver ${out.metrica === 'contrato' ? 'detalle' : `${/^(unidades|quincenas)/.test(plural) ? 'las' : 'los'} ${nf(total)} ${plural}`}`}</button>` : ''}
+      ${S.detalle ? `<button type="button" class="btn btn--text" data-accion="csv">${ICON.descargar}Descargar CSV</button>` : ''}
     </div>
-    <aside class="card relacionadas" aria-labelledby="rel-titulo">
-      <h2 class="seccion-titulo" id="rel-titulo">Preguntas relacionadas</h2>
-      ${rel.map((t, i) => `<div class="rel"><button type="button" class="rel__btn" aria-expanded="false" aria-controls="rel-${i}" data-rel="${esc(t)}">${esc(t)}${ICON.abajo}</button><div class="rel__panel" id="rel-${i}" hidden></div></div>`).join('')}
-    </aside>
-  </div>`;
-  $('res-cuerpo').innerHTML = cuerpo;
+  </article>
+  ${otras(relacionadas(r, out))}`;
 }
 
 function pintarPersona(r) {
-  $('entendi').innerHTML = `<span><strong>Entendí:</strong> buscar ${r.matricula ? 'la matrícula ' + esc(r.matricula) : 'personas con ese nombre'}.</span>`;
   const lista = r.matricula ? PERSONAS.filter(p => p.matricula === r.matricula) : r.personas;
-  if (!lista.length) { $('res-cuerpo').innerHTML = `<section class="card"><h2 class="seccion-titulo" id="res-titulo">No encontramos la matrícula ${esc(r.matricula)}</h2><p class="respuesta__ref">Revisa los dígitos o busca por nombre y apellidos.</p><div class="sugeridas sugeridas--izq">${sugerida(PERSONAS[0].nombre, 'persona')}${sugerida(PERSONAS[1].matricula, 'persona')}</div></section>`; return; }
+  if (!lista.length) { $('resultado').innerHTML = `<article class="card card--base"><h2 class="respuesta__frase" id="res-titulo">No encontramos la matrícula ${esc(r.matricula)}.</h2></article>`; return; }
   if (lista.length > 1) {
-    $('res-cuerpo').innerHTML = `<section class="card"><h2 class="seccion-titulo" id="res-titulo">${nf(lista.length)} personas coinciden</h2><div class="tabla-wrap"><table class="table"><thead><tr><th scope="col">Nombre</th><th scope="col">Matrícula</th><th scope="col">Puesto</th><th scope="col">Unidad</th></tr></thead><tbody>${lista.map(p => `<tr><td><button type="button" class="fila-link" data-matricula="${p.matricula}">${esc(p.nombre)}</button></td><td>${p.matricula}</td><td>${esc(p.puesto)}</td><td>${esc(p.unidad.nombre)}</td></tr>`).join('')}</tbody></table></div></section>`;
+    $('resultado').innerHTML = `<section aria-labelledby="res-titulo"><h2 class="bloque-titulo" id="res-titulo">${nf(lista.length)} personas con ese nombre</h2><div class="otras">${lista.slice(0, 8).map(p =>
+      `<button type="button" class="card card--list" data-preguntar="${p.matricula}"><span class="card__icon">${ICON.persona}</span><span class="card__body"><span class="card__title">${esc(p.nombre)}</span></span></button>`).join('')}</div></section>`;
     return;
   }
-  const p = lista[0], ini = p.nombre.split(' ').slice(0, 2).map(x => x[0]).join('');
-  const relP = [`¿Qué perfiles faltan en ${p.unidad.nombre}?`, `¿Cuántas vacantes de ${PERFILES[p.perfil].toLowerCase()} hay en ${p.unidad.ooad.nombre}?`, `¿Qué puestos ganan menos en ${p.unidad.ooad.nombre}?`];
-  $('res-cuerpo').innerHTML = `<div class="layout"><section class="card" aria-labelledby="res-titulo">
-    <div class="persona"><span class="persona__avatar" aria-hidden="true">${esc(ini)}</span><div>
-      <h2 class="persona__nombre" id="res-titulo">${esc(p.nombre)}</h2>
-      <dl class="datos">
-        <div><dt>Matrícula</dt><dd>${p.matricula}</dd></div><div><dt>Puesto</dt><dd>${esc(p.puesto)}</dd></div>
-        <div><dt>Perfil</dt><dd>${PERFILES[p.perfil]}</dd></div><div><dt>Contratación</dt><dd>${esc(p.contrato)}</dd></div>
-        <div><dt>Unidad</dt><dd><button type="button" class="fila-link" data-ir='${JSON.stringify({ ooad: p.unidad.ooad.cve, unidad: p.unidad.id })}'>${esc(p.unidad.nombre)}</button></dd></div>
-        <div><dt>OOAD</dt><dd>${esc(p.unidad.ooad.nombre)}</dd></div><div><dt>Turno</dt><dd>${esc(p.turno)}</dd></div><div><dt>Antigüedad</dt><dd>${p.antig} años</dd></div>
-      </dl></div></div>
-    <div id="sueldo-persona"><button type="button" class="btn btn--outlined" data-accion="sueldo" aria-expanded="false" aria-controls="sueldo-detalle">Mostrar sueldo</button><div id="sueldo-detalle" hidden></div></div>
-  </section>
-  <aside class="card relacionadas" aria-labelledby="rel-titulo"><h2 class="seccion-titulo" id="rel-titulo">Preguntas relacionadas</h2>
-    ${relP.map((t, i) => `<div class="rel"><button type="button" class="rel__btn" aria-expanded="false" aria-controls="rel-${i}" data-rel="${esc(t)}">${esc(t)}${ICON.abajo}</button><div class="rel__panel" id="rel-${i}" hidden></div></div>`).join('')}
-  </aside></div>`;
-  S.persona = p;
+  const p = S.persona = lista[0];
+  $('resultado').innerHTML = `
+  <article class="card card--base" aria-labelledby="res-titulo">
+    <h2 class="respuesta__cifra" id="res-titulo">${esc(p.nombre)}</h2>
+    <p class="respuesta__frase">${esc(p.puesto)} en <strong>${esc(p.unidad.nombre)}</strong> (${esc(p.unidad.ooad.nombre)}).</p>
+    <p class="respuesta__ambito">Matrícula ${p.matricula} · ${esc(p.contrato)} · ${p.antig} años de antigüedad</p>
+    <div id="sueldo" hidden>${`<div class="tabla-wrap"><table class="table"><thead><tr><th scope="col">Por quincena</th><th scope="col" class="num">Importe</th></tr></thead><tbody><tr><td>Bruto</td><td class="num">${pesos(p.bruto)}</td></tr><tr><td>Neto</td><td class="num">${pesos(p.neto)}</td></tr></tbody></table></div>`}</div>
+    <div class="acciones"><button type="button" class="btn btn--text" data-accion="sueldo" aria-expanded="false" aria-controls="sueldo">Mostrar sueldo</button></div>
+  </article>
+  ${otras([`¿Qué perfiles faltan en ${p.unidad.nombre}?`, `¿Cuántas vacantes de ${PERFILES[p.perfil].toLowerCase()} hay en ${p.unidad.ooad.nombre}?`, `¿Qué puestos ganan menos en ${p.unidad.ooad.nombre}?`, `¿Cuánto cuesta la nómina de ${p.unidad.ooad.nombre}?`])}`;
 }
 
 function pintarNolo(r) {
-  $('entendi').innerHTML = '';
-  const sug = ['¿Cuántas vacantes hay en ' + (S.base.ooad ? ooadPorCve(S.base.ooad).nombre : 'el país') + '?', '¿Qué unidades tienen menos vacantes?', '¿Cuánto cuesta la nómina?'];
-  $('res-cuerpo').innerHTML = `<section class="card" aria-labelledby="res-titulo"><h2 class="seccion-titulo" id="res-titulo">No entendí «${esc(r.texto)}»</h2>
-    <p class="respuesta__ref">Puedo responder sobre plazas, vacantes, personal, nómina, sueldos por puesto, contratación y personas por nombre o matrícula. Prueba así:</p>
-    <div class="sugeridas sugeridas--izq">${sug.map(s => sugerida(s)).join('')}</div></section>`;
+  $('resultado').innerHTML = `<article class="card card--base"><h2 class="respuesta__frase" id="res-titulo">No entendí «${esc(r.texto)}». Prueba con una de estas:</h2></article>${otras(SUGERIDAS)}`;
 }
 
-function sugerida(t, tipo) { return `<button type="button" class="btn btn--outlined" data-preguntar="${esc(t)}">${tipo === 'persona' ? ICON.persona : ICON.buscar}${esc(t)}</button>`; }
-
-/* ---------- Inicio ---------- */
-const FRECUENTES = ['¿Qué unidades tienen menos vacantes?', '¿Qué puestos ganan menos?', 'Vacantes de enfermería por OOAD, las 10 más altas', '¿Cuántas mujeres médicas especialistas hay por OOAD?', 'Personal por tipo de contratación', 'Plazas de base en Jalisco por perfil'];
-function pintarInicio() {
-  $('base-ooad').innerHTML = opcionesOoad(S.base.ooad);
-  $('base-unidad').innerHTML = opcionesUnidad(S.base.ooad, S.base.unidad); $('base-unidad').disabled = !S.base.ooad;
-  const f = { ...S.base, perfil: null, periodo: ULTIMA }, v = sumar(unidadesDe(f), f), nac = sumar(UNIDADES, f);
-  const amb = ambitoTexto(f);
-  const cif = [
-    [nf(v.ocu), 'Plazas ocupadas', `¿Cuánto personal hay en ${amb.replace('el OOAD ', '')}?`],
-    [nf(v.vac), 'Plazas vacantes', `¿Cuántas vacantes hay en ${amb.replace('el OOAD ', '')}?`],
-    [pct(pctVac(v)), f.ooad ? `Vacancia (país ${pct(pctVac(nac))})` : 'Vacancia', `¿Cómo han cambiado las vacantes en ${amb.replace('el OOAD ', '')} en el año?`],
-    [mdp(v.bruto).replace(' millones', ' M'), 'Nómina bruta de la quincena 19', `¿Cuánto cuesta la nómina de ${amb.replace('el OOAD ', '').replace('todo el país', 'todo el país')}?`]
-  ];
-  $('cifras-inicio').innerHTML = cif.map(([a, b, p]) => `<button type="button" class="cifra" data-preguntar="${esc(p)}"><b>${a}</b><span>${esc(b)}</span></button>`).join('');
-  const frec = f.ooad ? [`¿Qué unidades de ${ooadPorCve(f.ooad).nombre} tienen menos vacantes?`, `¿Qué perfiles faltan en ${f.unidad ? U_POR_ID[f.unidad].nombre : ooadPorCve(f.ooad).nombre}?`, ...FRECUENTES.slice(1, 5)] : FRECUENTES;
-  $('frecuentes').innerHTML = frec.map(t => sugerida(t)).join('');
-  $('grupo-recientes').hidden = !S.recientes.length;
-  $('recientes').innerHTML = S.recientes.map(t => `<button type="button" class="btn btn--outlined" data-preguntar="${esc(t)}">${ICON.reloj}${esc(t)}</button>`).join('');
-}
-
-/* ---------- Flujo de búsqueda ---------- */
-let temporizador = null;
-function buscar(texto, opciones = {}) {
+/* ---------- Búsqueda ---------- */
+function buscar(texto) {
   texto = String(texto).trim();
-  const ayuda = $('q-ayuda');
-  if (!texto) { ayuda.textContent = 'Escribe una pregunta, un nombre o una matrícula.'; ayuda.classList.add('es-error'); $('form-busqueda').classList.add('es-error'); q.setAttribute('aria-invalid', 'true'); q.focus(); return; }
-  limpiarError();
-  q.value = texto; cerrarSug(); $('limpiar').hidden = false;
+  if (!texto) { q.focus(); abrirSug(); return; }
+  q.value = texto; cerrarSug();
   S.recientes = [texto, ...S.recientes.filter(x => x !== texto)].slice(0, 5);
   try { localStorage.setItem('sip-recientes', JSON.stringify(S.recientes)); } catch (e) { /* sin almacenamiento */ }
   raiz.classList.add('con-resultado'); $('resultado').hidden = false;
   $('sip-titulo').innerHTML = '<a href="#" data-accion="inicio">Plantilla y nómina</a>';
-  $('entendi').innerHTML = '';
-  $('res-cuerpo').innerHTML = '<section class="card" aria-busy="true"><div class="esqueleto" aria-label="Buscando la respuesta"><i></i><i></i><i></i><i></i></div></section>';
-  clearTimeout(temporizador);
-  temporizador = setTimeout(() => {
-    const r = interpretar(texto, S.base);
-    S.verTodo = false; S.persona = null;
-    if (r.tipo === 'persona') pintarPersona(r);
-    else if (r.tipo === 'nolo') pintarNolo(r);
-    else { S.actual = r; pintarRespuesta(); }
-    if (!opciones.sinScroll) window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    const h = document.getElementById('res-titulo'); if (h && opciones.foco) { h.setAttribute('tabindex', '-1'); h.focus(); }
-  }, opciones.inmediato ? 0 : 450);
+  const r = interpretar(texto, { ooad: '', unidad: '' });
+  S.detalle = false; S.persona = null;
+  if (r.tipo === 'persona') pintarPersona(r);
+  else if (r.tipo === 'nolo') pintarNolo(r);
+  else { S.actual = r; pintarRespuesta(); }
+  window.scrollTo(0, 0);
+  const h = $('res-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
 }
-function limpiarError() { const a = $('q-ayuda'); a.textContent = 'Pregunta con tus palabras o escribe un nombre o una matrícula.'; a.classList.remove('es-error'); $('form-busqueda').classList.remove('es-error'); q.removeAttribute('aria-invalid'); }
 function volverInicio() {
-  raiz.classList.remove('con-resultado'); $('resultado').hidden = true; q.value = ''; $('limpiar').hidden = true;
-  $('sip-titulo').textContent = 'Plantilla y nómina'; pintarInicio(); q.focus();
+  raiz.classList.remove('con-resultado'); $('resultado').hidden = true; $('resultado').innerHTML = '';
+  q.value = ''; $('sip-titulo').textContent = 'Plantilla y nómina'; q.focus();
 }
 
-/* ---------- Autocompletado (combobox) ---------- */
+/* ---------- Autocompletado: opción de menú Cartillas ---------- */
 let sugs = [], activa = -1;
-const BANCO = [
-  ...FRECUENTES, '¿Cuántas vacantes hay en el país?', '¿Qué OOAD tienen mayor porcentaje de vacancia?', '¿Cómo han cambiado las vacantes en el año?', '¿Cuánto cuesta la nómina?',
-  '¿Qué perfiles faltan en el país?', '¿Qué unidades tienen más vacantes de médicos especialistas?', 'Vacantes por tipo de unidad', '¿Qué puestos ganan más?'
-];
+const BANCO = [...SUGERIDAS, '¿Qué unidades tienen menos vacantes?', '¿Cuántas vacantes hay en el país?', '¿Cómo han cambiado las vacantes en el año?', 'Vacantes de enfermería por OOAD', 'Personal por tipo de contratación', '¿Qué perfiles faltan en el país?', 'Vacantes por tipo de unidad'];
 function cerrarSug() { $('sugerencias').hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); activa = -1; }
 function abrirSug() {
   const t = norm(q.value);
-  if (t.length < 2) { cerrarSug(); return; }
-  const marca = s => { const i = norm(s).indexOf(t); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + t.length)) + '</mark>' + esc(s.slice(i + t.length)); };
-  const pregs = BANCO.filter(s => norm(s).includes(t)).slice(0, 4).map(s => ({ t: s, h: marca(s), i: ICON.buscar }));
-  const lugares = OOADS.filter(o => norm(o.nombre).includes(t)).slice(0, 2).map(o => ({ t: `¿Cuántas vacantes hay en ${o.nombre}?`, h: `${marca(o.nombre)}`, i: ICON.lugar, d: 'OOAD' }));
-  const unis = UNIDADES.filter(u => norm(u.nombre).includes(t)).slice(0, 2).map(u => ({ t: `¿Qué perfiles faltan en ${u.nombre}?`, h: marca(u.nombre), i: ICON.lugar, d: 'Unidad' }));
-  const pers = t.length >= 3 ? PERSONAS.filter(p => norm(p.nombre).includes(t) || p.matricula.startsWith(t)).slice(0, 2).map(p => ({ t: p.matricula, h: marca(p.nombre), i: ICON.persona, d: p.matricula })) : [];
-  sugs = [...pregs, ...lugares, ...unis, ...pers].slice(0, 7);
+  if (!t) sugs = (S.recientes.length ? S.recientes.map(x => ({ t: x, h: esc(x), i: ICON.reloj })) : SUGERIDAS.map(x => ({ t: x, h: esc(x), i: ICON.buscar })));
+  else {
+    const pregs = BANCO.filter(s => norm(s).includes(t)).slice(0, 4).map(s => ({ t: s, h: esc(s), i: ICON.buscar }));
+    const lugares = OOADS.filter(o => norm(o.nombre).includes(t)).slice(0, 2).map(o => ({ t: `¿Cuántas vacantes hay en ${o.nombre}?`, h: esc(`Vacantes en ${o.nombre}`), i: ICON.lugar }));
+    const unis = t.length >= 3 ? UNIDADES.filter(u => norm(u.nombre).includes(t)).slice(0, 2).map(u => ({ t: `¿Qué perfiles faltan en ${u.nombre}?`, h: esc(`Vacantes en ${u.nombre}`), i: ICON.lugar })) : [];
+    const pers = t.length >= 3 ? PERSONAS.filter(p => norm(p.nombre).includes(t) || p.matricula.startsWith(t)).slice(0, 2).map(p => ({ t: p.matricula, h: esc(p.nombre), i: ICON.persona })) : [];
+    sugs = [...pregs, ...lugares, ...unis, ...pers].slice(0, 6);
+  }
   if (!sugs.length) { cerrarSug(); return; }
-  $('sugerencias').innerHTML = sugs.map((s, i) => `<li role="option" id="sug-${i}" aria-selected="false" data-i="${i}">${s.i}<span>${s.h}</span>${s.d ? `<small>${esc(s.d)}</small>` : ''}</li>`).join('');
+  $('sugerencias').innerHTML = sugs.map((s, i) => `<li class="menu__op" role="option" id="sug-${i}" aria-selected="false" data-i="${i}">${s.i}<span>${s.h}</span></li>`).join('');
   $('sugerencias').hidden = false; q.setAttribute('aria-expanded', 'true'); activa = -1;
 }
 function moverSug(d) {
@@ -590,92 +509,36 @@ function moverSug(d) {
   [...$('sugerencias').children].forEach((li, i) => li.setAttribute('aria-selected', String(i === activa)));
   q.setAttribute('aria-activedescendant', 'sug-' + activa);
 }
-q.addEventListener('input', () => { $('limpiar').hidden = !q.value; if (q.value) limpiarError(); abrirSug(); });
+q.addEventListener('focus', abrirSug);
+q.addEventListener('input', abrirSug);
 q.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') { e.preventDefault(); moverSug(1); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); moverSug(-1); }
   else if (e.key === 'Escape' && !$('sugerencias').hidden) { e.preventDefault(); cerrarSug(); }
-  else if (e.key === 'Enter' && activa >= 0 && !$('sugerencias').hidden) { e.preventDefault(); buscar(sugs[activa].t, { foco: true }); }
+  else if (e.key === 'Enter' && activa >= 0 && !$('sugerencias').hidden) { e.preventDefault(); buscar(sugs[activa].t); }
 });
 q.addEventListener('blur', () => setTimeout(cerrarSug, 150));
-$('sugerencias').addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); buscar(sugs[+li.dataset.i].t, { foco: true }); } });
-$('form-busqueda').addEventListener('submit', e => { e.preventDefault(); buscar(q.value, { foco: true }); });
-$('limpiar').addEventListener('click', () => { q.value = ''; $('limpiar').hidden = true; cerrarSug(); q.focus(); });
+$('sugerencias').addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); buscar(sugs[+li.dataset.i].t); } });
+$('form-busqueda').addEventListener('submit', e => { e.preventDefault(); buscar(q.value); });
 
-/* ---------- Eventos de la página ---------- */
 function csv() {
-  const out = S.out; if (!out) return;
-  const limpio = h => String(h).replace(/<small>.*?<\/small>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&quot;/g, '"').trim();
+  const out = S.out;
+  const limpio = h => String(h).replace(/<small>.*?<\/small>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
   const lineas = [out.columnas.map(c => c[0]), ...out.filas.map(x => out.columnas.map(c => limpio(c[1](x))))].map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + lineas.join('\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = 'sip-' + norm(S.actual.texto).replace(/\s+/g, '-').slice(0, 40) + '.csv';
   document.body.appendChild(a); a.click(); a.remove();
-  alerta('success', 'Descarga lista', `Se descargaron ${nf(out.filas.length)} filas en CSV.`);
+  alerta('Descarga lista', `Se descargaron ${nf(out.filas.length)} filas.`);
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-preguntar],[data-accion],[data-rel],[data-ir],[data-perfil],[data-matricula],[data-abrir]');
+  const b = e.target.closest('[data-preguntar],[data-accion]');
   if (!b || !raiz.contains(b)) return;
-  const d = b.dataset;
-  if (d.preguntar) { buscar(d.preguntar, { foco: true }); return; }
-  if (d.abrir) { buscar(d.abrir, { foco: true }); return; }
-  if (d.matricula) { buscar(d.matricula, { foco: true, inmediato: true }); return; }
-  if (d.ir) {
-    const ir = JSON.parse(d.ir);
-    const lugar = ir.unidad ? U_POR_ID[ir.unidad].nombre : ooadPorCve(ir.ooad).nombre;
-    buscar(ir.unidad ? `¿Qué perfiles faltan en ${lugar}?` : `¿Qué unidades de ${lugar} tienen más vacantes?`, { foco: true });
-    return;
-  }
-  if (d.perfil) {
-    const f = S.actual.f, lugar = f.unidad ? U_POR_ID[f.unidad].nombre : f.ooad ? ooadPorCve(f.ooad).nombre : null;
-    buscar(lugar ? `¿Cuánto personal de ${PERFILES[+d.perfil].toLowerCase()} hay por puesto en ${lugar}?` : `¿Qué unidades tienen más vacantes de ${PERFILES[+d.perfil].toLowerCase()}?`, { foco: true });
-    return;
-  }
-  if (d.rel) {
-    const abierto = b.getAttribute('aria-expanded') === 'true', panel = $(b.getAttribute('aria-controls'));
-    b.setAttribute('aria-expanded', String(!abierto)); panel.hidden = abierto;
-    if (!abierto && !panel.innerHTML) {
-      const r = interpretar(d.rel, S.base);
-      if (r.tipo !== 'consulta') { panel.innerHTML = `<button type="button" class="btn btn--text" data-abrir="${esc(d.rel)}">Abrir como búsqueda${ICON.flecha}</button>`; return; }
-      const o = responder(r);
-      const top = (o.filas || []).slice(0, 3);
-      panel.innerHTML = `<p>${o.frase}</p>${top.length && o.dimTabla ? `<ol>${top.map(x => `<li>${esc(x.etiqueta)}: ${esc(o.grafica ? o.grafica.fmt(x.valor) : nf(x.valor))}</li>`).join('')}</ol>` : ''}<button type="button" class="btn btn--text" data-abrir="${esc(d.rel)}">Abrir como búsqueda${ICON.flecha}</button>`;
-    }
-    return;
-  }
-  const a = d.accion;
+  if (b.dataset.preguntar) { buscar(b.dataset.preguntar); return; }
+  const a = b.dataset.accion;
   if (a === 'inicio') { e.preventDefault(); volverInicio(); }
-  else if (a === 'ver-todo') { S.verTodo = true; pintarRespuesta(); }
-  else if (a === 'ver-menos') { S.verTodo = false; pintarRespuesta(); }
+  else if (a === 'detalle') { S.detalle = !S.detalle; pintarRespuesta(); const d = raiz.querySelector('[data-accion="detalle"]'); if (d) d.focus(); }
   else if (a === 'csv') csv();
-  else if (a === 'copiar') {
-    const t = `${S.actual.texto}\n${$('res-cuerpo').querySelector('.respuesta__frase').textContent}\n${S.out.ref}`;
-    const ok = () => alerta('success', 'Respuesta copiada', 'Puedes pegarla en un correo o documento.');
-    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, ok); else ok();
-  } else if (a === 'sueldo') {
-    const p = S.persona, det = $('sueldo-detalle'), abierto = b.getAttribute('aria-expanded') === 'true';
-    b.setAttribute('aria-expanded', String(!abierto)); b.textContent = abierto ? 'Mostrar sueldo' : 'Ocultar sueldo'; det.hidden = abierto;
-    if (!abierto) det.innerHTML = `<dl class="datos"><div><dt>Bruto por quincena</dt><dd>${pesos(p.bruto)}</dd></div><div><dt>Impuesto</dt><dd>${pesos(p.bruto * .22)}</dd></div><div><dt>Neto por quincena</dt><dd>${pesos(p.neto)}</dd></div><div><dt>Promedio del puesto</dt><dd>${pesos(SUELDO[p.perfil])}</dd></div></dl>`;
-  }
+  else if (a === 'sueldo') { const abierto = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!abierto)); b.textContent = abierto ? 'Mostrar sueldo' : 'Ocultar sueldo'; $('sueldo').hidden = abierto; }
 });
-document.addEventListener('change', e => {
-  const id = e.target.id;
-  if (id === 'base-ooad' || id === 'base-unidad') {
-    if (id === 'base-ooad') { S.base = { ooad: e.target.value, unidad: '' }; } else S.base.unidad = e.target.value;
-    try { localStorage.setItem('sip-ambito', JSON.stringify(S.base)); } catch (x) { /* sin almacenamiento */ }
-    pintarInicio(); $(id).focus();
-    return;
-  }
-  if (!S.actual || !/^f-/.test(id)) return;
-  const f = S.actual.f, v = e.target.value;
-  if (id === 'f-ooad') { f.ooad = v; f.unidad = ''; if (S.actual.dim === 'ooad' && v) S.actual.dim = 'unidad'; if (S.actual.dim === 'unidad' && !v) {/* sigue nacional */} }
-  if (id === 'f-unidad') { f.unidad = v; if (v && S.actual.dim === 'unidad') S.actual.dim = 'perfil'; }
-  if (id === 'f-perfil') f.perfil = v === '' ? null : +v;
-  if (id === 'f-periodo') f.periodo = +v;
-  if (id === 'f-contrato') f.base = v === 'base';
-  S.verTodo = false; pintarRespuesta();
-  const el = $(id); if (el) el.focus();
-});
-
-pintarInicio();
 })();
