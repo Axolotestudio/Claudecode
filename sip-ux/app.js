@@ -378,6 +378,9 @@ const ICON = {
   persona: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>',
   descargar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
   ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg>',
+  pregunta: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01"/></svg>',
+  grafica: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
+  chevron: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   cerrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 const SUGERIDAS = ['¿Qué unidades tienen más vacantes?', '¿Qué puestos ganan menos?', '¿Cuánto cuesta la nómina?', '¿Qué OOAD tienen mayor porcentaje de vacancia?'];
@@ -415,52 +418,68 @@ function tablaCompleta(out) {
   return `<div class="tabla-wrap"><table class="table"><caption class="sr-only">${esc(out.titulo)}</caption><thead><tr>${out.columnas.map(([t], i) => `<th scope="col"${i ? ' class="num"' : ''}>${esc(t)}</th>`).join('')}</tr></thead>
   <tbody>${out.filas.map(x => `<tr>${out.columnas.map(([, fn], i) => `<td${i ? ' class="num"' : ''}>${fn(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
-function otras(lista) {
+function tipoDe(t) {
+  const n = norm(t);
+  if (/porcentaje/.test(n)) return 'Comparar % de vacancia';
+  if (/cambiado/.test(n)) return 'Evolución en el año';
+  if (/nomina/.test(n)) return 'Costo de nómina';
+  if (/ganan/.test(n)) return 'Sueldos por puesto';
+  if (/contratacion/.test(n)) return 'Tipo de contratación';
+  if (/perfiles faltan|unidades de/.test(n)) return 'Bajar de nivel';
+  if (/enfermeria|especialistas|paramedic|perfil/.test(n)) return 'Por perfil';
+  return 'Consulta';
+}
+function cabeza(icono, titulo, conteo, id) {
+  return `<div class="card__head"><span class="card__tile">${icono}</span><h2 class="card__head-title"${id ? ` id="${id}"` : ''}>${titulo}</h2>${conteo != null ? `<span class="card__count">${conteo}</span>` : ''}</div>`;
+}
+function otras(lista, titulo = 'Otras preguntas') {
   if (!lista.length) return '';
-  return `<section aria-labelledby="otras-titulo"><h2 class="bloque-titulo" id="otras-titulo">Otras preguntas</h2><div class="otras">${lista.map(t =>
-    `<button type="button" class="card card--list" data-preguntar="${esc(t)}"><span class="card__icon">${ICON.buscar}</span><span class="card__body"><span class="card__title">${esc(t)}</span></span></button>`).join('')}</div></section>`;
+  return `<section class="card card--base" aria-labelledby="otras-titulo">${cabeza(ICON.pregunta, esc(titulo), lista.length, 'otras-titulo')}
+  <div class="filas">${lista.map(t => `<button type="button" class="fila" data-preguntar="${esc(t)}">${ICON.buscar}<span class="fila__body"><span class="fila__title">${esc(t)}</span><span class="fila__sub">${esc(tipoDe(t))}</span></span>${ICON.chevron}</button>`).join('')}</div></section>`;
 }
 
 function pintarRespuesta() {
   const r = S.actual, out = S.out = responder(r);
-  if (out.vacio) { $('resultado').innerHTML = `<article class="card card--base"><h2 class="respuesta__frase" id="res-titulo">No hay datos para esa búsqueda.</h2></article>${otras(SUGERIDAS)}`; return; }
+  if (out.vacio) { $('resultado').innerHTML = `<section class="card card--base">${cabeza(ICON.grafica, 'No hay datos para esa búsqueda', null, 'res-titulo')}</section>${otras(SUGERIDAS, 'Prueba con')}`; return; }
   const total = out.filas.length, plural = out.serie ? 'quincenas' : out.metrica === 'contrato' ? 'tipos de contratación' : DIMS[out.dimTabla][1];
   $('resultado').innerHTML = `
-  <article class="card card--base" aria-labelledby="res-titulo">
-    <h2 class="respuesta__cifra" id="res-titulo">${esc(out.cifra[0])} <span>${esc(out.cifra[1])}</span></h2>
-    <p class="respuesta__frase">${out.frase}</p>
-    <p class="respuesta__ambito">${esc(ambitoLinea(r.f))}</p>
+  <section class="card card--base" aria-labelledby="res-titulo">
+    ${cabeza(ICON.grafica, esc(r.texto), `${nf(total)} ${plural}`, 'res-titulo')}
+    <div class="fila fila--dato"><span class="fila__body">
+      <span class="fila__title">${esc(out.cifra[0])} <span>${esc(out.cifra[1])}</span></span>
+      <span class="fila__sub">${out.frase}</span>
+      <span class="fila__sub">${esc(ambitoLinea(r.f))}</span>
+    </span></div>
     ${S.detalle ? tablaCompleta(out) : tablaCorta(out)}
     <div class="acciones">
       ${total > 5 ? `<button type="button" class="btn btn--text" data-accion="detalle" aria-expanded="${S.detalle}">${S.detalle ? 'Ver menos' : `Ver ${out.metrica === 'contrato' ? 'detalle' : `${/^(unidades|quincenas)/.test(plural) ? 'las' : 'los'} ${nf(total)} ${plural}`}`}</button>` : ''}
       ${S.detalle ? `<button type="button" class="btn btn--text" data-accion="csv">${ICON.descargar}Descargar CSV</button>` : ''}
     </div>
-  </article>
+  </section>
   ${otras(relacionadas(r, out))}`;
 }
 
 function pintarPersona(r) {
   const lista = r.matricula ? PERSONAS.filter(p => p.matricula === r.matricula) : r.personas;
-  if (!lista.length) { $('resultado').innerHTML = `<article class="card card--base"><h2 class="respuesta__frase" id="res-titulo">No encontramos la matrícula ${esc(r.matricula)}.</h2></article>`; return; }
+  if (!lista.length) { $('resultado').innerHTML = `<section class="card card--base">${cabeza(ICON.persona, `No encontramos la matrícula ${esc(r.matricula)}`, null, 'res-titulo')}</section>`; return; }
   if (lista.length > 1) {
-    $('resultado').innerHTML = `<section aria-labelledby="res-titulo"><h2 class="bloque-titulo" id="res-titulo">${nf(lista.length)} personas con ese nombre</h2><div class="otras">${lista.slice(0, 8).map(p =>
-      `<button type="button" class="card card--list" data-preguntar="${p.matricula}"><span class="card__icon">${ICON.persona}</span><span class="card__body"><span class="card__title">${esc(p.nombre)}</span></span></button>`).join('')}</div></section>`;
+    $('resultado').innerHTML = `<section class="card card--base" aria-labelledby="res-titulo">${cabeza(ICON.persona, 'Personas con ese nombre', nf(lista.length), 'res-titulo')}<div class="filas">${lista.slice(0, 8).map(p =>
+      `<button type="button" class="fila" data-preguntar="${p.matricula}">${ICON.persona}<span class="fila__body"><span class="fila__title">${esc(p.nombre)}</span><span class="fila__sub">${esc(p.puesto)} · ${esc(p.unidad.nombre)}</span></span>${ICON.chevron}</button>`).join('')}</div></section>`;
     return;
   }
   const p = S.persona = lista[0];
   $('resultado').innerHTML = `
-  <article class="card card--base" aria-labelledby="res-titulo">
-    <h2 class="respuesta__cifra" id="res-titulo">${esc(p.nombre)}</h2>
-    <p class="respuesta__frase">${esc(p.puesto)} en <strong>${esc(p.unidad.nombre)}</strong> (${esc(p.unidad.ooad.nombre)}).</p>
-    <p class="respuesta__ambito">Matrícula ${p.matricula} · ${esc(p.contrato)} · ${p.antig} años de antigüedad</p>
+  <section class="card card--base" aria-labelledby="res-titulo">
+    ${cabeza(ICON.persona, esc(p.nombre), null, 'res-titulo')}
+    <div class="fila"><span class="fila__body"><span class="fila__title">${esc(p.puesto)}</span><span class="fila__sub">${esc(p.unidad.nombre)} · ${esc(p.unidad.ooad.nombre)}</span><span class="fila__sub">Matrícula ${p.matricula} · ${esc(p.contrato)} · ${p.antig} años de antigüedad</span></span></div>
     <div id="sueldo" hidden>${`<div class="tabla-wrap"><table class="table"><thead><tr><th scope="col">Por quincena</th><th scope="col" class="num">Importe</th></tr></thead><tbody><tr><td>Bruto</td><td class="num">${pesos(p.bruto)}</td></tr><tr><td>Neto</td><td class="num">${pesos(p.neto)}</td></tr></tbody></table></div>`}</div>
     <div class="acciones"><button type="button" class="btn btn--text" data-accion="sueldo" aria-expanded="false" aria-controls="sueldo">Mostrar sueldo</button></div>
-  </article>
+  </section>
   ${otras([`¿Qué perfiles faltan en ${p.unidad.nombre}?`, `¿Cuántas vacantes de ${PERFILES[p.perfil].toLowerCase()} hay en ${p.unidad.ooad.nombre}?`, `¿Qué puestos ganan menos en ${p.unidad.ooad.nombre}?`, `¿Cuánto cuesta la nómina de ${p.unidad.ooad.nombre}?`])}`;
 }
 
 function pintarNolo(r) {
-  $('resultado').innerHTML = `<article class="card card--base"><h2 class="respuesta__frase" id="res-titulo">No entendí «${esc(r.texto)}». Prueba con una de estas:</h2></article>${otras(SUGERIDAS)}`;
+  $('resultado').innerHTML = `<section class="card card--base">${cabeza(ICON.pregunta, `No entendí «${esc(r.texto)}»`, null, 'res-titulo')}</section>${otras(SUGERIDAS, 'Prueba con')}`;
 }
 
 /* ---------- Búsqueda ---------- */
