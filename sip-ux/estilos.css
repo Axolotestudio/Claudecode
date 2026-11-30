@@ -62,7 +62,7 @@
 .grupo__titulo { margin: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-neutral-600); }
 .sugeridas { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 
-/* Botón-sugerencia: estilo outlined de Cartillas en píldora */
+/* Botones Cartillas */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 40px; padding: 8px 20px; border: 0; border-radius: var(--radius-md);
   font: var(--font-weight-regular) var(--font-size-sm)/18px var(--font-family); cursor: pointer; background: transparent; text-align: left; }
 .btn svg { width: 20px; height: 20px; flex: none; }
@@ -175,7 +175,6 @@
   .sip.con-resultado .search { flex-basis: 100%; }
   .entendi__filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .entendi__filtro .select { width: 100%; }
-  .grafica--barras { display: none; }
   .table th, .table td, .table tbody th { white-space: normal; }
   .table--5 :is(th, td):nth-child(2), .table--5 :is(th, td):nth-child(3) { display: none; }
 }

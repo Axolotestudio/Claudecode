@@ -244,7 +244,7 @@ function responder(r) {
     out.cifra = [nf(t), 'personas ocupadas'];
     out.ref = `${nf(filasC[1].valor)} personas con contrato temporal; ${nf(filasC[2].valor + filasC[3].valor)} de confianza.`;
     out.columnas = [['Tipo de contratación', x => esc(x.etiqueta)], ['Personas', x => nf(x.valor)], ['% del total', x => pct(x.p)]];
-    out.filas = filasC; out.grafica = { filas: filasC, fmt: nf };
+    out.filas = filasC; out.grafica = { fmt: nf };
     out.titulo = 'Personal por tipo de contratación';
     return out;
   }
@@ -286,8 +286,8 @@ function responder(r) {
       out.cifra = [fmtValor(m, val), METRICAS[m].l];
       out.ref = (f.ooad || f.perfil != null) ? `Referencia nacional${perfilTxt}: ${pct(pctVac(nac))} de vacancia.` : `Vacancia nacional: ${pct(pctVac(tot))}.`;
     }
-    out.titulo = `Desglose por ${DIMS[hijo][0]}`;
-    out.dimTabla = hijo; out.filas = fs; out.columnas = columnasPara(m, hijo, f); out.grafica = { filas: fs.slice(0, 10), fmt: x => fmtValor(m === 'pct' ? 'vac' : m, x) };
+    out.titulo = `Detalle por ${DIMS[hijo][0]}`;
+    out.dimTabla = hijo; out.filas = fs; out.columnas = columnasPara(m, hijo, f); out.grafica = { fmt: x => fmtValor(m === 'pct' ? 'vac' : m, x) };
     return out;
   }
 
@@ -319,7 +319,7 @@ function responder(r) {
   out.titulo = `Detalle por ${D[0]}`;
   out.dimTabla = r.dim; out.filas = fs; out.empatados = empatados.length;
   out.columnas = columnasPara(m, r.dim, f);
-  out.grafica = { filas: fs.slice(0, r.n || 10), fmt: x => fmtValor(m, x) };
+  out.grafica = { fmt: x => fmtValor(m, x) };
   out.n = r.n;
   return out;
 }
@@ -397,17 +397,6 @@ function alerta(tipo, titulo, texto) {
   setTimeout(() => el.remove(), 4000);
 }
 
-function grafBarras(g) {
-  const w = 720, fila = 30, L = 260, R = 120, h = g.filas.length * fila + 8;
-  const max = Math.max(...g.filas.map(x => x.valor), 1);
-  const c1 = css('--color-primary-500'), cf = css('--color-neutral-100');
-  const barras = g.filas.map((x, i) => {
-    const y = 4 + i * fila, bw = Math.max(2, (w - L - R) * x.valor / max);
-    const et = x.etiqueta.length > 36 ? x.etiqueta.slice(0, 35) + '…' : x.etiqueta;
-    return `<text x="${L - 10}" y="${y + 19}" text-anchor="end">${esc(et)}</text><rect x="${L}" y="${y + 6}" width="${w - L - R}" height="16" rx="3" fill="${cf}"/><rect x="${L}" y="${y + 6}" width="${bw}" height="16" rx="3" fill="${c1}"/><text x="${L + bw + 8}" y="${y + 19}">${esc(g.fmt(x.valor))}</text>`;
-  }).join('');
-  return `<div class="grafica grafica--barras"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfica de barras de los primeros ${g.filas.length} resultados">${barras}</svg></div>`;
-}
 function grafLinea(s, m) {
   const w = 720, h = 220, L = 70, R = 16, T = 12, B = 28;
   const vs = s.map(x => x.valor), lo = Math.min(...vs) * .97, hi = Math.max(...vs) * 1.03;
@@ -415,7 +404,7 @@ function grafLinea(s, m) {
   const c1 = css('--color-primary-500'), cg = css('--color-neutral-100');
   let g = '';
   for (let k = 0; k <= 3; k++) { const v = lo + (hi - lo) * k / 3; g += `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cg}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(m === 'bruto' ? nf(v / 1e6) + ' M' : m === 'pct' ? nf(v, 1) + '%' : nf(v))}</text>`; }
-  s.forEach((x, i) => { if (i % 4 === 0 || i === s.length - 1) g += `<text x="${X(i)}" y="${h - 8}" text-anchor="middle">Quincena ${x.q}</text>`; });
+  s.forEach((x, i) => { if (i % 4 === 0) g += `<text x="${X(i)}" y="${h - 8}" text-anchor="${i === 0 ? 'start' : 'middle'}">Quincena ${x.q}</text>`; else if (i === s.length - 1) g += `<text x="${X(i)}" y="${h - 8}" text-anchor="end">${x.q}</text>`; });
   const pts = s.map((x, i) => `${X(i)},${Y(x.valor)}`).join(' ');
   return `<div class="grafica"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfica de línea por quincena">${g}<polyline points="${pts}" fill="none" stroke="${c1}" stroke-width="2.5"/><circle cx="${X(s.length - 1)}" cy="${Y(s[s.length - 1].valor)}" r="4.5" fill="${c1}"/></svg></div>`;
 }
@@ -455,6 +444,7 @@ function pintarEntendi(r) {
     ${filtro('f-ooad', 'Ámbito', opcionesOoad(f.ooad))}
     ${filtro('f-unidad', 'Unidad', opcionesUnidad(f.ooad, f.unidad), !f.ooad)}
     ${filtro('f-perfil', 'Perfil', '<option value="">Todos los perfiles</option>' + PERFILES.map((p, i) => `<option value="${i}"${f.perfil === i ? ' selected' : ''}>${p}</option>`).join(''))}
+    ${filtro('f-contrato', 'Contratación', `<option value="">Todas</option><option value="base"${f.base ? ' selected' : ''}>Base</option>`, r.metrica === 'contrato')}
     ${filtro('f-periodo', 'Periodo', Array.from({ length: ULTIMA }, (_, i) => ULTIMA - i).map(n => `<option value="${n}"${f.periodo === n ? ' selected' : ''}>Quincena ${n} de 2026</option>`).join(''), r.dim === 'tiempo')}
   </div>`;
 }
@@ -604,7 +594,7 @@ q.addEventListener('input', () => { $('limpiar').hidden = !q.value; if (q.value)
 q.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') { e.preventDefault(); moverSug(1); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); moverSug(-1); }
-  else if (e.key === 'Escape') { cerrarSug(); }
+  else if (e.key === 'Escape' && !$('sugerencias').hidden) { e.preventDefault(); cerrarSug(); }
   else if (e.key === 'Enter' && activa >= 0 && !$('sugerencias').hidden) { e.preventDefault(); buscar(sugs[activa].t, { foco: true }); }
 });
 q.addEventListener('blur', () => setTimeout(cerrarSug, 150));
@@ -682,6 +672,7 @@ document.addEventListener('change', e => {
   if (id === 'f-unidad') { f.unidad = v; if (v && S.actual.dim === 'unidad') S.actual.dim = 'perfil'; }
   if (id === 'f-perfil') f.perfil = v === '' ? null : +v;
   if (id === 'f-periodo') f.periodo = +v;
+  if (id === 'f-contrato') f.base = v === 'base';
   S.verTodo = false; pintarRespuesta();
   const el = $(id); if (el) el.focus();
 });
