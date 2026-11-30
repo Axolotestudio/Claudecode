@@ -354,6 +354,25 @@ button.fila:focus-visible { outline: 2px solid var(--color-primary-300); outline
 .alert__close svg { width: 10px; height: 10px; }
 .alert--success { background: var(--color-success-50); border-color: var(--color-success-500); color: var(--color-success-500); }
 
+/* ---------- Inicio de la directora: qué atender hoy y preguntas de su cargo ---------- */
+.inicio-cargo { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-5); max-width: 760px; }
+.sip.con-resultado .inicio-cargo { display: none; }
+.alertas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); padding-top: var(--space-2); }
+@media (max-width: 720px) { .alertas { grid-template-columns: minmax(0, 1fr); } }
+.alerta { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: var(--radius-lg); background: var(--color-surface); border: 1px solid var(--color-neutral-100); text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.alerta:hover { border-color: var(--color-primary-500); }
+.alerta:focus-visible { outline: 2px solid var(--color-primary-300); outline-offset: 2px; }
+.alerta b { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.alerta > span:not(.pill) { font-size: var(--font-size-sm); line-height: 18px; color: var(--color-neutral-700); }
+.alerta small { font-size: var(--font-size-xs); line-height: 16px; color: var(--color-neutral-600); }
+.pill { align-self: flex-start; padding: 2px 8px; border-radius: var(--radius-pill); font-size: var(--font-size-xs); line-height: 16px; background: var(--color-neutral-100); color: var(--color-neutral-700); }
+.pill.ok { background: var(--color-primary-50); color: var(--color-primary-600); }
+.pill.bad { background: var(--color-error-50); color: var(--color-error-700); }
+.comp { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: var(--font-size-sm); line-height: 18px; color: var(--color-neutral-700); }
+.comp .pill { display: inline-block; align-self: auto; margin-left: 4px; }
+.como { display: flex; flex-direction: column; gap: 4px; margin: 0; padding-top: 8px; border-top: 1px solid var(--color-neutral-100); font-size: var(--font-size-xs); line-height: 16px; color: var(--color-neutral-600); }
+.card__count { font-size: var(--font-size-sm); color: var(--color-cornflower-600); }
+
   </style>
 </head>
 <body>
@@ -395,6 +414,17 @@ button.fila:focus-visible { outline: 2px solid var(--color-primary-300); outline
       </button>
       <ul class="menu" id="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
     </form>
+  </section>
+
+  <section class="inicio-cargo" id="inicio-cargo" aria-label="Qué atender hoy">
+    <article class="card card--base" aria-labelledby="cargo-titulo">
+      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><h2 class="card__head-title" id="cargo-titulo">Qué atender hoy</h2><span class="card__count" id="cargo-cambios"></span></div>
+      <div class="alertas" id="alertas-cargo"></div>
+    </article>
+    <article class="card card--base" aria-labelledby="frec-titulo">
+      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01"/></svg></span><h2 class="card__head-title" id="frec-titulo">Preguntas frecuentes de su cargo</h2></div>
+      <div class="filas" id="frec"></div>
+    </article>
   </section>
 
   <section class="resultado" id="resultado" hidden aria-labelledby="res-titulo"></section>
@@ -771,6 +801,36 @@ function relacionadas(r, out) {
 }
 
 /* ================= 7. Pintar (solo componentes Cartillas) ================= */
+function comparativo(r, out) {
+  const f = r.f, m = r.metrica, p = f.periodo || ULTIMA;
+  if (!['vac', 'ocu', 'bruto'].includes(m) || p < 2) return '';
+  let cur, prev;
+  if (out.dimTabla === 'unidad' && out.filas && out.filas[0] && out.filas[0].ir) {
+    const u = U_POR_ID[out.filas[0].id];
+    cur = valores(u, { ...f, periodo: p })[m]; prev = valores(u, { ...f, periodo: p - 1 })[m];
+  } else if (!r.dim) {
+    const t = unidadesDe(f); cur = sumar(t, { ...f, periodo: p })[m]; prev = sumar(t, { ...f, periodo: p - 1 })[m];
+  } else return '';
+  const d = cur - prev, nac = pctVac(sumar(UNIDADES, { periodo: p }));
+  const cambio = m === 'bruto' ? `${d >= 0 ? '▲ +' : '▼ −'}${mdp(Math.abs(d))}` : `${d >= 0 ? '▲ +' : '▼ −'}${nf(Math.abs(d))}`;
+  const tono = (m === 'bruto' ? d > 0 : d > 0) ? 'bad' : 'ok';
+  return `<div class="comp"><span>Quincena anterior: <b>${m === 'bruto' ? mdp(prev) : nf(prev)}</b> <span class="pill ${tono}">${cambio}</span></span>${m === 'vac' || m === 'ocu' ? `<span>Nacional: <b>${pct(nac)}</b> de vacancia</span>` : ''}</div>`;
+}
+function alertasCargo() {
+  const p = ULTIMA, todas = { periodo: p }, ant = { periodo: p - 1 };
+  const vac = pctVac(sumar(UNIDADES, todas)), vacAnt = pctVac(sumar(UNIDADES, ant));
+  const d = vac - vacAnt;
+  const enf = filas('ooad', { ooad: '', unidad: '', perfil: 0, periodo: p }, 'vac').sort((a, b) => b.valor - a.valor)[0];
+  const bruto = sumar(UNIDADES, todas).bruto, brutoAnt = sumar(UNIDADES, ant).bruto;
+  const alertas = [
+    { q: '¿Qué OOAD tienen mayor porcentaje de vacancia?', tono: Math.abs(d) < .05 ? 'ok' : d > 0 ? 'bad' : 'ok', etq: Math.abs(d) < .05 ? 'Sin cambio' : d > 0 ? 'Subió' : 'Bajó', num: pct(vac), desc: 'Vacancia nacional', sub: `${d >= 0 ? '+' : '−'}${nf(Math.abs(d), 2)} puntos frente a la quincena ${p - 1}. Ver qué OOAD explican el cambio →` },
+    { q: `¿Qué unidades de ${enf.nombre} tienen más vacantes?`, tono: 'bad', etq: 'Concentrado', num: nf(enf.valor), desc: 'Vacantes de enfermería', sub: `${enf.nombre} concentra la mayor cifra. Ver unidades →` },
+    { q: '¿Cuánto cuesta la nómina?', tono: bruto > brutoAnt ? 'bad' : 'ok', etq: bruto > brutoAnt ? 'Subió' : 'Bajó', num: mdp(bruto), desc: `Nómina bruta, quincena ${p}`, sub: `${bruto >= brutoAnt ? '+' : '−'}${mdp(Math.abs(bruto - brutoAnt))} frente a la quincena ${p - 1}. Ver desglose →` }
+  ];
+  $('alertas-cargo').innerHTML = alertas.map(a => `<button type="button" class="alerta" data-preguntar="${esc(a.q)}"><span class="pill ${a.tono}">${a.etq}</span><b>${esc(a.num)}</b><span>${esc(a.desc)}</span><small>${esc(a.sub)}</small></button>`).join('');
+  $('cargo-cambios').textContent = `${alertas.filter(a => a.tono === 'bad').length} cambios`;
+  $('frec').innerHTML = ['¿Qué OOAD tienen mayor porcentaje de vacancia?', '¿Cuántas vacantes de enfermería hay por OOAD?', '¿Cómo ha cambiado la vacancia en el año?'].map(t => `<button type="button" class="fila" data-preguntar="${esc(t)}">${ICON.buscar}<span class="fila__body"><span class="fila__title">${esc(t)}</span><span class="fila__sub">${esc(tipoDe(t))}</span></span>${ICON.chevron}</button>`).join('');
+}
 const $ = id => document.getElementById(id);
 const raiz = $('sip'), q = $('q');
 const ICON = {
@@ -852,10 +912,13 @@ function pintarRespuesta() {
       <span class="fila__sub">${out.frase}</span>
       <span class="fila__sub">${esc(ambitoLinea(r.f))}</span>
     </span></div>
+    ${comparativo(r, out)}
+    <p class="como"><span><b>Cómo se interpretó:</b> ${esc(r.texto)} → ${esc(METRICAS[r.metrica] ? METRICAS[r.metrica].l : '')}${r.f.perfil != null ? ', ' + esc(PERFILES[r.f.perfil].toLowerCase()) : ''}${r.f.base ? ', base' : ''}, ${esc(ambitoTexto(r.f))}, quincena ${r.f.periodo || ULTIMA}</span><span>Fuente: censo de personal y nómina, corte 15 oct 2026.</span></p>
     ${S.detalle ? tablaCompleta(out) : tablaCorta(out)}
     <div class="acciones">
       ${total > 5 ? `<button type="button" class="btn btn--text" data-accion="detalle" aria-expanded="${S.detalle}">${S.detalle ? 'Ver menos' : `Ver ${out.metrica === 'contrato' ? 'detalle' : `${/^(unidades|quincenas)/.test(plural) ? 'las' : 'los'} ${nf(total)} ${plural}`}`}</button>` : ''}
       ${S.detalle ? `<button type="button" class="btn btn--text" data-accion="csv">${ICON.descargar}Descargar CSV</button>` : ''}
+      <button type="button" class="btn btn--outlined" data-accion="copiar">Copiar resumen</button>
     </div>
   </section>
   ${otras(relacionadas(r, out))}`;
@@ -970,8 +1033,14 @@ document.addEventListener('click', e => {
   if (a === 'inicio') { e.preventDefault(); volverInicio(); }
   else if (a === 'detalle') { S.detalle = !S.detalle; pintarRespuesta(); const d = raiz.querySelector('[data-accion="detalle"]'); if (d) d.focus(); }
   else if (a === 'csv') csv();
+  else if (a === 'copiar') {
+    const t = `${S.out.cifra[0]} ${S.out.cifra[1]}. ${S.out.frase.replace(/<[^>]+>/g, '')} ${S.actual.texto} · Fuente: censo de personal, corte 15 oct 2026.`;
+    const ok = () => alerta('Resumen copiado', 'Ya puedes pegarlo en un correo o documento.');
+    try { navigator.clipboard.writeText(t).then(ok, ok); } catch (x) { ok(); }
+  }
   else if (a === 'sueldo') { const abierto = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!abierto)); b.textContent = abierto ? 'Mostrar sueldo' : 'Ocultar sueldo'; $('sueldo').hidden = abierto; }
 });
+alertasCargo();
 })();
 </script>
 

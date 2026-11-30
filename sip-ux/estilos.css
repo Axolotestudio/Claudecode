@@ -94,3 +94,22 @@ button.fila:focus-visible { outline: 2px solid var(--color-primary-300); outline
 .alert__close { display: grid; place-content: center; width: 56px; height: 42px; padding: 16px; border: 0; background: transparent; color: inherit; cursor: pointer; }
 .alert__close svg { width: 10px; height: 10px; }
 .alert--success { background: var(--color-success-50); border-color: var(--color-success-500); color: var(--color-success-500); }
+
+/* ---------- Inicio de la directora: qué atender hoy y preguntas de su cargo ---------- */
+.inicio-cargo { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-5); max-width: 760px; }
+.sip.con-resultado .inicio-cargo { display: none; }
+.alertas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); padding-top: var(--space-2); }
+@media (max-width: 720px) { .alertas { grid-template-columns: minmax(0, 1fr); } }
+.alerta { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: var(--radius-lg); background: var(--color-surface); border: 1px solid var(--color-neutral-100); text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.alerta:hover { border-color: var(--color-primary-500); }
+.alerta:focus-visible { outline: 2px solid var(--color-primary-300); outline-offset: 2px; }
+.alerta b { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.alerta > span:not(.pill) { font-size: var(--font-size-sm); line-height: 18px; color: var(--color-neutral-700); }
+.alerta small { font-size: var(--font-size-xs); line-height: 16px; color: var(--color-neutral-600); }
+.pill { align-self: flex-start; padding: 2px 8px; border-radius: var(--radius-pill); font-size: var(--font-size-xs); line-height: 16px; background: var(--color-neutral-100); color: var(--color-neutral-700); }
+.pill.ok { background: var(--color-primary-50); color: var(--color-primary-600); }
+.pill.bad { background: var(--color-error-50); color: var(--color-error-700); }
+.comp { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: var(--font-size-sm); line-height: 18px; color: var(--color-neutral-700); }
+.comp .pill { display: inline-block; align-self: auto; margin-left: 4px; }
+.como { display: flex; flex-direction: column; gap: 4px; margin: 0; padding-top: 8px; border-top: 1px solid var(--color-neutral-100); font-size: var(--font-size-xs); line-height: 16px; color: var(--color-neutral-600); }
+.card__count { font-size: var(--font-size-sm); color: var(--color-cornflower-600); }

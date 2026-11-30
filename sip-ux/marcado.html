@@ -13,5 +13,16 @@
     </form>
   </section>
 
+  <section class="inicio-cargo" id="inicio-cargo" aria-label="Qué atender hoy">
+    <article class="card card--base" aria-labelledby="cargo-titulo">
+      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><h2 class="card__head-title" id="cargo-titulo">Qué atender hoy</h2><span class="card__count" id="cargo-cambios"></span></div>
+      <div class="alertas" id="alertas-cargo"></div>
+    </article>
+    <article class="card card--base" aria-labelledby="frec-titulo">
+      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01"/></svg></span><h2 class="card__head-title" id="frec-titulo">Preguntas frecuentes de su cargo</h2></div>
+      <div class="filas" id="frec"></div>
+    </article>
+  </section>
+
   <section class="resultado" id="resultado" hidden aria-labelledby="res-titulo"></section>
 </div>

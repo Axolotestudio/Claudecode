@@ -369,6 +369,36 @@ function relacionadas(r, out) {
 }
 
 /* ================= 7. Pintar (solo componentes Cartillas) ================= */
+function comparativo(r, out) {
+  const f = r.f, m = r.metrica, p = f.periodo || ULTIMA;
+  if (!['vac', 'ocu', 'bruto'].includes(m) || p < 2) return '';
+  let cur, prev;
+  if (out.dimTabla === 'unidad' && out.filas && out.filas[0] && out.filas[0].ir) {
+    const u = U_POR_ID[out.filas[0].id];
+    cur = valores(u, { ...f, periodo: p })[m]; prev = valores(u, { ...f, periodo: p - 1 })[m];
+  } else if (!r.dim) {
+    const t = unidadesDe(f); cur = sumar(t, { ...f, periodo: p })[m]; prev = sumar(t, { ...f, periodo: p - 1 })[m];
+  } else return '';
+  const d = cur - prev, nac = pctVac(sumar(UNIDADES, { periodo: p }));
+  const cambio = m === 'bruto' ? `${d >= 0 ? '▲ +' : '▼ −'}${mdp(Math.abs(d))}` : `${d >= 0 ? '▲ +' : '▼ −'}${nf(Math.abs(d))}`;
+  const tono = (m === 'bruto' ? d > 0 : d > 0) ? 'bad' : 'ok';
+  return `<div class="comp"><span>Quincena anterior: <b>${m === 'bruto' ? mdp(prev) : nf(prev)}</b> <span class="pill ${tono}">${cambio}</span></span>${m === 'vac' || m === 'ocu' ? `<span>Nacional: <b>${pct(nac)}</b> de vacancia</span>` : ''}</div>`;
+}
+function alertasCargo() {
+  const p = ULTIMA, todas = { periodo: p }, ant = { periodo: p - 1 };
+  const vac = pctVac(sumar(UNIDADES, todas)), vacAnt = pctVac(sumar(UNIDADES, ant));
+  const d = vac - vacAnt;
+  const enf = filas('ooad', { ooad: '', unidad: '', perfil: 0, periodo: p }, 'vac').sort((a, b) => b.valor - a.valor)[0];
+  const bruto = sumar(UNIDADES, todas).bruto, brutoAnt = sumar(UNIDADES, ant).bruto;
+  const alertas = [
+    { q: '¿Qué OOAD tienen mayor porcentaje de vacancia?', tono: Math.abs(d) < .05 ? 'ok' : d > 0 ? 'bad' : 'ok', etq: Math.abs(d) < .05 ? 'Sin cambio' : d > 0 ? 'Subió' : 'Bajó', num: pct(vac), desc: 'Vacancia nacional', sub: `${d >= 0 ? '+' : '−'}${nf(Math.abs(d), 2)} puntos frente a la quincena ${p - 1}. Ver qué OOAD explican el cambio →` },
+    { q: `¿Qué unidades de ${enf.nombre} tienen más vacantes?`, tono: 'bad', etq: 'Concentrado', num: nf(enf.valor), desc: 'Vacantes de enfermería', sub: `${enf.nombre} concentra la mayor cifra. Ver unidades →` },
+    { q: '¿Cuánto cuesta la nómina?', tono: bruto > brutoAnt ? 'bad' : 'ok', etq: bruto > brutoAnt ? 'Subió' : 'Bajó', num: mdp(bruto), desc: `Nómina bruta, quincena ${p}`, sub: `${bruto >= brutoAnt ? '+' : '−'}${mdp(Math.abs(bruto - brutoAnt))} frente a la quincena ${p - 1}. Ver desglose →` }
+  ];
+  $('alertas-cargo').innerHTML = alertas.map(a => `<button type="button" class="alerta" data-preguntar="${esc(a.q)}"><span class="pill ${a.tono}">${a.etq}</span><b>${esc(a.num)}</b><span>${esc(a.desc)}</span><small>${esc(a.sub)}</small></button>`).join('');
+  $('cargo-cambios').textContent = `${alertas.filter(a => a.tono === 'bad').length} cambios`;
+  $('frec').innerHTML = ['¿Qué OOAD tienen mayor porcentaje de vacancia?', '¿Cuántas vacantes de enfermería hay por OOAD?', '¿Cómo ha cambiado la vacancia en el año?'].map(t => `<button type="button" class="fila" data-preguntar="${esc(t)}">${ICON.buscar}<span class="fila__body"><span class="fila__title">${esc(t)}</span><span class="fila__sub">${esc(tipoDe(t))}</span></span>${ICON.chevron}</button>`).join('');
+}
 const $ = id => document.getElementById(id);
 const raiz = $('sip'), q = $('q');
 const ICON = {
@@ -450,10 +480,13 @@ function pintarRespuesta() {
       <span class="fila__sub">${out.frase}</span>
       <span class="fila__sub">${esc(ambitoLinea(r.f))}</span>
     </span></div>
+    ${comparativo(r, out)}
+    <p class="como"><span><b>Cómo se interpretó:</b> ${esc(r.texto)} → ${esc(METRICAS[r.metrica] ? METRICAS[r.metrica].l : '')}${r.f.perfil != null ? ', ' + esc(PERFILES[r.f.perfil].toLowerCase()) : ''}${r.f.base ? ', base' : ''}, ${esc(ambitoTexto(r.f))}, quincena ${r.f.periodo || ULTIMA}</span><span>Fuente: censo de personal y nómina, corte 15 oct 2026.</span></p>
     ${S.detalle ? tablaCompleta(out) : tablaCorta(out)}
     <div class="acciones">
       ${total > 5 ? `<button type="button" class="btn btn--text" data-accion="detalle" aria-expanded="${S.detalle}">${S.detalle ? 'Ver menos' : `Ver ${out.metrica === 'contrato' ? 'detalle' : `${/^(unidades|quincenas)/.test(plural) ? 'las' : 'los'} ${nf(total)} ${plural}`}`}</button>` : ''}
       ${S.detalle ? `<button type="button" class="btn btn--text" data-accion="csv">${ICON.descargar}Descargar CSV</button>` : ''}
+      <button type="button" class="btn btn--outlined" data-accion="copiar">Copiar resumen</button>
     </div>
   </section>
   ${otras(relacionadas(r, out))}`;
@@ -568,6 +601,12 @@ document.addEventListener('click', e => {
   if (a === 'inicio') { e.preventDefault(); volverInicio(); }
   else if (a === 'detalle') { S.detalle = !S.detalle; pintarRespuesta(); const d = raiz.querySelector('[data-accion="detalle"]'); if (d) d.focus(); }
   else if (a === 'csv') csv();
+  else if (a === 'copiar') {
+    const t = `${S.out.cifra[0]} ${S.out.cifra[1]}. ${S.out.frase.replace(/<[^>]+>/g, '')} ${S.actual.texto} · Fuente: censo de personal, corte 15 oct 2026.`;
+    const ok = () => alerta('Resumen copiado', 'Ya puedes pegarlo en un correo o documento.');
+    try { navigator.clipboard.writeText(t).then(ok, ok); } catch (x) { ok(); }
+  }
   else if (a === 'sueldo') { const abierto = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!abierto)); b.textContent = abierto ? 'Mostrar sueldo' : 'Ocultar sueldo'; $('sueldo').hidden = abierto; }
 });
+alertasCargo();
 })();
