@@ -486,7 +486,7 @@ function pintarNolo(r) {
 function buscar(texto) {
   texto = String(texto).trim();
   if (!texto) { q.focus(); abrirSug(); return; }
-  q.value = texto; cerrarSug();
+  q.value = texto; syncBoton(); cerrarSug();
   S.recientes = [texto, ...S.recientes.filter(x => x !== texto)].slice(0, 5);
   try { localStorage.setItem('sip-recientes', JSON.stringify(S.recientes)); } catch (e) { /* sin almacenamiento */ }
   raiz.classList.add('con-resultado'); $('resultado').hidden = false;
@@ -501,7 +501,7 @@ function buscar(texto) {
 }
 function volverInicio() {
   raiz.classList.remove('con-resultado'); $('resultado').hidden = true; $('resultado').innerHTML = '';
-  q.value = ''; $('sip-titulo').textContent = 'Plantilla y nómina'; q.focus();
+  q.value = ''; syncBoton(); $('sip-titulo').textContent = 'Plantilla y nómina'; q.focus();
 }
 
 /* ---------- Autocompletado: opción de menú Cartillas ---------- */
@@ -528,8 +528,17 @@ function moverSug(d) {
   [...$('sugerencias').children].forEach((li, i) => li.setAttribute('aria-selected', String(i === activa)));
   q.setAttribute('aria-activedescendant', 'sug-' + activa);
 }
+/* Botón de la barra: lupa con la caja vacía, tache para limpiar cuando hay texto */
+const botonBarra = document.querySelector('.search__btn');
+function syncBoton() {
+  const lleno = !!q.value;
+  botonBarra.type = lleno ? 'button' : 'submit';
+  botonBarra.setAttribute('aria-label', lleno ? 'Borrar la búsqueda' : 'Buscar');
+  botonBarra.innerHTML = lleno ? ICON.cerrar : ICON.buscar;
+}
+botonBarra.addEventListener('click', () => { if (botonBarra.type === 'button') { q.value = ''; syncBoton(); q.focus(); abrirSug(); } });
 q.addEventListener('focus', abrirSug);
-q.addEventListener('input', abrirSug);
+q.addEventListener('input', () => { syncBoton(); abrirSug(); });
 q.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') { e.preventDefault(); moverSug(1); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); moverSug(-1); }
