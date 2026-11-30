@@ -536,7 +536,8 @@ function syncBoton() {
   botonBarra.setAttribute('aria-label', lleno ? 'Borrar la búsqueda' : 'Buscar');
   botonBarra.innerHTML = lleno ? ICON.cerrar : ICON.buscar;
 }
-botonBarra.addEventListener('click', () => { if (botonBarra.type === 'button') { q.value = ''; syncBoton(); q.focus(); abrirSug(); } });
+botonBarra.addEventListener('mousedown', e => { if (botonBarra.type === 'button') e.preventDefault(); });
+botonBarra.addEventListener('click', () => { if (botonBarra.type === 'button') volverInicio(); });
 q.addEventListener('focus', abrirSug);
 q.addEventListener('input', () => { syncBoton(); abrirSug(); });
 q.addEventListener('keydown', e => {
