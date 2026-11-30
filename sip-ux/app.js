@@ -102,7 +102,8 @@ function valores(u, f) {
   let aut = 0, vac = 0, muj = 0, bruto = 0;
   u.p.forEach((x, i) => {
     if (f.perfil != null && f.perfil !== i) return;
-    const a = Math.round(x.aut * k), v = Math.min(a, Math.round(x.vac * kv)), o = a - v;
+    const kb = f.base ? (i === 6 ? 0 : .74) : 1;
+    const a = Math.round(x.aut * k * kb), v = Math.min(a, Math.round(x.vac * kv)), o = a - v;
     aut += a; vac += v; muj += o * x.muj; bruto += o * x.sue;
   });
   const ocu = aut - vac;
@@ -171,7 +172,7 @@ function interpretar(texto, base) {
   else if (/\bvacant|\bfalta|\bfaltan|\bcubrir|\bdeficit/.test(t)) r.metrica = 'vac';
   else if (/\bautorizad/.test(t) || (/\bplazas\b/.test(t) && /\bbase\b/.test(t))) r.metrica = 'aut';
   else if (/\b(ocupad|personal|plantilla|trabajador|empleado|gente|cuant(o|a)s)/.test(t)) r.metrica = 'ocu';
-  if (/\bplazas de base\b/.test(t)) r.metrica = 'ocu';
+  if (/\b(plazas|personal) de base\b/.test(t)) { r.metrica = 'ocu'; r.f.base = true; }
 
   // dimensión
   if (/\b(cambiad|evolucion|tendencia|en el ano|historic|por quincena|mes a mes|ha crecido|ha bajado)/.test(t)) r.dim = 'tiempo';
@@ -231,7 +232,7 @@ function fmtValor(metrica, x) { return metrica === 'pct' ? pct(x) : metrica === 
 
 function responder(r) {
   const f = r.f, m = r.metrica, amb = ambitoTexto(f), tot = sumar(unidadesDe(f), f);
-  const perfilTxt = f.perfil != null ? (m === 'muj' ? ` entre ${PERFILES[f.perfil].toLowerCase()}` : ` de ${PERFILES[f.perfil].toLowerCase()}`) : '';
+  const perfilTxt = (f.base ? ' de base' : '') + (f.perfil != null ? (m === 'muj' ? ` entre ${PERFILES[f.perfil].toLowerCase()}` : ` de ${PERFILES[f.perfil].toLowerCase()}`) : '');
   const nac = sumar(UNIDADES, { ...f, ooad: '', unidad: '' });
   const out = { metrica: m, dim: r.dim, f, columnas: null, filas: [], grafica: null };
 
@@ -255,9 +256,9 @@ function responder(r) {
     out.cifra = [fmtValor(m, b), `${METRICAS[m].l} en la quincena ${ULTIMA}`];
     out.ref = `Inicio de año: ${fmtValor(m, a)}. Punto más alto: ${fmtValor(m, pico.valor)} en la quincena ${pico.q}.`;
     out.serie = s;
-    out.columnas = [['Quincena', x => 'Q' + x.q], ['Autorizadas', x => nf(x.v.aut)], ['Ocupadas', x => nf(x.v.ocu)], ['Vacantes', x => nf(x.v.vac)], ['% vacancia', x => pct(pctVac(x.v))]];
+    out.columnas = [['Quincena', x => 'Quincena ' + x.q], ['Autorizadas', x => nf(x.v.aut)], ['Ocupadas', x => nf(x.v.ocu)], ['Vacantes', x => nf(x.v.vac)], ['% vacancia', x => pct(pctVac(x.v))]];
     out.filas = [...s].reverse();
-    out.titulo = `${METRICAS[m].s[0].toUpperCase() + METRICAS[m].s.slice(1)} por quincena`;
+    out.titulo = 'Detalle por quincena';
     return out;
   }
 
@@ -301,21 +302,21 @@ function responder(r) {
   const cual = asc ? 'menos' : 'más';
   const nombreM = { vac: 'vacantes', ocu: 'personal ocupado', aut: 'plazas autorizadas', pct: 'vacancia', bruto: 'nómina', sueldo: 'sueldo', muj: 'mujeres' }[m];
   const dentro = r.dim === 'ooad' ? '' : ` en ${amb}`;
-  const perfilR = r.dim === 'perfil' ? '' : perfilTxt;
+  const perfilR = r.dim === 'perfil' ? (f.base ? ' de base' : '') : perfilTxt;
   if (!asc && top.valor === 0) {
     out.frase = `Ningun${r.dim === 'unidad' ? 'a' : 'o'} de ${r.dim === 'unidad' ? 'las' : 'los'} ${D[1]}${dentro} tiene ${nombreM}${perfilR} en la quincena ${f.periodo}.`;
   } else if (m === 'sueldo') {
-    out.frase = `El puesto${perfilTxt} con ${asc ? 'menor' : 'mayor'} sueldo${dentro} es <strong>${esc(top.nombre)}</strong>: ${pesos(top.valor)} brutos por quincena en promedio.`;
+    out.frase = `El puesto${perfilTxt} con ${asc ? 'menor' : 'mayor'} sueldo${dentro} es <strong>${esc(top.nombre)}</strong>: <strong>${pesos(top.valor)}</strong> brutos por quincena en promedio.`;
   } else if (empatados.length > 1) {
-    out.frase = `<strong>${nf(empatados.length)} ${D[1]}</strong>${dentro} empatan con ${cual} ${nombreM}${perfilR}: ${fmtValor(m, top.valor)} cada ${r.dim === 'unidad' ? 'una' : 'uno'}. Entre ${r.dim === 'unidad' ? 'ellas, la' : 'ellos, el'} de mayor plantilla es <strong>${esc([...empatados].sort((a, b) => b.v.aut - a.v.aut)[0].nombre)}</strong>.`;
+    out.frase = `<strong>${nf(empatados.length)} ${D[1]}</strong>${dentro} empatan con ${cual} ${nombreM}${perfilR}: <strong>${fmtValor(m, top.valor)}</strong> cada ${r.dim === 'unidad' ? 'una' : 'uno'}. Entre ${r.dim === 'unidad' ? 'ellas, la' : 'ellos, el'} de mayor plantilla es <strong>${esc([...empatados].sort((a, b) => b.v.aut - a.v.aut)[0].nombre)}</strong>.`;
   } else {
-    out.frase = `${r.dim === 'unidad' ? 'La unidad' : 'El ' + D[0]} con ${cual} ${nombreM}${perfilR}${dentro} es <strong>${esc(top.nombre)}</strong>, con ${fmtValor(m, top.valor)}${m === 'vac' ? ` (${pct(pctVac(top.v))} de vacancia)` : ''}.`;
+    out.frase = `${r.dim === 'unidad' ? 'La unidad' : 'El ' + D[0]} con ${cual} ${nombreM}${perfilR}${dentro} es <strong>${esc(top.nombre)}</strong>, con <strong>${fmtValor(m, top.valor)}</strong>${m === 'vac' ? ` (${pct(pctVac(top.v))} de vacancia)` : ''}.`;
   }
   out.cifra = [fmtValor(m, top.valor), m === 'sueldo' ? 'promedio quincenal' : METRICAS[m].l];
   const prom = fs.reduce((s, x) => s + x.valor, 0) / fs.length;
   const med = [...fs].sort((a, b) => a.valor - b.valor)[Math.floor(fs.length / 2)].valor;
-  out.ref = `Se compararon ${nf(fs.length)} ${D[1]}${dentro}. Promedio: ${fmtValor(m, prom)}; mediana: ${fmtValor(m, med)}.` + (m === 'vac' && r.dim !== 'perfil' ? ' En números absolutos las unidades grandes siempre encabezan; revisa también el % de vacancia.' : '');
-  out.titulo = `${D[1][0].toUpperCase() + D[1].slice(1)} ordenad${r.dim === 'unidad' ? 'a' : 'o'}s por ${nombreM}, de ${asc ? 'menos a más' : 'más a menos'}`;
+  out.ref = `Se compararon ${nf(fs.length)} ${D[1]}${dentro}. Promedio: ${fmtValor(m, prom)}; mediana: ${fmtValor(m, med)}.`;
+  out.titulo = `Detalle por ${D[0]}`;
   out.dimTabla = r.dim; out.filas = fs; out.empatados = empatados.length;
   out.columnas = columnasPara(m, r.dim, f);
   out.grafica = { filas: fs.slice(0, r.n || 10), fmt: x => fmtValor(m, x) };
@@ -389,7 +390,7 @@ try { const b = JSON.parse(localStorage.getItem('sip-ambito') || 'null'); if (b 
 
 function alerta(tipo, titulo, texto) {
   const el = document.createElement('div');
-  el.className = `alert alert--${tipo}`; el.setAttribute('role', 'status');
+  el.className = `alert alert--${tipo}`;
   el.innerHTML = `<span class="alert__icon">${tipo === 'success' ? ICON.ok : ICON.info}</span><div class="alert__text"><strong>${esc(titulo)}</strong><span>${esc(texto)}</span></div><button type="button" class="alert__close" aria-label="Cerrar aviso">${ICON.cerrar}</button>`;
   el.querySelector('button').onclick = () => el.remove();
   $('alertas').appendChild(el);
@@ -414,7 +415,7 @@ function grafLinea(s, m) {
   const c1 = css('--color-primary-500'), cg = css('--color-neutral-100');
   let g = '';
   for (let k = 0; k <= 3; k++) { const v = lo + (hi - lo) * k / 3; g += `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cg}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(m === 'bruto' ? nf(v / 1e6) + ' M' : m === 'pct' ? nf(v, 1) + '%' : nf(v))}</text>`; }
-  s.forEach((x, i) => { if (i % 3 === 0 || i === s.length - 1) g += `<text x="${X(i)}" y="${h - 8}" text-anchor="middle">Q${x.q}</text>`; });
+  s.forEach((x, i) => { if (i % 4 === 0 || i === s.length - 1) g += `<text x="${X(i)}" y="${h - 8}" text-anchor="middle">Quincena ${x.q}</text>`; });
   const pts = s.map((x, i) => `${X(i)},${Y(x.valor)}`).join(' ');
   return `<div class="grafica"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfica de línea por quincena">${g}<polyline points="${pts}" fill="none" stroke="${c1}" stroke-width="2.5"/><circle cx="${X(s.length - 1)}" cy="${Y(s[s.length - 1].valor)}" r="4.5" fill="${c1}"/></svg></div>`;
 }
@@ -442,10 +443,10 @@ function filtro(id, etiqueta, opciones, deshabilitado) {
 
 function describir(r) {
   if (r.metrica === 'contrato') return 'personal por tipo de contratación';
-  const m = METRICAS[r.metrica].l;
+  const m = METRICAS[r.metrica].l + (r.f.base ? ' de base' : '');
   if (r.dim === 'tiempo') return `${m}, quincena por quincena`;
   if (!r.dim) return `total de ${m}`;
-  return `${DIMS[r.dim][1]} ordenad${r.dim === 'unidad' ? 'a' : 'o'}s por ${METRICAS[r.metrica].s}, de ${r.orden === 'asc' ? 'menos a más' : 'más a menos'}`;
+  return `${DIMS[r.dim][1]} ordenad${r.dim === 'unidad' ? 'a' : 'o'}s por ${METRICAS[r.metrica].s}${r.f.base ? ' de base' : ''}, de ${r.orden === 'asc' ? 'menos a más' : 'más a menos'}`;
 }
 function pintarEntendi(r) {
   const f = r.f;
@@ -468,15 +469,13 @@ function pintarRespuesta() {
       <section class="card" aria-labelledby="res-titulo">
         <h2 class="sr-only" id="res-titulo">Respuesta</h2>
         <p class="respuesta__frase">${out.frase}</p>
-        <div class="respuesta__cifra"><b>${out.cifra[0]}</b><span>${esc(out.cifra[1])}</span></div>
-        <p class="respuesta__ref">${esc(out.ref)}</p>
+        <p class="respuesta__ref">${esc(out.ref)} Fuente: censo de personal y nómina, ${esc(quincena(r.f.periodo))}.</p>
         <div class="respuesta__acciones"><button type="button" class="btn btn--outlined" data-accion="copiar">${ICON.enlace}Copiar respuesta</button></div>
       </section>
       <section class="card" aria-labelledby="det-titulo">
         <h2 class="seccion-titulo" id="det-titulo">${esc(out.titulo)}</h2>
-        ${out.serie ? grafLinea(out.serie, out.metrica) : out.grafica && out.grafica.filas.some(x => x.valor > 0) ? grafBarras(out.grafica) : ''}
+        ${out.serie ? grafLinea(out.serie, out.metrica) : ''}
         ${tabla(out)}
-        <details class="como"><summary>¿Cómo se calculó?</summary><p>Fuente: censo de personal y nómina ordinaria, ${esc(quincena(r.f.periodo))}. Ámbito: ${esc(ambitoTexto(r.f))}${r.f.perfil != null ? ', perfil ' + esc(PERFILES[r.f.perfil].toLowerCase()) : ''}. Vacancia = vacantes ÷ plazas autorizadas. Los importes de nómina son brutos pagados en la quincena, no sueldo mensual.</p></details>
       </section>
     </div>
     <aside class="card relacionadas" aria-labelledby="rel-titulo">
@@ -522,7 +521,7 @@ function pintarNolo(r) {
     <div class="sugeridas sugeridas--izq">${sug.map(s => sugerida(s)).join('')}</div></section>`;
 }
 
-function sugerida(t, tipo) { return `<button type="button" class="btn btn--sugerida" data-preguntar="${esc(t)}">${tipo === 'persona' ? ICON.persona : ICON.buscar}${esc(t)}</button>`; }
+function sugerida(t, tipo) { return `<button type="button" class="btn btn--outlined" data-preguntar="${esc(t)}">${tipo === 'persona' ? ICON.persona : ICON.buscar}${esc(t)}</button>`; }
 
 /* ---------- Inicio ---------- */
 const FRECUENTES = ['¿Qué unidades tienen menos vacantes?', '¿Qué puestos ganan menos?', 'Vacantes de enfermería por OOAD, las 10 más altas', '¿Cuántas mujeres médicas especialistas hay por OOAD?', 'Personal por tipo de contratación', 'Plazas de base en Jalisco por perfil'];
@@ -541,7 +540,7 @@ function pintarInicio() {
   const frec = f.ooad ? [`¿Qué unidades de ${ooadPorCve(f.ooad).nombre} tienen menos vacantes?`, `¿Qué perfiles faltan en ${f.unidad ? U_POR_ID[f.unidad].nombre : ooadPorCve(f.ooad).nombre}?`, ...FRECUENTES.slice(1, 5)] : FRECUENTES;
   $('frecuentes').innerHTML = frec.map(t => sugerida(t)).join('');
   $('grupo-recientes').hidden = !S.recientes.length;
-  $('recientes').innerHTML = S.recientes.map(t => `<button type="button" class="btn btn--sugerida" data-preguntar="${esc(t)}">${ICON.reloj}${esc(t)}</button>`).join('');
+  $('recientes').innerHTML = S.recientes.map(t => `<button type="button" class="btn btn--outlined" data-preguntar="${esc(t)}">${ICON.reloj}${esc(t)}</button>`).join('');
 }
 
 /* ---------- Flujo de búsqueda ---------- */
@@ -549,8 +548,8 @@ let temporizador = null;
 function buscar(texto, opciones = {}) {
   texto = String(texto).trim();
   const ayuda = $('q-ayuda');
-  if (!texto) { ayuda.textContent = 'Escribe una pregunta, un nombre o una matrícula.'; ayuda.classList.add('es-error'); q.focus(); return; }
-  ayuda.textContent = 'Pregunta con tus palabras o escribe un nombre o una matrícula.'; ayuda.classList.remove('es-error');
+  if (!texto) { ayuda.textContent = 'Escribe una pregunta, un nombre o una matrícula.'; ayuda.classList.add('es-error'); $('form-busqueda').classList.add('es-error'); q.setAttribute('aria-invalid', 'true'); q.focus(); return; }
+  limpiarError();
   q.value = texto; cerrarSug(); $('limpiar').hidden = false;
   S.recientes = [texto, ...S.recientes.filter(x => x !== texto)].slice(0, 5);
   try { localStorage.setItem('sip-recientes', JSON.stringify(S.recientes)); } catch (e) { /* sin almacenamiento */ }
@@ -569,6 +568,7 @@ function buscar(texto, opciones = {}) {
     const h = document.getElementById('res-titulo'); if (h && opciones.foco) { h.setAttribute('tabindex', '-1'); h.focus(); }
   }, opciones.inmediato ? 0 : 450);
 }
+function limpiarError() { const a = $('q-ayuda'); a.textContent = 'Pregunta con tus palabras o escribe un nombre o una matrícula.'; a.classList.remove('es-error'); $('form-busqueda').classList.remove('es-error'); q.removeAttribute('aria-invalid'); }
 function volverInicio() {
   raiz.classList.remove('con-resultado'); $('resultado').hidden = true; q.value = ''; $('limpiar').hidden = true;
   $('sip-titulo').textContent = 'Plantilla y nómina'; pintarInicio(); q.focus();
@@ -600,7 +600,7 @@ function moverSug(d) {
   [...$('sugerencias').children].forEach((li, i) => li.setAttribute('aria-selected', String(i === activa)));
   q.setAttribute('aria-activedescendant', 'sug-' + activa);
 }
-q.addEventListener('input', () => { $('limpiar').hidden = !q.value; abrirSug(); });
+q.addEventListener('input', () => { $('limpiar').hidden = !q.value; if (q.value) limpiarError(); abrirSug(); });
 q.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') { e.preventDefault(); moverSug(1); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); moverSug(-1); }

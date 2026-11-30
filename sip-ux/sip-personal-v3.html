@@ -268,21 +268,20 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font-family
 /* ---------- Buscador (Cartillas: barra de búsqueda, radio pill, alto 44) ---------- */
 .sip-buscador { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding-top: 48px; transition: padding .2s; }
 .sip-titulo { margin: 0 0 var(--space-3); font-size: var(--font-size-2xl); font-weight: var(--font-weight-semibold); line-height: 1.2; color: var(--color-neutral-700); }
-.search { position: relative; display: flex; align-items: center; width: 100%; max-width: 680px; height: 52px; padding: 0 var(--space-2) 0 var(--space-4);
-  border: 1px solid var(--color-neutral-200); border-radius: var(--radius-pill); background: var(--color-surface); box-shadow: var(--shadow-sm); }
-.search:focus-within { border-color: var(--color-primary-500); box-shadow: var(--shadow-xl); }
-.search__lupa { width: 24px; height: 24px; flex: none; color: var(--color-neutral-500); }
+.search { position: relative; display: flex; align-items: center; width: 100%; max-width: 680px; height: 44px; padding: 0 var(--space-2);
+  border: 1px solid var(--color-neutral-100); border-radius: var(--radius-pill); background: var(--color-surface); box-shadow: var(--shadow-sm); }
+.search:focus-within { border-color: var(--color-primary-500); }
+.search.es-error { border-color: var(--color-danger); }
 .search__input { flex: 1; min-width: 0; height: 100%; padding: 10px; border: 0; background: transparent; font: var(--font-weight-regular) var(--font-size-md)/22px var(--font-family); color: var(--color-neutral-700); }
 .search:focus-within { outline: 2px solid var(--color-primary-300); outline-offset: 2px; }
 .search__input:focus-visible { outline-color: transparent; } /* el anillo de foco lo dibuja .search:focus-within */
 .search__input::placeholder { color: var(--color-neutral-400); }
 .search__input::-webkit-search-cancel-button { display: none; }
 .search__limpiar, .search__btn { display: grid; place-content: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: var(--radius-pill); background: transparent; cursor: pointer; color: var(--color-neutral-600); }
-.search__limpiar:hover { background: var(--color-neutral-50); }
-.search__btn { background: var(--color-primary-500); color: var(--color-surface); }
-.search__btn:hover { background: var(--color-primary-700); }
+.search__btn { color: var(--color-primary-500); }
+.search__btn:hover, .search__limpiar:hover { background: var(--color-primary-50); }
 .search__limpiar svg, .search__btn svg { width: 24px; height: 24px; }
-.search__ayuda { margin: 0; font-size: var(--font-size-xs); line-height: 16px; color: var(--color-neutral-600); }
+.search__ayuda { margin: 0; font-size: var(--font-size-2xs); line-height: 12px; color: var(--color-neutral-600); }
 .search__ayuda.es-error { color: var(--color-error-500); }
 
 .sugerencias { position: absolute; z-index: 210; top: calc(100% + var(--space-1)); left: 0; right: 0; margin: 0; padding: var(--space-2) 0; list-style: none;
@@ -298,13 +297,14 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font-family
 .sip.con-resultado .sip-titulo { margin: 0; font-size: var(--font-size-lg); }
 .sip.con-resultado .sip-titulo a { color: inherit; text-decoration: none; }
 .sip.con-resultado .sip-titulo a:hover { color: var(--color-primary-500); }
-.sip.con-resultado .search { flex: 1 1 420px; max-width: 760px; height: 44px; }
+.sip.con-resultado .search { flex: 1 1 420px; max-width: 760px; }
 .sip.con-resultado .search__ayuda, .sip.con-resultado .inicio { display: none; }
 
 /* ---------- Inicio ---------- */
 .inicio { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: var(--space-6); margin-top: var(--space-6); }
-.ambito { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-3); }
-.ambito__label { font-size: var(--font-size-sm); color: var(--color-neutral-600); }
+.ambito { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: var(--space-2) var(--space-3); }
+.campo, .entendi__filtro { display: inline-flex; flex-direction: column; gap: var(--space-1); }
+.campo__label, .entendi__filtro label { font-size: var(--font-size-xs); line-height: 12px; color: var(--color-neutral-700); }
 .select { height: 40px; max-width: 100%; padding: 6px 12px; border: 2px solid var(--color-neutral-100); border-radius: var(--radius-sm); background: var(--color-surface);
   font: var(--font-weight-regular) var(--font-size-sm)/18px var(--font-family); color: var(--color-neutral-700); cursor: pointer; }
 .select:hover { border-color: var(--color-neutral-200); }
@@ -331,20 +331,20 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font-family
 .btn--text:hover, .btn--text:active { background: var(--color-primary-50); }
 .btn--filled { background: var(--color-primary-500); color: var(--color-surface); }
 .btn--filled:hover { background: var(--color-primary-700); }
-.btn--sugerida { border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-neutral-700); box-shadow: inset 0 0 0 1px var(--color-neutral-200); }
-.btn--sugerida:hover { background: var(--color-primary-50); box-shadow: inset 0 0 0 1px var(--color-primary-500); color: var(--color-primary-700); }
-.btn--sugerida svg { color: var(--color-neutral-500); }
+/* Foco hacia adentro por variante (Cartillas, acciones p. 13) */
+.sip .btn:focus-visible { outline-color: transparent; }
+.btn--filled:focus-visible { box-shadow: inset 0 0 0 2px var(--color-primary-300); }
+.btn--outlined:focus-visible { box-shadow: inset 0 0 0 1px var(--color-primary-200); }
+.btn--text:focus-visible { background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-primary-300); }
 
 /* ---------- Resultado ---------- */
 .resultado { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-5); }
 .entendi { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--font-size-sm); line-height: 18px; color: var(--color-neutral-600); }
 .entendi strong { color: var(--color-neutral-700); font-weight: var(--font-weight-medium); }
 .entendi__filtros { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.entendi__filtro { display: inline-flex; flex-direction: column; gap: 2px; }
-.entendi__filtro label { font-size: var(--font-size-2xs); line-height: 12px; color: var(--color-neutral-600); }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-5); align-items: start; }
-.card { background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.card { background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .respuesta__frase { margin: 0; font-size: var(--font-size-lg); line-height: 1.45; font-weight: var(--font-weight-regular); color: var(--color-neutral-700); }
 .respuesta__frase strong { font-weight: var(--font-weight-semibold); }
 .respuesta__cifra { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); }
@@ -373,12 +373,9 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font-family
 .fila-link:hover { color: var(--color-primary-800); }
 .tabla-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--font-size-xs); color: var(--color-neutral-600); }
 
-.como { font-size: var(--font-size-xs); line-height: 18px; color: var(--color-neutral-600); }
-.como summary { cursor: pointer; color: var(--color-primary-600); width: max-content; }
-.como p { margin: var(--space-2) 0 0; }
 
 /* Relacionadas (acordeón) */
-.relacionadas { padding: var(--space-5); gap: 0; }
+.relacionadas { gap: 0; }
 .relacionadas .seccion-titulo { margin-bottom: var(--space-2); }
 .rel { border-bottom: 1px solid var(--color-neutral-100); }
 .rel:last-child { border-bottom: 0; }
@@ -418,7 +415,7 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font-family
 .alert__text { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--font-size-sm); line-height: 1.2; color: var(--color-neutral-700); }
 .alert__text strong { font-weight: var(--font-weight-medium); }
 .alert__close { display: grid; place-content: center; width: 56px; height: 42px; padding: 16px; border: 0; background: transparent; color: inherit; cursor: pointer; }
-.alert__close svg { width: 12px; height: 12px; }
+.alert__close svg { width: 10px; height: 10px; }
 .alert--success { background: var(--color-success-50); border-color: var(--color-success-500); color: var(--color-success-500); }
 .alert--info { background: var(--color-info-100); border-color: var(--color-info-800); color: var(--color-info-800); }
 .alert--success strong, .alert--info strong { color: inherit; }
@@ -476,14 +473,13 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font-family
   <section class="sip-buscador" id="buscador" aria-labelledby="sip-titulo">
     <h1 class="sip-titulo" id="sip-titulo">Plantilla y nómina</h1>
     <form class="search" id="form-busqueda" role="search" autocomplete="off">
-      <svg class="search__lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
       <input class="search__input" id="q" type="search" aria-label="Pregunta o persona" placeholder="Pregunta lo que necesites sobre el personal del IMSS"
         role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias" aria-describedby="q-ayuda">
       <button class="search__limpiar" id="limpiar" type="button" aria-label="Borrar la búsqueda" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <button class="search__btn" type="submit" aria-label="Buscar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
       </button>
       <ul class="sugerencias" id="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
     </form>
@@ -491,10 +487,8 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font-family
 
     <div class="inicio" id="inicio">
       <div class="ambito">
-        <label class="ambito__label" for="base-ooad">Mi ámbito</label>
-        <select class="select" id="base-ooad"></select>
-        <label class="ambito__label" for="base-unidad">Unidad</label>
-        <select class="select" id="base-unidad"></select>
+        <div class="campo"><label class="campo__label" for="base-ooad">Mi ámbito</label><select class="select" id="base-ooad"></select></div>
+        <div class="campo"><label class="campo__label" for="base-unidad">Unidad</label><select class="select" id="base-unidad"></select></div>
       </div>
       <div class="cifras" id="cifras-inicio"></div>
       <div class="grupo">
@@ -510,7 +504,7 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font-family
 
   <section class="resultado" id="resultado" hidden aria-labelledby="res-titulo">
     <div class="entendi" id="entendi"></div>
-    <div id="res-cuerpo" aria-live="polite"></div>
+    <div id="res-cuerpo"></div>
   </section>
 </div>
 <script>
@@ -618,7 +612,8 @@ function valores(u, f) {
   let aut = 0, vac = 0, muj = 0, bruto = 0;
   u.p.forEach((x, i) => {
     if (f.perfil != null && f.perfil !== i) return;
-    const a = Math.round(x.aut * k), v = Math.min(a, Math.round(x.vac * kv)), o = a - v;
+    const kb = f.base ? (i === 6 ? 0 : .74) : 1;
+    const a = Math.round(x.aut * k * kb), v = Math.min(a, Math.round(x.vac * kv)), o = a - v;
     aut += a; vac += v; muj += o * x.muj; bruto += o * x.sue;
   });
   const ocu = aut - vac;
@@ -687,7 +682,7 @@ function interpretar(texto, base) {
   else if (/\bvacant|\bfalta|\bfaltan|\bcubrir|\bdeficit/.test(t)) r.metrica = 'vac';
   else if (/\bautorizad/.test(t) || (/\bplazas\b/.test(t) && /\bbase\b/.test(t))) r.metrica = 'aut';
   else if (/\b(ocupad|personal|plantilla|trabajador|empleado|gente|cuant(o|a)s)/.test(t)) r.metrica = 'ocu';
-  if (/\bplazas de base\b/.test(t)) r.metrica = 'ocu';
+  if (/\b(plazas|personal) de base\b/.test(t)) { r.metrica = 'ocu'; r.f.base = true; }
 
   // dimensión
   if (/\b(cambiad|evolucion|tendencia|en el ano|historic|por quincena|mes a mes|ha crecido|ha bajado)/.test(t)) r.dim = 'tiempo';
@@ -747,7 +742,7 @@ function fmtValor(metrica, x) { return metrica === 'pct' ? pct(x) : metrica === 
 
 function responder(r) {
   const f = r.f, m = r.metrica, amb = ambitoTexto(f), tot = sumar(unidadesDe(f), f);
-  const perfilTxt = f.perfil != null ? (m === 'muj' ? ` entre ${PERFILES[f.perfil].toLowerCase()}` : ` de ${PERFILES[f.perfil].toLowerCase()}`) : '';
+  const perfilTxt = (f.base ? ' de base' : '') + (f.perfil != null ? (m === 'muj' ? ` entre ${PERFILES[f.perfil].toLowerCase()}` : ` de ${PERFILES[f.perfil].toLowerCase()}`) : '');
   const nac = sumar(UNIDADES, { ...f, ooad: '', unidad: '' });
   const out = { metrica: m, dim: r.dim, f, columnas: null, filas: [], grafica: null };
 
@@ -771,9 +766,9 @@ function responder(r) {
     out.cifra = [fmtValor(m, b), `${METRICAS[m].l} en la quincena ${ULTIMA}`];
     out.ref = `Inicio de año: ${fmtValor(m, a)}. Punto más alto: ${fmtValor(m, pico.valor)} en la quincena ${pico.q}.`;
     out.serie = s;
-    out.columnas = [['Quincena', x => 'Q' + x.q], ['Autorizadas', x => nf(x.v.aut)], ['Ocupadas', x => nf(x.v.ocu)], ['Vacantes', x => nf(x.v.vac)], ['% vacancia', x => pct(pctVac(x.v))]];
+    out.columnas = [['Quincena', x => 'Quincena ' + x.q], ['Autorizadas', x => nf(x.v.aut)], ['Ocupadas', x => nf(x.v.ocu)], ['Vacantes', x => nf(x.v.vac)], ['% vacancia', x => pct(pctVac(x.v))]];
     out.filas = [...s].reverse();
-    out.titulo = `${METRICAS[m].s[0].toUpperCase() + METRICAS[m].s.slice(1)} por quincena`;
+    out.titulo = 'Detalle por quincena';
     return out;
   }
 
@@ -817,21 +812,21 @@ function responder(r) {
   const cual = asc ? 'menos' : 'más';
   const nombreM = { vac: 'vacantes', ocu: 'personal ocupado', aut: 'plazas autorizadas', pct: 'vacancia', bruto: 'nómina', sueldo: 'sueldo', muj: 'mujeres' }[m];
   const dentro = r.dim === 'ooad' ? '' : ` en ${amb}`;
-  const perfilR = r.dim === 'perfil' ? '' : perfilTxt;
+  const perfilR = r.dim === 'perfil' ? (f.base ? ' de base' : '') : perfilTxt;
   if (!asc && top.valor === 0) {
     out.frase = `Ningun${r.dim === 'unidad' ? 'a' : 'o'} de ${r.dim === 'unidad' ? 'las' : 'los'} ${D[1]}${dentro} tiene ${nombreM}${perfilR} en la quincena ${f.periodo}.`;
   } else if (m === 'sueldo') {
-    out.frase = `El puesto${perfilTxt} con ${asc ? 'menor' : 'mayor'} sueldo${dentro} es <strong>${esc(top.nombre)}</strong>: ${pesos(top.valor)} brutos por quincena en promedio.`;
+    out.frase = `El puesto${perfilTxt} con ${asc ? 'menor' : 'mayor'} sueldo${dentro} es <strong>${esc(top.nombre)}</strong>: <strong>${pesos(top.valor)}</strong> brutos por quincena en promedio.`;
   } else if (empatados.length > 1) {
-    out.frase = `<strong>${nf(empatados.length)} ${D[1]}</strong>${dentro} empatan con ${cual} ${nombreM}${perfilR}: ${fmtValor(m, top.valor)} cada ${r.dim === 'unidad' ? 'una' : 'uno'}. Entre ${r.dim === 'unidad' ? 'ellas, la' : 'ellos, el'} de mayor plantilla es <strong>${esc([...empatados].sort((a, b) => b.v.aut - a.v.aut)[0].nombre)}</strong>.`;
+    out.frase = `<strong>${nf(empatados.length)} ${D[1]}</strong>${dentro} empatan con ${cual} ${nombreM}${perfilR}: <strong>${fmtValor(m, top.valor)}</strong> cada ${r.dim === 'unidad' ? 'una' : 'uno'}. Entre ${r.dim === 'unidad' ? 'ellas, la' : 'ellos, el'} de mayor plantilla es <strong>${esc([...empatados].sort((a, b) => b.v.aut - a.v.aut)[0].nombre)}</strong>.`;
   } else {
-    out.frase = `${r.dim === 'unidad' ? 'La unidad' : 'El ' + D[0]} con ${cual} ${nombreM}${perfilR}${dentro} es <strong>${esc(top.nombre)}</strong>, con ${fmtValor(m, top.valor)}${m === 'vac' ? ` (${pct(pctVac(top.v))} de vacancia)` : ''}.`;
+    out.frase = `${r.dim === 'unidad' ? 'La unidad' : 'El ' + D[0]} con ${cual} ${nombreM}${perfilR}${dentro} es <strong>${esc(top.nombre)}</strong>, con <strong>${fmtValor(m, top.valor)}</strong>${m === 'vac' ? ` (${pct(pctVac(top.v))} de vacancia)` : ''}.`;
   }
   out.cifra = [fmtValor(m, top.valor), m === 'sueldo' ? 'promedio quincenal' : METRICAS[m].l];
   const prom = fs.reduce((s, x) => s + x.valor, 0) / fs.length;
   const med = [...fs].sort((a, b) => a.valor - b.valor)[Math.floor(fs.length / 2)].valor;
-  out.ref = `Se compararon ${nf(fs.length)} ${D[1]}${dentro}. Promedio: ${fmtValor(m, prom)}; mediana: ${fmtValor(m, med)}.` + (m === 'vac' && r.dim !== 'perfil' ? ' En números absolutos las unidades grandes siempre encabezan; revisa también el % de vacancia.' : '');
-  out.titulo = `${D[1][0].toUpperCase() + D[1].slice(1)} ordenad${r.dim === 'unidad' ? 'a' : 'o'}s por ${nombreM}, de ${asc ? 'menos a más' : 'más a menos'}`;
+  out.ref = `Se compararon ${nf(fs.length)} ${D[1]}${dentro}. Promedio: ${fmtValor(m, prom)}; mediana: ${fmtValor(m, med)}.`;
+  out.titulo = `Detalle por ${D[0]}`;
   out.dimTabla = r.dim; out.filas = fs; out.empatados = empatados.length;
   out.columnas = columnasPara(m, r.dim, f);
   out.grafica = { filas: fs.slice(0, r.n || 10), fmt: x => fmtValor(m, x) };
@@ -905,7 +900,7 @@ try { const b = JSON.parse(localStorage.getItem('sip-ambito') || 'null'); if (b 
 
 function alerta(tipo, titulo, texto) {
   const el = document.createElement('div');
-  el.className = `alert alert--${tipo}`; el.setAttribute('role', 'status');
+  el.className = `alert alert--${tipo}`;
   el.innerHTML = `<span class="alert__icon">${tipo === 'success' ? ICON.ok : ICON.info}</span><div class="alert__text"><strong>${esc(titulo)}</strong><span>${esc(texto)}</span></div><button type="button" class="alert__close" aria-label="Cerrar aviso">${ICON.cerrar}</button>`;
   el.querySelector('button').onclick = () => el.remove();
   $('alertas').appendChild(el);
@@ -930,7 +925,7 @@ function grafLinea(s, m) {
   const c1 = css('--color-primary-500'), cg = css('--color-neutral-100');
   let g = '';
   for (let k = 0; k <= 3; k++) { const v = lo + (hi - lo) * k / 3; g += `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cg}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(m === 'bruto' ? nf(v / 1e6) + ' M' : m === 'pct' ? nf(v, 1) + '%' : nf(v))}</text>`; }
-  s.forEach((x, i) => { if (i % 3 === 0 || i === s.length - 1) g += `<text x="${X(i)}" y="${h - 8}" text-anchor="middle">Q${x.q}</text>`; });
+  s.forEach((x, i) => { if (i % 4 === 0 || i === s.length - 1) g += `<text x="${X(i)}" y="${h - 8}" text-anchor="middle">Quincena ${x.q}</text>`; });
   const pts = s.map((x, i) => `${X(i)},${Y(x.valor)}`).join(' ');
   return `<div class="grafica"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfica de línea por quincena">${g}<polyline points="${pts}" fill="none" stroke="${c1}" stroke-width="2.5"/><circle cx="${X(s.length - 1)}" cy="${Y(s[s.length - 1].valor)}" r="4.5" fill="${c1}"/></svg></div>`;
 }
@@ -958,10 +953,10 @@ function filtro(id, etiqueta, opciones, deshabilitado) {
 
 function describir(r) {
   if (r.metrica === 'contrato') return 'personal por tipo de contratación';
-  const m = METRICAS[r.metrica].l;
+  const m = METRICAS[r.metrica].l + (r.f.base ? ' de base' : '');
   if (r.dim === 'tiempo') return `${m}, quincena por quincena`;
   if (!r.dim) return `total de ${m}`;
-  return `${DIMS[r.dim][1]} ordenad${r.dim === 'unidad' ? 'a' : 'o'}s por ${METRICAS[r.metrica].s}, de ${r.orden === 'asc' ? 'menos a más' : 'más a menos'}`;
+  return `${DIMS[r.dim][1]} ordenad${r.dim === 'unidad' ? 'a' : 'o'}s por ${METRICAS[r.metrica].s}${r.f.base ? ' de base' : ''}, de ${r.orden === 'asc' ? 'menos a más' : 'más a menos'}`;
 }
 function pintarEntendi(r) {
   const f = r.f;
@@ -984,15 +979,13 @@ function pintarRespuesta() {
       <section class="card" aria-labelledby="res-titulo">
         <h2 class="sr-only" id="res-titulo">Respuesta</h2>
         <p class="respuesta__frase">${out.frase}</p>
-        <div class="respuesta__cifra"><b>${out.cifra[0]}</b><span>${esc(out.cifra[1])}</span></div>
-        <p class="respuesta__ref">${esc(out.ref)}</p>
+        <p class="respuesta__ref">${esc(out.ref)} Fuente: censo de personal y nómina, ${esc(quincena(r.f.periodo))}.</p>
         <div class="respuesta__acciones"><button type="button" class="btn btn--outlined" data-accion="copiar">${ICON.enlace}Copiar respuesta</button></div>
       </section>
       <section class="card" aria-labelledby="det-titulo">
         <h2 class="seccion-titulo" id="det-titulo">${esc(out.titulo)}</h2>
-        ${out.serie ? grafLinea(out.serie, out.metrica) : out.grafica && out.grafica.filas.some(x => x.valor > 0) ? grafBarras(out.grafica) : ''}
+        ${out.serie ? grafLinea(out.serie, out.metrica) : ''}
         ${tabla(out)}
-        <details class="como"><summary>¿Cómo se calculó?</summary><p>Fuente: censo de personal y nómina ordinaria, ${esc(quincena(r.f.periodo))}. Ámbito: ${esc(ambitoTexto(r.f))}${r.f.perfil != null ? ', perfil ' + esc(PERFILES[r.f.perfil].toLowerCase()) : ''}. Vacancia = vacantes ÷ plazas autorizadas. Los importes de nómina son brutos pagados en la quincena, no sueldo mensual.</p></details>
       </section>
     </div>
     <aside class="card relacionadas" aria-labelledby="rel-titulo">
@@ -1038,7 +1031,7 @@ function pintarNolo(r) {
     <div class="sugeridas sugeridas--izq">${sug.map(s => sugerida(s)).join('')}</div></section>`;
 }
 
-function sugerida(t, tipo) { return `<button type="button" class="btn btn--sugerida" data-preguntar="${esc(t)}">${tipo === 'persona' ? ICON.persona : ICON.buscar}${esc(t)}</button>`; }
+function sugerida(t, tipo) { return `<button type="button" class="btn btn--outlined" data-preguntar="${esc(t)}">${tipo === 'persona' ? ICON.persona : ICON.buscar}${esc(t)}</button>`; }
 
 /* ---------- Inicio ---------- */
 const FRECUENTES = ['¿Qué unidades tienen menos vacantes?', '¿Qué puestos ganan menos?', 'Vacantes de enfermería por OOAD, las 10 más altas', '¿Cuántas mujeres médicas especialistas hay por OOAD?', 'Personal por tipo de contratación', 'Plazas de base en Jalisco por perfil'];
@@ -1057,7 +1050,7 @@ function pintarInicio() {
   const frec = f.ooad ? [`¿Qué unidades de ${ooadPorCve(f.ooad).nombre} tienen menos vacantes?`, `¿Qué perfiles faltan en ${f.unidad ? U_POR_ID[f.unidad].nombre : ooadPorCve(f.ooad).nombre}?`, ...FRECUENTES.slice(1, 5)] : FRECUENTES;
   $('frecuentes').innerHTML = frec.map(t => sugerida(t)).join('');
   $('grupo-recientes').hidden = !S.recientes.length;
-  $('recientes').innerHTML = S.recientes.map(t => `<button type="button" class="btn btn--sugerida" data-preguntar="${esc(t)}">${ICON.reloj}${esc(t)}</button>`).join('');
+  $('recientes').innerHTML = S.recientes.map(t => `<button type="button" class="btn btn--outlined" data-preguntar="${esc(t)}">${ICON.reloj}${esc(t)}</button>`).join('');
 }
 
 /* ---------- Flujo de búsqueda ---------- */
@@ -1065,8 +1058,8 @@ let temporizador = null;
 function buscar(texto, opciones = {}) {
   texto = String(texto).trim();
   const ayuda = $('q-ayuda');
-  if (!texto) { ayuda.textContent = 'Escribe una pregunta, un nombre o una matrícula.'; ayuda.classList.add('es-error'); q.focus(); return; }
-  ayuda.textContent = 'Pregunta con tus palabras o escribe un nombre o una matrícula.'; ayuda.classList.remove('es-error');
+  if (!texto) { ayuda.textContent = 'Escribe una pregunta, un nombre o una matrícula.'; ayuda.classList.add('es-error'); $('form-busqueda').classList.add('es-error'); q.setAttribute('aria-invalid', 'true'); q.focus(); return; }
+  limpiarError();
   q.value = texto; cerrarSug(); $('limpiar').hidden = false;
   S.recientes = [texto, ...S.recientes.filter(x => x !== texto)].slice(0, 5);
   try { localStorage.setItem('sip-recientes', JSON.stringify(S.recientes)); } catch (e) { /* sin almacenamiento */ }
@@ -1085,6 +1078,7 @@ function buscar(texto, opciones = {}) {
     const h = document.getElementById('res-titulo'); if (h && opciones.foco) { h.setAttribute('tabindex', '-1'); h.focus(); }
   }, opciones.inmediato ? 0 : 450);
 }
+function limpiarError() { const a = $('q-ayuda'); a.textContent = 'Pregunta con tus palabras o escribe un nombre o una matrícula.'; a.classList.remove('es-error'); $('form-busqueda').classList.remove('es-error'); q.removeAttribute('aria-invalid'); }
 function volverInicio() {
   raiz.classList.remove('con-resultado'); $('resultado').hidden = true; q.value = ''; $('limpiar').hidden = true;
   $('sip-titulo').textContent = 'Plantilla y nómina'; pintarInicio(); q.focus();
@@ -1116,7 +1110,7 @@ function moverSug(d) {
   [...$('sugerencias').children].forEach((li, i) => li.setAttribute('aria-selected', String(i === activa)));
   q.setAttribute('aria-activedescendant', 'sug-' + activa);
 }
-q.addEventListener('input', () => { $('limpiar').hidden = !q.value; abrirSug(); });
+q.addEventListener('input', () => { $('limpiar').hidden = !q.value; if (q.value) limpiarError(); abrirSug(); });
 q.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') { e.preventDefault(); moverSug(1); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); moverSug(-1); }
