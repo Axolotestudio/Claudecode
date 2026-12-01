@@ -508,7 +508,6 @@
       <table class="s-sr"><caption>Real y planeado por semana</caption><thead><tr><th scope="col">Semana</th><th scope="col">Real</th><th scope="col">Planeado</th></tr></thead><tbody>${filas.map(f => `<tr><td>${f.w}</td><td>${fmt(f.real)}</td><td>${fmt(f.plan)}</td></tr>`).join('')}</tbody></table>`;
   }
   /* Panel lateral de Infraestructura y Plantilla: mismo componente y CTA que el de Productividad */
-  const RECURSO = { cama: ['Camas censables', 'cam', 'hpc', 'Hospitalización por cama'], quir: ['Quirófanos', 'qui', 'cpq', 'Cirugías por quirófano al día'], cons: ['Consultorios', 'con', 'cpc', 'Consultas por consultorio al día'] };
   /* El panel solo muestra lo que la fila o la tarjeta no muestra: el desglose de los agregados (médicos y otras categorías) */
   const DESGLOSE = ['ME', 'MF', 'OM', 'AD', 'LI', 'PA', 'TE'];
   function tablaPlantilla(pl) {
@@ -532,10 +531,6 @@
       titulo = n.nombre;
       cuerpo = (ctx.tema === 'infra' ? '' : tablaPlantilla(plantilla(n)))
         + bloqueProd(n) + `<a class="s-btn s-btn--outlined" href="#/e/${n.id}?tab=${ctx.tema}">${I.doc}Abrir detalle</a>`;
-    } else if (ctx.tema === 'infra' && RECURSO[d.id]) {
-      const [t, , i, etq] = RECURSO[d.id], nodos = ctx.temaNodos;
-      titulo = t; cuerpo = '';
-      if (ctx.temaHijos) cuerpo += ranking(`Menor uso: ${etq.toLowerCase()}`, nodos.map(n => ({ n, v: usoDe([n], ui.semana)[i] })).filter(x => x.v != null).sort((a, b) => a.v - b.v).slice(0, TOP), fmt1);
     } else if (ctx.tema === 'plant' && d.id === 'pl') {
       const nodos = ctx.temaNodos;
       titulo = 'Plantilla'; cuerpo = tablaPlantilla(plantillaDe(nodos));
@@ -684,7 +679,7 @@
   /* ---------- Infraestructura ---------- */
   function tarjetaRecurso(clase, icono, etiq, valor, usoEtq, usoVal, sinUso) {
     const sel = ui.drawer && ui.drawer.k === 't-res' && ui.drawer.id === clase;
-    return `<article class="s-card s-recurso s-recurso--${clase}"><button class="s-bloque__abrir" type="button" id="card-${clase}" data-drawer="t-res" data-id="${clase}" aria-pressed="${!!sel}" aria-label="Ver detalle de ${etiq}"></button><header class="s-recurso__cab"><span class="s-recurso__icono" aria-hidden="true">${icono}</span><h3 class="s-recurso__titulo">${etiq}</h3></header>
+    return `<article class="s-card s-recurso s-recurso--${clase}"><header class="s-recurso__cab"><span class="s-recurso__icono" aria-hidden="true">${icono}</span><h3 class="s-recurso__titulo">${etiq}</h3></header>
       <p class="s-recurso__valor s-num">${fmt(valor)}</p>
       <p class="s-recurso__uso">${usoVal == null ? esc(sinUso) : `<strong class="s-num">${fmt1(usoVal)}</strong> ${usoEtq}`}</p></article>`;
   }
@@ -694,7 +689,7 @@
     let html = `<section class="s-seccion" aria-labelledby="t-inf"><div class="s-seccion__cab"><h2 id="t-inf" class="s-seccion__h" tabindex="-1">Capacidad instalada <strong>${al}</strong></h2><p class="s-periodo">Uso calculado con la semana <mark class="s-num">${ui.semana}</mark></p></div>
       <section class="s-panel s-panel--infra s-resumen" aria-label="Infraestructura médica">
         <p class="s-hoja__etq s-hoja__etq--infra"><span class="s-hoja__icono" aria-hidden="true">${I.hospital}</span>Infraestructura médica</p>
-        <div class="s-infra__datos">${[['cama', 'Camas', u.cam], ['cons', 'Consultorios', u.con], ['quir', 'Quirófanos', u.qui]].map(([k, t, v]) => `<button class="s-infra__dato" type="button" data-drawer="t-res" data-id="${k}" aria-label="Ver detalle de ${t}"><span class="s-infra__etq">${t}</span><span class="s-infra__val s-num">${fmt(v)}</span></button>`).join('')}</div>
+        <div class="s-infra__datos">${[['cama', 'Camas', u.cam], ['cons', 'Consultorios', u.con], ['quir', 'Quirófanos', u.qui]].map(([k, t, v]) => `<div class="s-infra__dato"><span class="s-infra__etq">${t}</span><span class="s-infra__val s-num">${fmt(v)}</span></div>`).join('')}</div>
       </section></section>`;
     if (!o.hijos) return html;
     const filas = nodos.map(h => { const x = usoDe([h], ui.semana); return { n: h, nombre: h.nombre, cam: x.cam, qui: x.qui, con: x.con, cpc: x.cpc, cpq: x.cpq, hpc: x.hpc, r: refDe(h, ui.semana) || {} }; });
