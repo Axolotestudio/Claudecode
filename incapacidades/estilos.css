@@ -978,3 +978,7 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
 .badge--orange, .tag--orange { background: var(--color-rust-100);      color: var(--color-rust-500); }
 .badge--purple, .tag--purple { background: var(--color-lavender-100);  color: var(--color-lavender-500); }
 
+
+/* ===== Regla de tablas Cartillas (tablas-cards-iconos.md, p. 35): encabezado alto 44 con padding 10, 14/18 Regular neutral-700; la columna ordenada se marca con el icono ===== */
+.s-tabla--ord .s-lista__ord { display: flex; width: fit-content; min-height: 24px; }
+.s-tabla--ord .s-lista__ord.is-activa { color: var(--color-neutral-700); font-weight: var(--font-weight-regular); }
