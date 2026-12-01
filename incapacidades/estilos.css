@@ -986,3 +986,20 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
 /* Hallazgo principal, arriba de los indicadores */
 .s-hallazgo { font-size: var(--font-size-md); line-height: 1.4; color: var(--color-neutral-700); margin-bottom: var(--space-4); }
 .s-hallazgo strong { font-weight: var(--font-weight-semibold); color: var(--color-neutral-800); }
+
+/* Casilla de verificación (formularios.md, p. 22–24) */
+.s-check { appearance: none; width: 16px; height: 16px; margin: 0; cursor: pointer; display: grid; place-content: center; background: var(--color-surface); border: 1px solid var(--color-neutral-400); border-radius: var(--radius-xs); }
+.s-check:checked { background: var(--color-primary-500); border-color: var(--color-primary-500); }
+.s-check:checked::after { content: ""; width: 8px; height: 5px; border: solid var(--color-surface); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); }
+.s-check:disabled { background: var(--color-neutral-50); border-color: var(--color-neutral-100); cursor: not-allowed; }
+.s-check:focus-visible { outline: 2px solid var(--color-primary-700); outline-offset: 2px; }
+.s-tabla .s-sel { width: 40px; }
+
+.s-drawer[hidden] { display: none !important; }
+
+@media (min-width: 1100px) { .s-drawer { width: 520px; flex: 0 0 520px; } }
+.s-drawer .s-tabla th[scope="row"] { white-space: normal; min-width: 120px; font-weight: var(--font-weight-regular); }
+
+.s-drawer .s-tabla { table-layout: fixed; }
+.s-drawer .s-tabla th, .s-drawer .s-tabla td { white-space: normal; overflow-wrap: anywhere; vertical-align: middle; }
+.s-drawer .s-tabla thead th:first-child, .s-drawer .s-tabla tbody th { width: 128px; }

@@ -6,6 +6,7 @@
     </section>
     <div id="panel"></div>
   </div>
+  <aside class="s-drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-tit" hidden></aside>
 </div>
 <script>
 (function () {
@@ -64,9 +65,10 @@
   });
 
   /* ----- Estado ----- */
-  const inicial = () => ({ desde: INI, hasta: FIN, dDesde: INI, dHasta: FIN, ooad: '', unidad: '', nivel: '', tipo: '', orden: { k: 'noaut', dir: -1 }, pagina: 1 });
+  const inicial = () => ({ desde: INI, hasta: FIN, dDesde: INI, dHasta: FIN, ooad: '', unidad: '', nivel: '', tipo: '', orden: { k: 'noaut', dir: -1 }, pagina: 1, comparar: [], compAbierto: false });
   let ui = inicial();
 
+  const MAX_COMP = 3;
   /* ----- Cálculo ----- */
   /* Fracción de cada mes (dic 2025 a nov 2026) cubierta por el rango Desde/Hasta */
   function factores() {
@@ -194,16 +196,48 @@
     filas.sort((a, b) => { const va = val(a), vb = val(b); return (typeof va === 'string' ? va.localeCompare(vb, 'es', { numeric: true }) : va - vb) * dir; });
     const n = filas.length, pags = Math.max(1, Math.ceil(n / POR_PAGINA)); if (ui.pagina > pags) ui.pagina = pags;
         const cuerpo = filas.slice((ui.pagina - 1) * POR_PAGINA, ui.pagina * POR_PAGINA).map(x => `<tr>
+        ${porUnidad ? '' : `<td><input type="checkbox" class="s-check" data-comparar="${esc(x.id)}" aria-label="Comparar ${esc(x.nombre)}"${ui.comparar.includes(x.id) ? ' checked' : ''}${!ui.comparar.includes(x.id) && ui.comparar.length >= MAX_COMP ? ' disabled' : ''}></td>`}
         <td><a href="#" data-filtro="${porUnidad ? 'unidad' : 'ooad'}" data-valor="${esc(x.id)}">${esc(x.nombre)}</a></td>${porUnidad ? `<td>${NIVELES[x.nv - 1]}</td>` : ''}
         <td class="s-der s-num">${fmt(x.c.env)}</td><td class="s-der s-num">${fmt(x.c.aut)}</td><td class="s-der s-num">${fmt(x.c.noaut)}</td>
         <td class="s-der s-num">${badge('green', `${pct(x.c.aut, x.c.env)} %`)}</td></tr>`).join('')
-      || `<tr><td colspan="${porUnidad ? 6 : 5}" class="s-vacio">Sin resultados con estos filtros.</td></tr>`;
+      || `<tr><td colspan="${porUnidad ? 6 : 6}" class="s-vacio">Sin resultados con estos filtros.</td></tr>`;
     const titulo = porUnidad ? `Alertas por unidad médica · OOAD ${ui.ooad}` : 'Alertas por OOAD';
-    return `<section class="s-seccion" aria-labelledby="t-tabla"><div class="s-seccion__cab"><h2 id="t-tabla" class="s-seccion__h">${esc(titulo)}</h2></div>
+    return `<section class="s-seccion" aria-labelledby="t-tabla"><div class="s-seccion__cab"><h2 id="t-tabla" class="s-seccion__h">${esc(titulo)}</h2>${!porUnidad && ui.comparar.length && !ui.compAbierto ? `<button class="s-btn s-btn--outlined" type="button" id="btn-comp" data-abrir-comp>Ver comparativo · ${ui.comparar.length}</button>` : ''}</div>
       <div class="s-card s-tabla-card"><div class="s-tabla-scroll" role="region" aria-labelledby="t-tabla" tabindex="0"><table class="s-tabla s-tabla--ord"><caption class="s-sr">${esc(titulo)}: incapacidades por tipo</caption>
-        <thead><tr>${thOrden('nombre', porUnidad ? 'Unidad médica' : 'OOAD')}${porUnidad ? thOrden('nivel', 'Nivel') : ''}${thOrden('env', 'Enviadas', 1)}${thOrden('aut', 'Autorizadas', 1)}${thOrden('noaut', 'No autorizadas', 1)}${thOrden('paut', '% de autorización', 1)}</tr></thead>
+        <thead><tr>${porUnidad ? '' : '<th scope="col" class="s-sel"><span class="s-sr">Comparar</span></th>'}${thOrden('nombre', porUnidad ? 'Unidad médica' : 'OOAD')}${porUnidad ? thOrden('nivel', 'Nivel') : ''}${thOrden('env', 'Enviadas', 1)}${thOrden('aut', 'Autorizadas', 1)}${thOrden('noaut', 'No autorizadas', 1)}${thOrden('paut', '% de autorización', 1)}</tr></thead>
         <tbody>${cuerpo}</tbody></table></div></div>${paginacion(n)}<p class="s-regla">% de autorización = autorizadas ÷ enviadas.</p></section>`;
   }
+
+  /* ----- Comparativo de OOAD (panel lateral) ----- */
+  function resumenOOAD(o, fm) {
+    const us = alcance().filter(u => u.ooad === o), t = total(us, fm);
+    const nn = [1, 2, 3].map(nv => total(us.filter(u => u.nivel === nv), fm).noaut), mayor = nn.indexOf(Math.max(...nn));
+    const top = us.map(u => ({ u, c: cifras(u, fm) })).sort((a, b) => b.c.noaut - a.c.noaut)[0];
+    return { t, nivel: NIVELES[mayor], nivelPct: pct(nn[mayor], t.noaut), unidad: top ? top.u.nombre : '—' };
+  }
+  function comparativo(fm) {
+    const cols = ui.comparar.map(o => ({ o, r: resumenOOAD(o, fm) }));
+    const fila = (etq, f) => `<tr><th scope="row">${etq}</th>${cols.map(c => `<td class="s-der s-num">${f(c.r)}</td>`).join('')}</tr>`;
+    return `<table class="s-tabla"><caption class="s-sr">Comparativo de OOAD</caption>
+      <thead><tr><th scope="col">Indicador</th>${cols.map(c => `<th scope="col" class="s-der">${esc(c.o)} <button class="s-btn-icono" type="button" data-quitar-comp="${esc(c.o)}" aria-label="Quitar ${esc(c.o)} del comparativo">${I.cerrar}</button></th>`).join('')}</tr></thead>
+      <tbody>
+        ${fila('Enviadas', r => fmt(r.t.env))}
+        ${fila('Autorizadas', r => fmt(r.t.aut))}
+        ${fila('No autorizadas', r => fmt(r.t.noaut))}
+        ${fila('% de autorización', r => pct(r.t.aut, r.t.env) + '&nbsp;%')}
+        ${fila('Nivel con más no autorizadas', r => `${esc(r.nivel)} · ${r.nivelPct}&nbsp;%`)}
+        ${fila('Unidad con más no autorizadas', r => esc(r.unidad))}
+      </tbody></table>`;
+  }
+  function renderPanelComparativo(fm) {
+    const dr = document.getElementById('drawer');
+    const abierto = !ui.ooad && ui.compAbierto && ui.comparar.length > 0;
+    dr.hidden = !abierto;
+    if (!abierto) { dr.innerHTML = ''; return; }
+    dr.innerHTML = `<div class="s-drawer__cab"><div><h2 id="drawer-tit" tabindex="-1">Comparativo de OOAD</h2><p class="s-drawer__meta">${ui.comparar.length} de ${MAX_COMP} · ${esc(periodoTxt())}</p></div><button class="s-btn-icono" type="button" data-cerrar-comp aria-label="Cerrar comparativo">${I.cerrar}</button></div>
+      <div class="s-drawer__cuerpo"><div class="s-tabla-scroll" role="region" aria-label="Comparativo de OOAD" tabindex="0">${comparativo(fm)}</div></div>`;
+  }
+  const periodoTxt = () => 'Diciembre 2025 a noviembre 2026';
 
   /* ----- Render y eventos ----- */
   function render(foco) {
@@ -211,6 +245,7 @@
     document.getElementById('cabecera').innerHTML = cabecera();
     document.getElementById('filtros').innerHTML = filtros();
     document.getElementById('panel').innerHTML = hallazgo(us, fm) + indicadores(us, fm) + (ui.unidad === '' ? porNivel(fm) + detalle(fm) : '');
+    renderPanelComparativo(fm);
     if (foco) { const el = document.querySelector(foco); if (el) el.focus(); }
   }
   document.addEventListener('change', e => {
@@ -225,9 +260,25 @@
     const d = document.getElementById('f-desde'), h = document.getElementById('f-hasta');
     ui.dDesde = d.value; ui.dHasta = h.value; h.min = d.value || INI; d.max = h.value || FIN;
   });
+  document.addEventListener('change', e => {
+    const id = e.target.dataset && e.target.dataset.comparar; if (id === undefined) return;
+    if (e.target.checked) {
+      if (ui.comparar.length >= MAX_COMP) { e.target.checked = false; return; }
+      ui.comparar.push(id); ui.compAbierto = true;
+    } else {
+      ui.comparar = ui.comparar.filter(x => x !== id); if (!ui.comparar.length) ui.compAbierto = false;
+    }
+    render(`[data-comparar="${id}"]`);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && ui.compAbierto) { ui.compAbierto = false; render('#btn-comp'); }
+  });
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-ir],[data-filtro],[data-ordenar],[data-pag],[data-limpiar],[data-aplicar]'); if (!t || t.disabled) return;
+    const t = e.target.closest('[data-ir],[data-filtro],[data-ordenar],[data-pag],[data-limpiar],[data-aplicar],[data-abrir-comp],[data-cerrar-comp],[data-quitar-comp]'); if (!t || t.disabled) return;
     e.preventDefault();
+    if (t.hasAttribute('data-abrir-comp')) { ui.compAbierto = true; render('#drawer-tit'); return; }
+    if (t.hasAttribute('data-cerrar-comp')) { ui.compAbierto = false; render('#btn-comp'); return; }
+    if (t.dataset.quitarComp !== undefined) { ui.comparar = ui.comparar.filter(x => x !== t.dataset.quitarComp); if (!ui.comparar.length) ui.compAbierto = false; render(ui.compAbierto ? '#drawer-tit' : '#btn-comp'); return; }
     if (t.hasAttribute('data-aplicar')) {
       const d = document.getElementById('f-desde'), h = document.getElementById('f-hasta');
       if (!d.checkValidity()) { d.reportValidity(); return; }
