@@ -1242,6 +1242,10 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
 .s-tabla--ord .s-lista__ord { display: flex; width: fit-content; min-height: 24px; }
 .s-tabla--ord .s-lista__ord.is-activa { color: var(--color-neutral-700); font-weight: var(--font-weight-regular); }
 
+/* Hallazgo principal, arriba de los indicadores */
+.s-hallazgo { font-size: var(--font-size-md); line-height: 1.4; color: var(--color-neutral-700); margin-bottom: var(--space-4); }
+.s-hallazgo strong { font-weight: var(--font-weight-semibold); color: var(--color-neutral-800); }
+
   </style>
 </head>
 <body>
@@ -1383,7 +1387,16 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
     if (u) migas.push(['unidad', u.nombre]);
     const ruta = `<nav class="s-ruta" aria-label="Ruta de navegación"><ol><li><a href="#">Sistema de Información Ejecutiva</a></li><li><a href="#">Prestaciones económicas y sociales</a></li>${migas.map(([k, t], i) => i === migas.length - 1 ? `<li><span aria-current="page">${esc(t)}</span></li>` : `<li><a href="#" data-ir="${k}">${esc(t)}</a></li>`).join('')}</ol></nav>`;
     const atras = migas.length > 1 ? `<a class="s-btn-atras" href="#" data-ir="${migas[migas.length - 2][0]}" aria-label="Regresar a ${esc(migas[migas.length - 2][1])}">${I.flecha}</a>` : '';
-    return `${ruta}<div class="s-encabezado"><div class="s-encabezado__izq">${atras}<div class="s-titulo"><h1 tabindex="-1" id="titulo">Incapacidades</h1><span class="s-titulo__meta">${esc(migas[migas.length - 1][1])} · Datos al 30 nov 2026</span></div></div></div>`;
+    return `${ruta}<div class="s-encabezado"><div class="s-encabezado__izq">${atras}<div class="s-titulo"><h1 tabindex="-1" id="titulo">Incapacidades</h1><span class="s-titulo__meta">${esc(resumenFiltro())}</span></div></div></div>`;
+  }
+  function resumenFiltro() {
+    const u = ui.unidad !== '' ? UNIDADES[+ui.unidad] : null;
+    const ambito = u ? u.nombre : ui.ooad ? 'OOAD ' + ui.ooad : 'Nivel nacional';
+    const partes = [ambito];
+    if (ui.nivel) partes.push(NIVELES[+ui.nivel - 1]);
+    if (ui.tipo) partes.push(TIPOS[ui.tipo]);
+    partes.push('Datos al 30 nov 2026');
+    return partes.join(' · ');
   }
   function filtros() {
     const unidades = ui.ooad ? UNIDADES.filter(u => u.ooad === ui.ooad && (!ui.nivel || String(u.nivel) === ui.nivel)).map(u => [String(u.id), u.nombre]) : [];
@@ -1398,12 +1411,25 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
       + `<div class="s-filtros__acciones"><button class="s-btn s-btn--outlined" type="button" data-limpiar${activo ? '' : ' disabled'}>Limpiar</button></div>`;
   }
 
+  /* ----- 0. Hallazgo principal, arriba de todo ----- */
+  function hallazgo(us, fm) {
+    if (ui.nivel || ui.unidad !== '') return '';
+    const t = total(us, fm);
+    if (!t.noaut) return '';
+    const nn = [1, 2, 3].map(nv => total(us.filter(u => u.nivel === nv), fm).noaut), mayor = nn.indexOf(Math.max(...nn));
+    if (!nn[mayor]) return '';
+    const ambito = ui.ooad ? 'En OOAD ' + ui.ooad : 'A nivel nacional';
+    return `<p class="s-hallazgo">${ambito}, <strong>${NIVELES[mayor].toLowerCase()}</strong> concentra <strong class="s-num">${pct(nn[mayor], t.noaut)} %</strong> de las no autorizadas.</p>`;
+  }
   /* ----- 1. Indicadores ----- */
   function indicadores(us, fm) {
     const t = total(us, fm), k = (clave, titulo, icono, variante, nota) => kpi(titulo, icono, variante, t[clave], `de ${fmt(t.env)}`, badge(TIPO_BADGE[clave], `${pct(t[clave], t.env)} % de las enviadas`), nota);
     const nn = [1, 2, 3].map(nv => total(us.filter(u => u.nivel === nv), fm).noaut), mayor = nn.indexOf(Math.max(...nn));
     return `<section class="s-kpis" aria-label="Indicadores">
-      ${kpi('Enviadas a autorización', I.doc, 'azul', t.env, 'certificados', '', `En ${fmt(t.n)} unidades médicas`)}
+      <article class="s-card s-kpi">
+        <header class="s-kpi__cab"><span class="s-kpi__icono s-kpi__icono--lila">${I.cerrar}</span><h3 class="s-kpi__titulo">% no autorizadas</h3></header>
+        <p class="s-kpi__fila"><span class="s-kpi__valor s-num">${pct(t.noaut, t.env)} %</span><span class="s-kpi__de">de ${fmt(t.env)} enviadas</span></p>
+        <p class="s-kpi__brecha">En ${fmt(t.n)} unidades médicas</p></article>
       ${k('aut', 'Autorizadas', I.pulso, '', '')}
       ${k('noaut', 'No autorizadas', I.cerrar, 'lila', t.noaut ? `<strong class="s-num">${pct(nn[mayor], t.noaut)} %</strong> en ${NIVELES[mayor].toLowerCase()}` : '')}
       ${k('pend', 'Pendientes de autorización', I.calendario, 'azul', t.pend ? 'Enviadas en noviembre 2026, sin dictamen' : '')}</section>`;
@@ -1445,14 +1471,14 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
     const n = filas.length, pags = Math.max(1, Math.ceil(n / POR_PAGINA)); if (ui.pagina > pags) ui.pagina = pags;
         const cuerpo = filas.slice((ui.pagina - 1) * POR_PAGINA, ui.pagina * POR_PAGINA).map(x => `<tr>
         <td><a href="#" data-filtro="${porUnidad ? 'unidad' : 'ooad'}" data-valor="${esc(x.id)}">${esc(x.nombre)}</a></td>${porUnidad ? `<td>${NIVELES[x.nv - 1]}</td>` : ''}
-        <td class="s-der s-num">${fmt(x.c.env)}</td><td class="s-der s-num">${fmt(x.c.aut)}</td><td class="s-der s-num">${fmt(x.c.noaut)}</td><td class="s-der s-num">${fmt(x.c.pend)}</td>
+        <td class="s-der s-num">${fmt(x.c.env)}</td><td class="s-der s-num">${fmt(x.c.aut)}</td><td class="s-der s-num">${fmt(x.c.noaut)}</td>
         <td class="s-der s-num">${badge('green', `${pct(x.c.aut, x.c.env)} %`)}</td></tr>`).join('')
-      || `<tr><td colspan="${porUnidad ? 7 : 6}" class="s-vacio">Sin resultados con estos filtros.</td></tr>`;
+      || `<tr><td colspan="${porUnidad ? 6 : 5}" class="s-vacio">Sin resultados con estos filtros.</td></tr>`;
     const titulo = porUnidad ? `Alertas por unidad médica · OOAD ${ui.ooad}` : 'Alertas por OOAD';
     return `<section class="s-seccion" aria-labelledby="t-tabla"><div class="s-seccion__cab"><h2 id="t-tabla" class="s-seccion__h">${esc(titulo)}</h2></div>
       <div class="s-card s-tabla-card"><div class="s-tabla-scroll" role="region" aria-labelledby="t-tabla" tabindex="0"><table class="s-tabla s-tabla--ord"><caption class="s-sr">${esc(titulo)}: incapacidades por tipo</caption>
-        <thead><tr>${thOrden('nombre', porUnidad ? 'Unidad médica' : 'OOAD')}${porUnidad ? thOrden('nivel', 'Nivel') : ''}${thOrden('env', 'Enviadas', 1)}${thOrden('aut', 'Autorizadas', 1)}${thOrden('noaut', 'No autorizadas', 1)}${thOrden('pend', 'Pendientes', 1)}${thOrden('paut', '% de autorización', 1)}</tr></thead>
-        <tbody>${cuerpo}</tbody></table></div></div>${paginacion(n)}</section>`;
+        <thead><tr>${thOrden('nombre', porUnidad ? 'Unidad médica' : 'OOAD')}${porUnidad ? thOrden('nivel', 'Nivel') : ''}${thOrden('env', 'Enviadas', 1)}${thOrden('aut', 'Autorizadas', 1)}${thOrden('noaut', 'No autorizadas', 1)}${thOrden('paut', '% de autorización', 1)}</tr></thead>
+        <tbody>${cuerpo}</tbody></table></div></div>${paginacion(n)}<p class="s-regla">% de autorización = autorizadas ÷ enviadas.</p></section>`;
   }
 
   /* ----- Render y eventos ----- */
@@ -1460,7 +1486,7 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
     const fm = factores(), us = alcance();
     document.getElementById('cabecera').innerHTML = cabecera();
     document.getElementById('filtros').innerHTML = filtros();
-    document.getElementById('panel').innerHTML = indicadores(us, fm) + (ui.unidad === '' ? porNivel(fm) + detalle(fm) : '');
+    document.getElementById('panel').innerHTML = hallazgo(us, fm) + indicadores(us, fm) + (ui.unidad === '' ? porNivel(fm) + detalle(fm) : '');
     if (foco) { const el = document.querySelector(foco); if (el) el.focus(); }
   }
   document.addEventListener('change', e => {
