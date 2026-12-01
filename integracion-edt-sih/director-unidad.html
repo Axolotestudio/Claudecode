@@ -1517,7 +1517,6 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .s-fila--medico { position: relative; cursor: pointer; }
 .s-fila--medico:hover { background: var(--color-primary-50); }
 .s-fila--medico .s-fila__abrir::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }
-.s-fila--medico:focus-within { outline: none; }
 .s-drawer .s-notas-fila { grid-template-columns: minmax(0, 1fr); margin: 0; padding: var(--space-3) var(--space-4); }
 .s-drawer .s-notas-fila__grupo + .s-notas-fila__grupo { margin-top: var(--space-3); }
 
@@ -1806,7 +1805,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   const ui = { semana: SEMANA_ACTUAL, vistas: {}, conteo: 0, drawer: null, retorno: null, enfocar: false, navColapsado: false, navAbierto: false };
   const ctx = { items: [], agg: null };
   function vista(id, def) {
-    ui.vistas[id] = ui.vistas[id] || Object.assign({ pagina: 1, q: '', estado: '', tipo: '', tipoU: '', area: '', tab: 'prod', ver: 'areas', cat: '', orden: { k: 'cump', dir: 1 }, ordenI: { k: 'cpc', dir: 1 }, ordenP: { k: 'apm', dir: 1 }, ordenPer: { k: 'cat', dir: 1 }, abiertos: {} }, def);
+    ui.vistas[id] = ui.vistas[id] || Object.assign({ pagina: 1, q: '', estado: '', tipo: '', tipoU: '', area: '', tab: 'prod', ver: 'areas', cat: '', orden: { k: 'cump', dir: 1 }, ordenI: { k: 'cam', dir: 1 }, ordenP: { k: 'apm', dir: 1 }, ordenPer: { k: 'cat', dir: 1 }, abiertos: {} }, def);
     ui.idvActual = id;
     if (ui.pendiente) { aplicarParams(ui.vistas[id], ui.pendiente); ui.pendiente = null; }
     return ui.vistas[id];
@@ -2058,21 +2057,6 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   }
   /* Panel lateral de Infraestructura y Plantilla: mismo componente y CTA que el de Productividad */
   const RECURSO = { cama: ['Camas censables', 'cam', 'hpc', 'Hospitalización por cama'], quir: ['Quirófanos', 'qui', 'cpq', 'Cirugías por quirófano al día'], cons: ['Consultorios', 'con', 'cpc', 'Consultas por consultorio al día'] };
-  function tendenciaUso(nodos) {
-    const filas = []; for (let w = Math.max(1, ui.semana - 7); w < ui.semana; w++) filas.push({ w, u: usoDe(nodos, w) });
-    if (!filas.length) return '';
-    return `<section class="s-drawer__bloque"><h3>Semanas ${filas[0].w} a ${filas[filas.length - 1].w}</h3><div class="s-tabla-scroll" role="region" aria-label="Uso por semana" tabindex="0"><table class="s-tabla"><caption class="s-sr">Uso de la capacidad por semana</caption>
-      <thead><tr><th scope="col">Semana</th><th scope="col" class="s-der">Consultas por consultorio</th><th scope="col" class="s-der">Cirugías por quirófano</th><th scope="col" class="s-der">Hospitalización por cama</th></tr></thead>
-      <tbody>${filas.reverse().map(f => `<tr><td>S${f.w}</td><td class="s-der s-num">${fmt1(f.u.cpc)}</td><td class="s-der s-num">${fmt1(f.u.cpq)}</td><td class="s-der s-num">${fmt1(f.u.hpc)}</td></tr>`).join('')}</tbody></table></div></section>`;
-  }
-  function tablaRecurso(k, nodos) {
-    const [t, c, i, etq] = RECURSO[k], u = usoDe(nodos, ui.semana);
-    const filas = []; for (let w = Math.max(1, ui.semana - 7); w < ui.semana; w++) filas.push({ w, v: usoDe(nodos, w)[i] });
-    if (!filas.length) return '';
-    return `<section class="s-drawer__bloque"><h3>${etq}, semanas ${filas[0].w} a ${filas[filas.length - 1].w}</h3><div class="s-tabla-scroll" role="region" aria-label="${etq} por semana" tabindex="0"><table class="s-tabla"><caption class="s-sr">${etq} por semana</caption>
-      <thead><tr><th scope="col">Semana</th><th scope="col" class="s-der">${etq}</th></tr></thead>
-      <tbody>${filas.reverse().map(f => `<tr><td>Semana ${f.w} · ${rangoSemana(f.w).corto}</td><td class="s-der s-num">${fmt1(f.v)}</td></tr>`).join('')}</tbody></table></div></section>`;
-  }
   /* El panel solo muestra lo que la fila o la tarjeta no muestra: el desglose de los agregados (médicos y otras categorías) */
   const DESGLOSE = ['ME', 'MF', 'OM', 'AD', 'LI', 'PA', 'TE'];
   function tablaPlantilla(pl) {
@@ -2094,11 +2078,11 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
     if (d.k === 't-fila') {
       const n = ctx.temaNodos.find(x => x.id === d.id); if (!n) { ui.drawer = null; return ''; }
       titulo = n.nombre;
-      cuerpo = (ctx.tema === 'infra' ? bloqueRef(n) + tendenciaUso([n]) : tablaPlantilla(plantilla(n)))
+      cuerpo = (ctx.tema === 'infra' ? '' : tablaPlantilla(plantilla(n)))
         + bloqueProd(n) + `<a class="s-btn s-btn--outlined" href="#/e/${n.id}?tab=${ctx.tema}">${I.doc}Abrir detalle</a>`;
     } else if (ctx.tema === 'infra' && RECURSO[d.id]) {
       const [t, , i, etq] = RECURSO[d.id], nodos = ctx.temaNodos;
-      titulo = t; cuerpo = tablaRecurso(d.id, nodos);
+      titulo = t; cuerpo = '';
       if (ctx.temaHijos) cuerpo += ranking(`Menor uso: ${etq.toLowerCase()}`, nodos.map(n => ({ n, v: usoDe([n], ui.semana)[i] })).filter(x => x.v != null).sort((a, b) => a.v - b.v).slice(0, TOP), fmt1);
     } else if (ctx.tema === 'plant' && d.id === 'pl') {
       const nodos = ctx.temaNodos;
@@ -2225,14 +2209,6 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   }
   const refDe = (h, w) => { const g = grupoRef(h); return g ? refsSemana(w)[g] : null; };
   const celdaRef = (v, ref) => `<td class="s-der s-num">${fmt1(v)}${ref == null ? '' : `<span class="s-ref">Prom. nac. ${fmt1(ref)}</span>`}</td>`;
-  function bloqueRef(n) {
-    const u = usoDe([n], ui.semana), r = refDe(n, ui.semana); if (!r) return '';
-    const dif = (v, x) => { if (v == null || !x) return '—'; const p = Math.round((v / x - 1) * 100); return p === 0 ? '0 %' : `${p > 0 ? '+' : '−'}${Math.abs(p)} %`; };
-    const fila = (t, k) => `<tr><td>${t}</td><td class="s-der s-num">${fmt1(u[k])}</td><td class="s-der s-num">${fmt1(r[k])}</td><td class="s-der s-num">${dif(u[k], r[k])}</td></tr>`;
-    return `<section class="s-drawer__bloque"><h3>Semana ${ui.semana} contra el promedio nacional de ${esc(grupoTxt(n))}</h3><div class="s-tabla-scroll" role="region" aria-label="Uso contra el promedio nacional" tabindex="0"><table class="s-tabla"><caption class="s-sr">Uso de la capacidad contra el promedio nacional del mismo tipo</caption>
-      <thead><tr><th scope="col">Indicador</th><th scope="col" class="s-der">Valor</th><th scope="col" class="s-der">Prom. nac.</th><th scope="col" class="s-der">Dif.</th></tr></thead>
-      <tbody>${fila('Consultas por consultorio', 'cpc')}${fila('Cirugías por quirófano', 'cpq')}${fila('Hospitalización por cama', 'hpc')}</tbody></table></div></section>`;
-  }
 
   function pestanasTema(idv, actual) {
     return `<div class="s-subtabs" role="tablist" aria-label="Tema de consulta">${TEMAS.map(([k, t, ic]) => `<button class="s-subtab" type="button" role="tab" id="tab-${idv}-${k}" data-vista="${idv}" data-tab="${k}" aria-selected="${k === actual}" aria-controls="panel-${idv}" tabindex="${k === actual ? 0 : -1}">${I[ic]}<span>${t}</span></button>`).join('')}</div>`;
@@ -2276,13 +2252,13 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
     const ord = ordenar(filas, v.ordenI), pag = paginar(v, ord);
     ui.conteo = ord.length;
     const cuerpo = pag.length ? pag.map(f => `<tr><td>${botonTema(f.n, o.sub ? o.sub(f.n) : '')}</td><td class="s-der s-num">${fmt(f.cam)}</td><td class="s-der s-num">${fmt(f.qui)}</td><td class="s-der s-num">${fmt(f.con)}</td>
-      ${celdaRef(f.cpc, f.r.cpc)}${celdaRef(f.cpq, f.r.cpq)}${celdaRef(f.hpc, f.r.hpc)}</tr>`).join('')
+      </tr>`).join('')
       : '<tr><td colspan="7" class="s-vacio">Sin resultados con los filtros actuales.</td></tr>';
     return html + `<section class="s-seccion" aria-labelledby="t-${idv}">
-      <div class="s-lista__barra"><h2 id="t-${idv}" class="s-seccion__h" tabindex="-1">${o.titulo} <span class="s-pill s-num">${fmt(ord.length)}</span></h2><p class="s-ref-nota">Prom. nac.: promedio nacional de su mismo tipo (OOAD, UMAE, UMF, HGZ, HGR o el mismo servicio), semana ${ui.semana}.</p></div>
+      <div class="s-lista__barra"><h2 id="t-${idv}" class="s-seccion__h" tabindex="-1">${o.titulo} <span class="s-pill s-num">${fmt(ord.length)}</span></h2></div>
       <div class="s-card s-tabla-card"><div class="s-tabla-scroll" role="region" aria-labelledby="t-${idv}" tabindex="0"><table class="s-tabla s-tabla--ord"><caption class="s-sr">${o.titulo}: capacidad instalada y uso en la semana ${ui.semana}</caption>
         <thead><tr><th scope="col">${o.columna}</th>${thOrden(idv, v, 'ordenI', 'cam', 'Camas', 1)}${thOrden(idv, v, 'ordenI', 'qui', 'Quirófanos', 1)}${thOrden(idv, v, 'ordenI', 'con', 'Consultorios', 1)}
-          ${thOrden(idv, v, 'ordenI', 'cpc', 'Consultas por consultorio al día', 1)}${thOrden(idv, v, 'ordenI', 'cpq', 'Cirugías por quirófano al día', 1)}${thOrden(idv, v, 'ordenI', 'hpc', 'Hospitalización por cama', 1)}</tr></thead>
+          </tr></thead>
         <tbody>${cuerpo}</tbody></table></div></div>${paginacion(idv, v, ord.length)}</section>`;
   }
 
