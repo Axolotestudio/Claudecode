@@ -189,7 +189,7 @@
     const cols = ui.comparar.map(o => ({ o, r: resumenOOAD(o, fm) }));
     const fila = (etq, f) => `<tr><th scope="row">${etq}</th>${cols.map(c => `<td class="s-der s-num">${f(c.r)}</td>`).join('')}</tr>`;
     return `<table class="s-tabla"><caption class="s-sr">Comparativo de OOAD</caption>
-      <thead><tr><th scope="col">Indicador</th>${cols.map(c => `<th scope="col" class="s-der">${esc(c.o)} <button class="s-btn-icono" type="button" data-quitar-comp="${esc(c.o)}" aria-label="Quitar ${esc(c.o)} del comparativo">${I.cerrar}</button></th>`).join('')}</tr></thead>
+      <thead><tr><th scope="col">Indicador</th>${cols.map(c => `<th scope="col" class="s-der">${esc(c.o)}</th>`).join('')}</tr></thead>
       <tbody>
         ${fila('Enviadas', r => fmt(r.t.env))}
         ${fila('Autorizadas', r => fmt(r.t.aut))}
@@ -204,8 +204,9 @@
     const abierto = !ui.ooad && ui.compAbierto && ui.comparar.length > 0;
     dr.hidden = !abierto;
     if (!abierto) { dr.innerHTML = ''; return; }
-    dr.innerHTML = `<div class="s-drawer__cab"><div><h2 id="drawer-tit" tabindex="-1">Comparativo de OOAD</h2><p class="s-drawer__meta">${ui.comparar.length} de ${MAX_COMP} · ${esc(periodoTxt())}</p></div><button class="s-btn-icono" type="button" data-cerrar-comp aria-label="Cerrar comparativo">${I.cerrar}</button></div>
-      <div class="s-drawer__cuerpo"><div class="s-tabla-scroll" role="region" aria-label="Comparativo de OOAD" tabindex="0">${comparativo(fm)}</div></div>`;
+    dr.innerHTML = `<header class="s-drawer__cab"><div><h2 id="drawer-tit" tabindex="-1">Comparativo de OOAD</h2><p>${ui.comparar.length} de ${MAX_COMP} · ${esc(periodoTxt())}</p></div>
+      <button class="s-btn-icono" type="button" data-cerrar-comp aria-label="Cerrar comparativo"><span class="s-icono-caja">${I.cerrar}</span></button></header>
+      <div class="s-drawer__cuerpo"><section class="s-drawer__bloque"><h3>Indicadores por OOAD</h3><div class="s-tabla-scroll" role="region" aria-label="Comparativo de OOAD" tabindex="0">${comparativo(fm)}</div></section></div>`;
   }
   const periodoTxt = () => 'Diciembre 2025 a noviembre 2026';
 
