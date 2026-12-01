@@ -200,6 +200,28 @@
   const horasAnio = (e, w) => { let t = 0; for (let i = 1; i <= w; i++) t += e.horas(i); return t; };
 
   /* ---------- Elemento de lista (métricas de la semana) ---------- */
+  /* Notas médicas por médico y semana (simuladas): salen de sus propias atenciones; sin urgencias ni hospitalización no hay notas de esos servicios */
+  const TIPOS_NOTA = [['Urgencias', [['ue', 'Egreso'], ['ud', 'Defunción'], ['uo', 'Otros']]], ['Hospitalización', [['hi', 'Inicial'], ['hv', 'Evolución'], ['he', 'Egreso'], ['hd', 'Defunción'], ['ho', 'Otras']]], ['Cirugías', [['qs', 'Solicitud de cirugía'], ['qn', 'Nota postquirúrgica']]]];
+  function notasDe(n, w) {
+    const key = 'nt|' + n.id + '|' + w; if (cache[key]) return cache[key];
+    const m = metricas(n, w), r = rng(key), f = (x, a, b) => Math.round(x * entre(r, a, b));
+    const hi = f(m.hr, .2, .3);
+    const o = { ue: f(m.ur, .85, .95), ud: m.ur && r() < .12 ? 1 : 0, uo: f(m.ur, .2, .4), hi, hv: f(m.hr, .9, 1.1), he: Math.round(hi * entre(r, .85, 1)), hd: m.hr && r() < .1 ? 1 : 0, ho: f(m.hr, .05, .15), qs: f(m.qr, 1, 1.1), qn: m.qr };
+    o.total = Object.values(o).reduce((t, x) => t + x, 0);
+    return (cache[key] = o);
+  }
+  /* Notas de un nodo (unidad, servicio, OOAD, nacional): suma las notas de todos sus médicos */
+  function notasDeNodo(n, w) {
+    const key = 'nn|' + n.id + '|' + w; if (cache[key]) return cache[key];
+    const t = {}; TIPOS_NOTA.forEach(([, ts]) => ts.forEach(([k]) => { t[k] = 0; })); t.total = 0;
+    medicosDe(n).forEach(m => { const o = notasDe(m, w); Object.keys(t).forEach(k => { if (k !== 'total') t[k] += o[k]; }); t.total += o.total; });
+    return (cache[key] = t);
+  }
+  function tablaNotas(nt) {
+    return `<section class="s-drawer__bloque"><h3>Notas médicas <span class="s-num">${fmt(nt.total)}</span></h3><div class="s-tabla-scroll" role="region" aria-label="Notas médicas por tipo" tabindex="0"><table class="s-tabla s-notas"><caption class="s-sr">Notas médicas de la semana ${ui.semana} por servicio y tipo</caption>
+      <thead><tr><th scope="col">Tipo de nota</th><th scope="col" class="s-der">Notas</th></tr></thead>
+      ${TIPOS_NOTA.map(([g, ts]) => `<tbody><tr class="s-notas__grupo"><th scope="rowgroup" colspan="2">${g} <span class="s-num">${fmt(ts.reduce((t, [k]) => t + nt[k], 0))}</span></th></tr>${ts.map(([k, t]) => `<tr><td>${t}</td><td class="s-der s-num">${fmt(nt[k])}</td></tr>`).join('')}</tbody>`).join('')}</table></div></section>`;
+  }
   function item(h, w) {
     const m = metricas(h, w), real = m.cr + m.qr, plan = m.cp + m.qp, medico = h.tipo === 'medico';
     return {
@@ -207,7 +229,7 @@
       estado: h.estado || '', titular: h.titular || '', medicos: h.medicos ?? 1,
       area: medico ? h.padre.nombre : '', matricula: medico ? expediente(h).matricula : '',
       tipoU: h.tipoUnidad || '', real, plan, cump: plan ? Math.round(real / plan * 100) : null, brecha: plan - real, m,
-      ant: w > 1 ? cumpDe(metricas(h, w - 1)) : null
+      ant: w > 1 ? cumpDe(metricas(h, w - 1)) : null, notas: medico ? notasDe(h, w).total : notasDeNodo(h, w).total
     };
   }
   function agregar(items) {
@@ -423,7 +445,7 @@
     const m = it.m;
     return `<div class="s-fila__metricas">
       <div class="s-fila__dato"><span class="s-fila__etq">Consultas: real de planeadas</span><span class="s-num"><b>${fmt(m.cr)}</b> de ${fmt(m.cp)}</span></div>
-      <div class="s-fila__dato"><span class="s-fila__etq">Cirugías: real de planeadas</span><span class="s-num"><b>${fmt(m.qr)}</b> de ${fmt(m.qp)}</span></div>
+      <div class="s-fila__dato"><span class="s-fila__etq">Cirugías: real de planeadas</span><span class="s-num"><b>${fmt(m.qr)}</b> de ${fmt(m.qp)}</span></div>${it.notas == null ? '' : `<div class="s-fila__dato"><span class="s-fila__etq">Notas médicas</span><span class="s-num"><b>${fmt(it.notas)}</b></span></div>`}
       <div class="s-fila__dato"><span class="s-fila__etq">Cumplimiento</span>${cumpFila(it.cump)}${deltaPts(it.cump, it.ant)}</div>
       <div class="s-fila__dato"><span class="s-fila__etq">Faltan</span><span class="s-num ${it.brecha > 0 && it.plan > 0 ? 's-brecha' : ''}">${brechaTxt(it)}</span></div></div>`;
   }
@@ -476,9 +498,9 @@
     const pag = ord.slice((v.pagina - 1) * POR_PAGINA, v.pagina * POR_PAGINA);
     ui.conteo = total;
         const filas = pag.length ? pag.map(it => o.medico ? filaMedico(it, idv, v, true) : filaEntidad(it)).join('') : '<li class="s-vacio">Sin resultados con los filtros actuales.</li>';
-    return `<section class="s-seccion" aria-labelledby="t-${idv}">
+    return `<section class="s-seccion s-seccion--med" aria-labelledby="t-${idv}">
       <div class="s-lista__barra"><h2 id="t-${idv}" class="s-seccion__h" tabindex="-1">${o.titulo} <span class="s-pill s-num">${fmt(total)}</span></h2></div>
-      <div class="s-lista__cab"><span>${o.medico ? 'Médico' : (o.columna || 'Unidad o área')}</span><span>Consultas</span><span>Cirugías</span>${botonOrden(idv, v, 'cump', 'Cumplimiento')}${botonOrden(idv, v, 'brecha', 'Faltan')}</div>
+      <div class="s-lista__cab"><span>${o.medico ? 'Médico' : (o.columna || 'Unidad o área')}</span><span>Consultas</span><span>Cirugías</span>${botonOrden(idv, v, 'notas', 'Notas médicas')}${botonOrden(idv, v, 'cump', 'Cumplimiento')}${botonOrden(idv, v, 'brecha', 'Faltan')}</div>
       <ul class="s-lista" aria-label="${esc(o.etiqueta)}">${filas}</ul>${paginacion(idv, v, total)}</section>`;
   }
   /* Drawer lateral: detalle de la card o fila seleccionada */
@@ -567,7 +589,7 @@
       <tbody>${porTipo('Consultas', m.cr, m.cp)}${porTipo('Cirugías', m.qr, m.qp)}</tbody></table></div>
       <section class="s-drawer__bloque"><h3>Atenciones sin meta</h3><div class="s-tabla-scroll" role="region" aria-label="Atenciones sin meta" tabindex="0"><table class="s-tabla"><caption class="s-sr">Urgencias y hospitalización, real de la semana</caption>
       <thead><tr><th scope="col">Atención</th><th scope="col" class="s-der">Real</th></tr></thead>
-      <tbody>${sinMeta('Urgencias', m.ur)}${sinMeta('Hospitalización', m.hr)}</tbody></table></div></section>`
+      <tbody>${sinMeta('Urgencias', m.ur)}${sinMeta('Hospitalización', m.hr)}</tbody></table></div></section>${tablaNotas(it.n.tipo === 'medico' ? notasDe(it.n, ui.semana) : notasDeNodo(it.n, ui.semana))}`
       : `<div class="s-tabla-scroll" role="region" aria-label="Real frente a planeado" tabindex="0"><table class="s-tabla"><caption class="s-sr">Real frente a planeado por tipo de atención</caption>
       <thead><tr><th scope="col">Atención</th><th scope="col" class="s-der">Real</th><th scope="col" class="s-der">Planeado</th><th scope="col" class="s-der">Cumplimiento</th></tr></thead>
       <tbody>${fila('Consultas', m.cr, m.cp)}${fila('Cirugías', m.qr, m.qp)}${fila('Urgencias', m.ur, null)}${fila('Hospitalización', m.hr, null)}</tbody></table></div>`;

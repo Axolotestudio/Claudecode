@@ -1229,3 +1229,16 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   .s-contenido .s-tabla-card .s-tabla th:first-child, .s-contenido .s-tabla-card .s-tabla td:first-child { padding-left: var(--space-4); }
 }
 .s-filtros .s-input:focus { border-color: var(--color-primary-500); }
+
+/* Hero de productividad: menos aire arriba y abajo, cifra y textos separados */
+.s-panel--prod, .s-panel--infra, .s-panel--personal { padding-top: var(--space-4); padding-bottom: var(--space-4); }
+.s-panel--prod .s-kpi { gap: var(--space-4); }
+.s-panel--prod .s-kpi__fila { row-gap: var(--space-2); }
+.s-panel--prod .s-kpi__valor { line-height: 1.2; }
+.s-panel--prod .s-kpi__de { font-size: var(--font-size-sm); }
+.s-panel--prod .s-hoja__de { margin-top: var(--space-2); }
+
+/* Hero de productividad: separación entre etiqueta, cifra y texto «de X planeadas» */
+.s-panel--prod .s-hoja__heroe { display: flex; flex-direction: column; gap: var(--space-4); }
+.s-panel--prod .s-hoja__num { margin: 0; line-height: 1.2; }
+.s-panel--prod .s-hoja__de { margin: 0; }

@@ -211,6 +211,13 @@
   const horasAnio = (e, w) => { let t = 0; for (let i = 1; i <= w; i++) t += e.horas(i); return t; };
 
   /* ---------- Elemento de lista (métricas de la semana) ---------- */
+  /* Notas de un nodo (unidad, servicio, OOAD, nacional): suma las notas de todos sus médicos */
+  function notasDeNodo(n, w) {
+    const key = 'nn|' + n.id + '|' + w; if (cache[key]) return cache[key];
+    const t = {}; TIPOS_NOTA.forEach(([, ts]) => ts.forEach(([k]) => { t[k] = 0; })); t.total = 0;
+    medicosDe(n).forEach(m => { const o = notasDe(m, w); Object.keys(t).forEach(k => { if (k !== 'total') t[k] += o[k]; }); t.total += o.total; });
+    return (cache[key] = t);
+  }
   function item(h, w) {
     const m = metricas(h, w), real = m.cr + m.qr, plan = m.cp + m.qp, medico = h.tipo === 'medico';
     return {
@@ -218,7 +225,7 @@
       estado: h.estado || '', titular: h.titular || '', medicos: h.medicos ?? 1,
       area: medico ? h.padre.nombre : '', matricula: medico ? expediente(h).matricula : '',
       tipoU: h.tipoUnidad || '', real, plan, cump: plan ? Math.round(real / plan * 100) : null, brecha: plan - real, m,
-      ant: w > 1 ? cumpDe(metricas(h, w - 1)) : null, notas: medico ? notasDe(h, w).total : null
+      ant: w > 1 ? cumpDe(metricas(h, w - 1)) : null, notas: medico ? notasDe(h, w).total : notasDeNodo(h, w).total
     };
   }
   function agregar(items) {
@@ -488,9 +495,9 @@
     const pag = ord.slice((v.pagina - 1) * POR_PAGINA, v.pagina * POR_PAGINA);
     ui.conteo = total;
         const filas = pag.length ? pag.map(it => o.medico ? filaMedico(it, idv, v, true) : filaEntidad(it)).join('') : '<li class="s-vacio">Sin resultados con los filtros actuales.</li>';
-    return `<section class="s-seccion${o.medico ? ' s-seccion--med' : ''}" aria-labelledby="t-${idv}">
+    return `<section class="s-seccion s-seccion--med" aria-labelledby="t-${idv}">
       <div class="s-lista__barra"><h2 id="t-${idv}" class="s-seccion__h" tabindex="-1">${o.titulo} <span class="s-pill s-num">${fmt(total)}</span></h2></div>
-      <div class="s-lista__cab"><span>${o.medico ? 'Médico' : (o.columna || 'Unidad o área')}</span><span>Consultas</span><span>Cirugías</span>${o.medico ? botonOrden(idv, v, 'notas', 'Notas médicas') : ''}${botonOrden(idv, v, 'cump', 'Cumplimiento')}${botonOrden(idv, v, 'brecha', 'Faltan')}</div>
+      <div class="s-lista__cab"><span>${o.medico ? 'Médico' : (o.columna || 'Unidad o área')}</span><span>Consultas</span><span>Cirugías</span>${botonOrden(idv, v, 'notas', 'Notas médicas')}${botonOrden(idv, v, 'cump', 'Cumplimiento')}${botonOrden(idv, v, 'brecha', 'Faltan')}</div>
       <ul class="s-lista" aria-label="${esc(o.etiqueta)}">${filas}</ul>${paginacion(idv, v, total)}</section>`;
   }
   /* Drawer lateral: detalle de la card o fila seleccionada */
@@ -584,7 +591,7 @@
       <tbody>${porTipo('Consultas', m.cr, m.cp)}${porTipo('Cirugías', m.qr, m.qp)}</tbody></table></div>
       <section class="s-drawer__bloque"><h3>Atenciones sin meta</h3><div class="s-tabla-scroll" role="region" aria-label="Atenciones sin meta" tabindex="0"><table class="s-tabla"><caption class="s-sr">Urgencias y hospitalización, real de la semana</caption>
       <thead><tr><th scope="col">Atención</th><th scope="col" class="s-der">Real</th></tr></thead>
-      <tbody>${sinMeta('Urgencias', m.ur)}${sinMeta('Hospitalización', m.hr)}</tbody></table></div></section>${it.n.tipo === 'medico' ? tablaNotas(notasDe(it.n, ui.semana)) : ''}`
+      <tbody>${sinMeta('Urgencias', m.ur)}${sinMeta('Hospitalización', m.hr)}</tbody></table></div></section>${tablaNotas(it.n.tipo === 'medico' ? notasDe(it.n, ui.semana) : notasDeNodo(it.n, ui.semana))}`
       : `<div class="s-tabla-scroll" role="region" aria-label="Real frente a planeado" tabindex="0"><table class="s-tabla"><caption class="s-sr">Real frente a planeado por tipo de atención</caption>
       <thead><tr><th scope="col">Atención</th><th scope="col" class="s-der">Real</th><th scope="col" class="s-der">Planeado</th><th scope="col" class="s-der">Cumplimiento</th></tr></thead>
       <tbody>${fila('Consultas', m.cr, m.cp)}${fila('Cirugías', m.qr, m.qp)}${fila('Urgencias', m.ur, null)}${fila('Hospitalización', m.hr, null)}</tbody></table></div>`;
