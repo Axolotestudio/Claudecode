@@ -455,8 +455,8 @@
     return `<li class="s-fila" data-real="${it.real}"><div class="s-fila__linea"><div class="s-fila__id">${botonDrawer(it, sub)}</div>${metricasFila(it)}</div></li>`;
   }
   function filaMedico(it, idv, v, expandible) {
-    const m = it.n, abierto = !!(ui.notasAbiertas && ui.notasAbiertas[it.id]);
-    return `<li class="s-fila s-fila--medico" data-real="${it.real}"><div class="s-fila__linea"><div class="s-fila__id">${avatar(m.persona, 's-avatar--fila')}${botonDrawer(it, `Matrícula ${it.matricula} · ${it.area}`)}</div>${metricasFila(it)}</div><div class="s-notas-barra"><button class="s-btn s-btn--text s-notas-btn" type="button" data-notas="${it.id}" aria-expanded="${abierto}">${abierto ? 'Ocultar notas por tipo' : 'Ver notas por tipo'}</button></div>${abierto ? notasFila(notasDe(m, ui.semana)) : ''}</li>`;
+    const m = it.n;
+    return `<li class="s-fila s-fila--medico" data-real="${it.real}"><div class="s-fila__linea"><div class="s-fila__id">${avatar(m.persona, 's-avatar--fila')}${botonDrawer(it, `Matrícula ${it.matricula} · ${it.area}`)}</div>${metricasFila(it)}</div></li>`;
   }
   const DIR_INICIAL = { meta: -1, nombre: 1, cat: 1, cump: 1, brecha: -1, cam: -1, qui: -1, con: -1, cpc: 1, cpq: 1, hpc: 1, tot: -1, med: -1, res: -1, enf: -1, otr: -1, apm: 1 };
   function botonOrden(idv, v, k, texto) {
@@ -581,7 +581,7 @@
       <tbody>${porTipo('Consultas', m.cr, m.cp)}${porTipo('Cirugías', m.qr, m.qp)}</tbody></table></div>
       <section class="s-drawer__bloque"><h3>Atenciones sin meta</h3><div class="s-tabla-scroll" role="region" aria-label="Atenciones sin meta" tabindex="0"><table class="s-tabla"><caption class="s-sr">Urgencias y hospitalización, real de la semana</caption>
       <thead><tr><th scope="col">Atención</th><th scope="col" class="s-der">Real</th></tr></thead>
-      <tbody>${sinMeta('Urgencias', m.ur)}${sinMeta('Hospitalización', m.hr)}</tbody></table></div></section>`
+      <tbody>${sinMeta('Urgencias', m.ur)}${sinMeta('Hospitalización', m.hr)}</tbody></table></div></section>${it.n.tipo === 'medico' ? `<section class="s-drawer__bloque"><h3>Notas médicas por tipo</h3>${notasFila(notasDe(it.n, ui.semana))}</section>` : ''}`
       : `<div class="s-tabla-scroll" role="region" aria-label="Real frente a planeado" tabindex="0"><table class="s-tabla"><caption class="s-sr">Real frente a planeado por tipo de atención</caption>
       <thead><tr><th scope="col">Atención</th><th scope="col" class="s-der">Real</th><th scope="col" class="s-der">Planeado</th><th scope="col" class="s-der">Cumplimiento</th></tr></thead>
       <tbody>${fila('Consultas', m.cr, m.cp)}${fila('Cirugías', m.qr, m.qp)}${fila('Urgencias', m.ur, null)}${fila('Hospitalización', m.hr, null)}</tbody></table></div>`;
@@ -1198,7 +1198,6 @@
     if (ev.target.closest('[data-nav-fondo]')) { ui.navAbierto = false; return render(); }
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.nav) { if (b.dataset.nav === 'colapsar') ui.navColapsado = !ui.navColapsado; else ui.navAbierto = b.dataset.nav === 'abrir'; return render(); }
-    if (b.dataset.notas) { ui.notasAbiertas = ui.notasAbiertas || {}; ui.notasAbiertas[b.dataset.notas] = !ui.notasAbiertas[b.dataset.notas]; return render(); }
     if (b.dataset.drawer) {
       const mismo = ui.drawer && ui.drawer.k === b.dataset.drawer && ui.drawer.id === b.dataset.id;
       if (mismo) return cerrarDrawer();
