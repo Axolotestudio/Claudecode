@@ -42,7 +42,7 @@
   const ESTACION = [0.9, 1.14, 1.08, 1.0, 0.95, 0.97, 0.99, 0.96, 1.0, 1.03, 1.04, 1.02];
   const SUMA_EST = ESTACION.reduce((a, b) => a + b, 0);
   const INI = '2025-12-01', FIN = '2026-11-30';
-  const POR_PAGINA = 15, TOTAL_UNIDADES = 1250, TOP = 10;
+  const POR_PAGINA = 15, TOTAL_UNIDADES = 1250;
 
   let semilla = 20261201;
   const azar = () => (semilla = semilla * 16807 % 2147483647) / 2147483647;
@@ -64,7 +64,7 @@
   });
 
   /* ----- Estado ----- */
-  const inicial = () => ({ desde: INI, hasta: FIN, dDesde: INI, dHasta: FIN, ooad: '', unidad: '', nivel: '', tipo: '', todas: false, orden: { k: 'noaut', dir: -1 }, pagina: 1 });
+  const inicial = () => ({ desde: INI, hasta: FIN, dDesde: INI, dHasta: FIN, ooad: '', unidad: '', nivel: '', tipo: '', orden: { k: 'noaut', dir: -1 }, pagina: 1 });
   let ui = inicial();
 
   /* ----- Cálculo ----- */
@@ -89,7 +89,6 @@
 
   /* ----- Piezas ----- */
   const badge = (color, texto) => `<span class="badge badge--${color}">${texto}</span>`;
-  const proporcion = (k, a, b) => `<span class="s-rank__cump">${badge(TIPO_BADGE[k], `${pct(a, b)} % ${k === 'aut' ? 'autorizadas' : k === 'noaut' ? 'no autorizadas' : 'pendientes'}`)}<span class="s-barra s-barra--${k === 'aut' ? 'alto' : k === 'noaut' ? 'bajo' : 'medio'}" role="img" aria-label="${pct(a, b)} % de las enviadas"><span style="width:${pct(a, b)}%"></span></span></span>`;
   function selectCampo(campo, etiqueta, opciones, valor, deshabilitado) {
     return `<div class="s-field"><label for="f-${campo}">${etiqueta}</label><span class="s-control"><select class="s-select" id="f-${campo}" data-campo="${campo}"${deshabilitado ? ' disabled' : ''}>${opciones.map(([v, t]) => `<option value="${esc(v)}"${v === valor ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select><span class="s-control__icono s-control__icono--der">${I.abajo}</span></span></div>`;
   }
@@ -101,14 +100,6 @@
       <header class="s-kpi__cab"><span class="s-kpi__icono${variante ? ' s-kpi__icono--' + variante : ''}">${icono}</span><h3 class="s-kpi__titulo">${titulo}</h3></header>
       <p class="s-kpi__fila"><span class="s-kpi__valor s-num">${fmt(valor)}</span><span class="s-kpi__de">${de}</span>${badgeHtml}</p>
       ${brecha ? `<p class="s-kpi__brecha">${brecha}</p>` : ''}</article>`;
-  }
-  function filaRank(attrs, nombre, sub, centro, derecha, fija) {
-    const inner = `<span class="s-rank__nombre">${esc(nombre)}<span class="s-rank__sub">${sub}</span></span>${centro}<span class="s-rank__falta s-num">${derecha}</span>`;
-    return fija ? `<li class="s-rank__fila s-rank__fila--fija">${inner}</li>` : `<li><button class="s-rank__fila" type="button" ${attrs}>${inner}</button></li>`;
-  }
-  function tarjetaRank(id, titulo, sub, filas, pie) {
-    return `<section class="s-card s-rank" aria-labelledby="${id}"><div class="s-rank__cab"><div><h2 id="${id}" class="s-seccion__h">${titulo}</h2><p class="s-rank__sub">${sub}</p></div></div>
-      ${filas ? `<ol class="s-rank__lista">${filas}</ol>` : '<p class="s-vacio">Sin resultados con estos filtros.</p>'}${pie || ''}</section>`;
   }
   const seccion = (id, titulo, cuerpo) => `<section class="s-seccion" aria-labelledby="${id}"><div class="s-seccion__cab"><h2 id="${id}" class="s-seccion__h">${titulo}</h2></div>${cuerpo}</section>`;
 
@@ -158,22 +149,6 @@
     }).join('');
     return seccion('t-niv', `${TIPOS[m]} por nivel de atención`, `<div class="s-kpis s-kpis--3">${tarjetas}</div>`);
   }
-  /* ----- 3. Alertas por OOAD (o por unidad dentro del OOAD) ----- */
-  function alertas(fm) {
-    const m = medida();
-    let items;
-    if (!ui.ooad) items = OOADS.map(o => ({ nombre: 'OOAD ' + o[0], f: 'ooad', v: o[0], c: total(alcance().filter(u => u.ooad === o[0]), fm) }));
-    else items = alcance().map(u => ({ nombre: u.nombre, f: 'unidad', v: u.id, nv: u.nivel, c: cifras(u, fm) }));
-    items = items.filter(x => x.c.env > 0).sort((a, b) => b.c[m] - a.c[m] || pct(b.c[m], b.c.env) - pct(a.c[m], a.c.env));
-    const tot = items.reduce((s, x) => s + x.c[m], 0), vistos = ui.todas ? items : items.slice(0, TOP);
-    const filas = vistos.map(x => filaRank(`data-filtro="${x.f}" data-valor="${esc(x.v)}" aria-label="${esc(x.nombre)}: ${fmt(x.c[m])} ${TIPOS[m].toLowerCase()}. Ver detalle"`, x.nombre,
-      `${x.nv ? NIVELES[x.nv - 1] + ' · ' : ''}${fmt(x.c.env)} enviadas · ${pct(x.c[m], tot)} % del total de ${TIPOS[m].toLowerCase()}`, proporcion(m, x.c[m], x.c.env), `${fmt(x.c[m])} ${TIPOS[m].toLowerCase()}`)).join('');
-    const quien = ui.ooad ? 'unidades' : 'OOAD';
-    const pie = items.length > TOP ? `<div class="s-filtros__acciones"><button class="s-btn s-btn--text" type="button" data-todas>${ui.todas ? `Ver solo las ${TOP} primeras` : `Ver las ${fmt(items.length)} ${quien}`}</button></div>` : '';
-    const titulo = `${ui.ooad ? 'Unidades' : 'OOAD'} con más incapacidades ${m === 'aut' ? 'autorizadas' : m === 'noaut' ? 'no autorizadas' : 'pendientes de autorización'}`;
-    return `<section class="s-seccion" aria-labelledby="t-alertas"><div class="s-seccion__cab"><h2 class="s-seccion__h">Alertas por ${ui.ooad ? 'unidad médica' : 'OOAD'}</h2></div>
-      ${tarjetaRank('t-alertas', titulo, `Ordenadas por número de incapacidades · ${fmt(tot)} en total`, filas, pie)}</section>`;
-  }
   /* ----- 5. Detalle ----- */
   function thOrden(k, texto, der) {
     const act = ui.orden.k === k, aria = act ? (ui.orden.dir > 0 ? 'ascending' : 'descending') : 'none';
@@ -193,19 +168,21 @@
     let filas = porUnidad ? alcance().map(u => ({ id: u.id, nombre: u.nombre, nv: u.nivel, c: cifras(u, fm) }))
       : OOADS.map(o => ({ id: o[0], nombre: o[0], c: total(alcance().filter(u => u.ooad === o[0]), fm) }));
     if (ui.tipo) filas = filas.filter(x => x.c[ui.tipo] > 0);
-    const { k, dir } = ui.orden, val = x => k === 'nombre' ? x.nombre : k === 'nivel' ? x.nv : k === 'pnoaut' ? pct(x.c.noaut, x.c.env) : x.c[k];
+    const m = medida(), tot = filas.reduce((a, x) => a + x.c[m], 0), peso = x => tot ? x.c[m] / tot * 100 : 0;
+    const { k, dir } = ui.orden, val = x => k === 'nombre' ? x.nombre : k === 'nivel' ? x.nv : k === 'pnoaut' ? pct(x.c.noaut, x.c.env) : k === 'peso' ? peso(x) : x.c[k];
     filas.sort((a, b) => { const va = val(a), vb = val(b); return (typeof va === 'string' ? va.localeCompare(vb, 'es', { numeric: true }) : va - vb) * dir; });
     const n = filas.length, pags = Math.max(1, Math.ceil(n / POR_PAGINA)); if (ui.pagina > pags) ui.pagina = pags;
     const nivelBadge = nv => badge(['blue', 'yellow', 'purple'][nv - 1], NIVELES[nv - 1]);
     const cuerpo = filas.slice((ui.pagina - 1) * POR_PAGINA, ui.pagina * POR_PAGINA).map(x => `<tr>
         <td><a href="#" data-filtro="${porUnidad ? 'unidad' : 'ooad'}" data-valor="${esc(x.id)}">${esc(x.nombre)}</a></td>${porUnidad ? `<td>${nivelBadge(x.nv)}</td>` : ''}
         <td class="s-der s-num">${fmt(x.c.env)}</td><td class="s-der s-num">${fmt(x.c.aut)}</td><td class="s-der s-num">${fmt(x.c.noaut)}</td><td class="s-der s-num">${fmt(x.c.pend)}</td>
-        <td><span class="s-cump">${badge('pink', `${pct(x.c.noaut, x.c.env)} %`)}<span class="s-barra s-barra--bajo" role="img" aria-label="${pct(x.c.noaut, x.c.env)} % no autorizadas"><span style="width:${pct(x.c.noaut, x.c.env)}%"></span></span></span></td></tr>`).join('')
-      || `<tr><td colspan="${porUnidad ? 7 : 6}" class="s-vacio">Sin resultados con estos filtros.</td></tr>`;
-    const titulo = porUnidad ? `Detalle por unidad médica · OOAD ${ui.ooad}` : 'Detalle por OOAD';
+        <td><span class="s-cump">${badge('pink', `${pct(x.c.noaut, x.c.env)} %`)}<span class="s-barra s-barra--bajo" role="img" aria-label="${pct(x.c.noaut, x.c.env)} % no autorizadas"><span style="width:${pct(x.c.noaut, x.c.env)}%"></span></span></span></td>
+        <td class="s-der s-num">${peso(x).toFixed(1)} %</td></tr>`).join('')
+      || `<tr><td colspan="${porUnidad ? 8 : 7}" class="s-vacio">Sin resultados con estos filtros.</td></tr>`;
+    const titulo = porUnidad ? `Alertas por unidad médica · OOAD ${ui.ooad}` : 'Alertas por OOAD';
     return `<section class="s-seccion" aria-labelledby="t-tabla"><div class="s-seccion__cab"><h2 id="t-tabla" class="s-seccion__h">${esc(titulo)}</h2></div>
       <div class="s-card s-tabla-card"><div class="s-tabla-scroll" role="region" aria-labelledby="t-tabla" tabindex="0"><table class="s-tabla s-tabla--ord"><caption class="s-sr">${esc(titulo)}: incapacidades por tipo</caption>
-        <thead><tr>${thOrden('nombre', porUnidad ? 'Unidad médica' : 'OOAD')}${porUnidad ? thOrden('nivel', 'Nivel') : ''}${thOrden('env', 'Enviadas', 1)}${thOrden('aut', 'Autorizadas', 1)}${thOrden('noaut', 'No autorizadas', 1)}${thOrden('pend', 'Pendientes', 1)}${thOrden('pnoaut', '% no autorizadas')}</tr></thead>
+        <thead><tr>${thOrden('nombre', porUnidad ? 'Unidad médica' : 'OOAD')}${porUnidad ? thOrden('nivel', 'Nivel') : ''}${thOrden('env', 'Enviadas', 1)}${thOrden('aut', 'Autorizadas', 1)}${thOrden('noaut', 'No autorizadas', 1)}${thOrden('pend', 'Pendientes', 1)}${thOrden('pnoaut', '% no autorizadas')}${thOrden('peso', `% del total de ${TIPOS[m].toLowerCase()}`, 1)}</tr></thead>
         <tbody>${cuerpo}</tbody></table></div></div>${paginacion(n)}</section>`;
   }
 
@@ -214,12 +191,12 @@
     const fm = factores(), us = alcance();
     document.getElementById('cabecera').innerHTML = cabecera();
     document.getElementById('filtros').innerHTML = filtros();
-    document.getElementById('panel').innerHTML = indicadores(us, fm) + (ui.unidad === '' ? porNivel(fm) + alertas(fm) + detalle(fm) : '');
+    document.getElementById('panel').innerHTML = indicadores(us, fm) + (ui.unidad === '' ? porNivel(fm) + detalle(fm) : '');
     if (foco) { const el = document.querySelector(foco); if (el) el.focus(); }
   }
   document.addEventListener('change', e => {
     const c = e.target.dataset && e.target.dataset.campo; if (!c) return;
-    ui[c] = e.target.value; ui.pagina = 1; ui.todas = false;
+    ui[c] = e.target.value; ui.pagina = 1;
     if (c === 'ooad' || c === 'nivel') ui.unidad = '';
     if (c === 'tipo') ui.orden = { k: ui.tipo || 'noaut', dir: -1 };
     render('#f-' + c);
@@ -230,7 +207,7 @@
     ui.dDesde = d.value; ui.dHasta = h.value; h.min = d.value || INI; d.max = h.value || FIN;
   });
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-ir],[data-filtro],[data-ordenar],[data-pag],[data-limpiar],[data-todas],[data-aplicar]'); if (!t || t.disabled) return;
+    const t = e.target.closest('[data-ir],[data-filtro],[data-ordenar],[data-pag],[data-limpiar],[data-aplicar]'); if (!t || t.disabled) return;
     e.preventDefault();
     if (t.hasAttribute('data-aplicar')) {
       const d = document.getElementById('f-desde'), h = document.getElementById('f-hasta');
@@ -238,11 +215,10 @@
       if (!h.checkValidity()) { h.reportValidity(); return; }
       ui.desde = d.value; ui.hasta = h.value; ui.pagina = 1; render('[data-aplicar]'); return;
     }
-    if (t.dataset.ir) { if (t.dataset.ir === 'nacional') ui.ooad = ''; ui.unidad = ''; ui.pagina = 1; ui.todas = false; render('#titulo'); return; }
-    if (t.dataset.filtro) { if (t.dataset.filtro === 'ooad') { ui.ooad = t.dataset.valor; ui.unidad = ''; } else ui.unidad = t.dataset.valor; ui.pagina = 1; ui.todas = false; render('#titulo'); window.scrollTo({ top: 0 }); return; }
+    if (t.dataset.ir) { if (t.dataset.ir === 'nacional') ui.ooad = ''; ui.unidad = ''; ui.pagina = 1; render('#titulo'); return; }
+    if (t.dataset.filtro) { if (t.dataset.filtro === 'ooad') { ui.ooad = t.dataset.valor; ui.unidad = ''; } else ui.unidad = t.dataset.valor; ui.pagina = 1; render('#titulo'); window.scrollTo({ top: 0 }); return; }
     if (t.dataset.ordenar) { const k = t.dataset.ordenar; ui.orden = ui.orden.k === k ? { k, dir: -ui.orden.dir } : { k, dir: k === 'nombre' || k === 'nivel' ? 1 : -1 }; ui.pagina = 1; render(`[data-ordenar="${k}"]`); return; }
     if (t.dataset.pag) { ui.pagina = +t.dataset.pag; render(); document.getElementById('t-tabla').scrollIntoView({ block: 'start' }); return; }
-    if (t.hasAttribute('data-todas')) { ui.todas = !ui.todas; render('[data-todas]'); return; }
     if (t.hasAttribute('data-limpiar')) { ui = inicial(); render('#f-desde'); }
   });
   render();
