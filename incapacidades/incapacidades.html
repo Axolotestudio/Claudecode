@@ -1440,20 +1440,18 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
     let filas = porUnidad ? alcance().map(u => ({ id: u.id, nombre: u.nombre, nv: u.nivel, c: cifras(u, fm) }))
       : OOADS.map(o => ({ id: o[0], nombre: o[0], c: total(alcance().filter(u => u.ooad === o[0]), fm) }));
     if (ui.tipo) filas = filas.filter(x => x.c[ui.tipo] > 0);
-    const m = medida(), tot = filas.reduce((a, x) => a + x.c[m], 0), peso = x => tot ? x.c[m] / tot * 100 : 0;
-    const { k, dir } = ui.orden, val = x => k === 'nombre' ? x.nombre : k === 'nivel' ? x.nv : k === 'pnoaut' ? pct(x.c.noaut, x.c.env) : k === 'peso' ? peso(x) : x.c[k];
+    const { k, dir } = ui.orden, val = x => k === 'nombre' ? x.nombre : k === 'nivel' ? x.nv : k === 'paut' ? pct(x.c.aut, x.c.env) : x.c[k];
     filas.sort((a, b) => { const va = val(a), vb = val(b); return (typeof va === 'string' ? va.localeCompare(vb, 'es', { numeric: true }) : va - vb) * dir; });
     const n = filas.length, pags = Math.max(1, Math.ceil(n / POR_PAGINA)); if (ui.pagina > pags) ui.pagina = pags;
         const cuerpo = filas.slice((ui.pagina - 1) * POR_PAGINA, ui.pagina * POR_PAGINA).map(x => `<tr>
         <td><a href="#" data-filtro="${porUnidad ? 'unidad' : 'ooad'}" data-valor="${esc(x.id)}">${esc(x.nombre)}</a></td>${porUnidad ? `<td>${NIVELES[x.nv - 1]}</td>` : ''}
         <td class="s-der s-num">${fmt(x.c.env)}</td><td class="s-der s-num">${fmt(x.c.aut)}</td><td class="s-der s-num">${fmt(x.c.noaut)}</td><td class="s-der s-num">${fmt(x.c.pend)}</td>
-        <td class="s-der s-num">${badge('pink', `${pct(x.c.noaut, x.c.env)} %`)}</td>
-        <td class="s-der s-num">${peso(x).toFixed(1)} %</td></tr>`).join('')
-      || `<tr><td colspan="${porUnidad ? 8 : 7}" class="s-vacio">Sin resultados con estos filtros.</td></tr>`;
+        <td class="s-der s-num">${badge('green', `${pct(x.c.aut, x.c.env)} %`)}</td></tr>`).join('')
+      || `<tr><td colspan="${porUnidad ? 7 : 6}" class="s-vacio">Sin resultados con estos filtros.</td></tr>`;
     const titulo = porUnidad ? `Alertas por unidad médica · OOAD ${ui.ooad}` : 'Alertas por OOAD';
     return `<section class="s-seccion" aria-labelledby="t-tabla"><div class="s-seccion__cab"><h2 id="t-tabla" class="s-seccion__h">${esc(titulo)}</h2></div>
       <div class="s-card s-tabla-card"><div class="s-tabla-scroll" role="region" aria-labelledby="t-tabla" tabindex="0"><table class="s-tabla s-tabla--ord"><caption class="s-sr">${esc(titulo)}: incapacidades por tipo</caption>
-        <thead><tr>${thOrden('nombre', porUnidad ? 'Unidad médica' : 'OOAD')}${porUnidad ? thOrden('nivel', 'Nivel') : ''}${thOrden('env', 'Enviadas', 1)}${thOrden('aut', 'Autorizadas', 1)}${thOrden('noaut', 'No autorizadas', 1)}${thOrden('pend', 'Pendientes', 1)}${thOrden('pnoaut', '% no autorizadas', 1)}${thOrden('peso', `% del total de ${TIPOS[m].toLowerCase()}`, 1)}</tr></thead>
+        <thead><tr>${thOrden('nombre', porUnidad ? 'Unidad médica' : 'OOAD')}${porUnidad ? thOrden('nivel', 'Nivel') : ''}${thOrden('env', 'Enviadas', 1)}${thOrden('aut', 'Autorizadas', 1)}${thOrden('noaut', 'No autorizadas', 1)}${thOrden('pend', 'Pendientes', 1)}${thOrden('paut', '% de autorización', 1)}</tr></thead>
         <tbody>${cuerpo}</tbody></table></div></div>${paginacion(n)}</section>`;
   }
 
