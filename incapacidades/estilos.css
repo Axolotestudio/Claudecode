@@ -1003,3 +1003,12 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
 .s-drawer .s-tabla { table-layout: fixed; }
 .s-drawer .s-tabla th, .s-drawer .s-tabla td { white-space: normal; overflow-wrap: anywhere; vertical-align: middle; }
 .s-drawer .s-tabla thead th:first-child, .s-drawer .s-tabla tbody th { width: 128px; }
+
+/* Comparativo: capa encima de la página, sin mover la tabla (decisión del usuario) */
+.s-drawer { position: fixed !important; top: 134px; right: 0; bottom: 0; left: auto; width: 520px; max-width: 100vw; flex: none !important; height: auto !important; align-self: auto !important; z-index: 200; box-shadow: var(--shadow-2xl); border-left: 1px solid var(--color-neutral-100); }
+.s-drawer[hidden] { display: none !important; }
+.s-tabla .s-sel { width: 96px; font-size: var(--font-size-xs); }
+@media (max-width: 640px) { .s-drawer { width: 100vw; } }
+
+/* Íconos de los botones de icono: sin tamaño no se ven (cerrar comparativo, quitar OOAD) */
+.s-btn-icono svg { width: 20px; height: 20px; flex: none; }

@@ -202,9 +202,9 @@
         <td class="s-der s-num">${badge('green', `${pct(x.c.aut, x.c.env)} %`)}</td></tr>`).join('')
       || `<tr><td colspan="${porUnidad ? 6 : 6}" class="s-vacio">Sin resultados con estos filtros.</td></tr>`;
     const titulo = porUnidad ? `Alertas por unidad médica · OOAD ${ui.ooad}` : 'Alertas por OOAD';
-    return `<section class="s-seccion" aria-labelledby="t-tabla"><div class="s-seccion__cab"><h2 id="t-tabla" class="s-seccion__h">${esc(titulo)}</h2>${!porUnidad && ui.comparar.length && !ui.compAbierto ? `<button class="s-btn s-btn--outlined" type="button" id="btn-comp" data-abrir-comp>Ver comparativo · ${ui.comparar.length}</button>` : ''}</div>
+    return `<section class="s-seccion" aria-labelledby="t-tabla"><div class="s-seccion__cab"><div><h2 id="t-tabla" class="s-seccion__h">${esc(titulo)}</h2>${!porUnidad ? '<p class="s-regla">Marca hasta 3 OOAD para compararlas.</p>' : ''}</div>${!porUnidad && ui.comparar.length && !ui.compAbierto ? `<button class="s-btn s-btn--outlined" type="button" id="btn-comp" data-abrir-comp>Ver comparativo · ${ui.comparar.length}</button>` : ''}</div>
       <div class="s-card s-tabla-card"><div class="s-tabla-scroll" role="region" aria-labelledby="t-tabla" tabindex="0"><table class="s-tabla s-tabla--ord"><caption class="s-sr">${esc(titulo)}: incapacidades por tipo</caption>
-        <thead><tr>${porUnidad ? '' : '<th scope="col" class="s-sel"><span class="s-sr">Comparar</span></th>'}${thOrden('nombre', porUnidad ? 'Unidad médica' : 'OOAD')}${porUnidad ? thOrden('nivel', 'Nivel') : ''}${thOrden('env', 'Enviadas', 1)}${thOrden('aut', 'Autorizadas', 1)}${thOrden('noaut', 'No autorizadas', 1)}${thOrden('paut', '% de autorización', 1)}</tr></thead>
+        <thead><tr>${porUnidad ? '' : '<th scope="col" class="s-sel">Comparar</th>'}${thOrden('nombre', porUnidad ? 'Unidad médica' : 'OOAD')}${porUnidad ? thOrden('nivel', 'Nivel') : ''}${thOrden('env', 'Enviadas', 1)}${thOrden('aut', 'Autorizadas', 1)}${thOrden('noaut', 'No autorizadas', 1)}${thOrden('paut', '% de autorización', 1)}</tr></thead>
         <tbody>${cuerpo}</tbody></table></div></div>${paginacion(n)}<p class="s-regla">% de autorización = autorizadas ÷ enviadas.</p></section>`;
   }
 
