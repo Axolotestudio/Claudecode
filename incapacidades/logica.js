@@ -10,11 +10,9 @@
   /* Tipo de incapacidad = resultado de la autorización */
   const TIPOS = { aut: 'Autorizadas', noaut: 'No autorizadas', pend: 'Pendientes de autorización' };
   const TIPO_BADGE = { aut: 'green', noaut: 'pink', pend: 'orange' };
-  const MESES_LARGO = ['diciembre 2025', 'enero 2026', 'febrero 2026', 'marzo 2026', 'abril 2026', 'mayo 2026', 'junio 2026', 'julio 2026', 'agosto 2026', 'septiembre 2026', 'octubre 2026', 'noviembre 2026'];
-  const cap = s => s.replace(/^./, c => c.toUpperCase());
   const ESTACION = [0.9, 1.14, 1.08, 1.0, 0.95, 0.97, 0.99, 0.96, 1.0, 1.03, 1.04, 1.02];
   const SUMA_EST = ESTACION.reduce((a, b) => a + b, 0);
-  const PERIODOS = [['acum', 'Últimos 12 meses'], ['t3', 'Últimos 3 meses'], ...MESES_LARGO.map((m, i) => [String(i), cap(m)]).reverse()];
+  const INI = '2025-12-01', FIN = '2026-11-30';
   const POR_PAGINA = 15, TOTAL_UNIDADES = 1250, TOP = 10;
 
   let semilla = 20261201;
@@ -37,39 +35,43 @@
   });
 
   /* ----- Estado ----- */
-  const inicial = () => ({ periodo: 'acum', ooad: '', unidad: '', nivel: '', tipo: '', todas: false, orden: { k: 'noaut', dir: -1 }, pagina: 1 });
+  const inicial = () => ({ desde: INI, hasta: FIN, dDesde: INI, dHasta: FIN, ooad: '', unidad: '', nivel: '', tipo: '', todas: false, orden: { k: 'noaut', dir: -1 }, pagina: 1 });
   let ui = inicial();
 
   /* ----- Cálculo ----- */
-  const mesesDe = per => per === 'acum' ? [...Array(12).keys()] : per === 't3' ? [9, 10, 11] : [+per];
-  function cifras(u, meses) {
-    const mf = meses.reduce((a, m) => a + ESTACION[m], 0) / SUMA_EST;
-    const e = Math.round(u.E * mf), aut = Math.round(e * u.p), pend = meses.includes(11) ? u.P : 0;
+  /* Fracción de cada mes (dic 2025 a nov 2026) cubierta por el rango Desde/Hasta */
+  function factores() {
+    const f = s => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }, ini = f(ui.desde), fin = f(ui.hasta);
+    return [[2025, 11], [2026, 0], [2026, 1], [2026, 2], [2026, 3], [2026, 4], [2026, 5], [2026, 6], [2026, 7], [2026, 8], [2026, 9], [2026, 10]].map(([y, m]) => {
+      const d0 = new Date(y, m, 1), dias = new Date(y, m + 1, 0).getDate(), d1 = new Date(y, m, dias), a = ini > d0 ? ini : d0, b = fin < d1 ? fin : d1;
+      return b < a ? 0 : (Math.round((b - a) / 864e5) + 1) / dias;
+    });
+  }
+  function cifras(u, fm) {
+    const mf = fm.reduce((a, x, i) => a + x * ESTACION[i], 0) / SUMA_EST;
+    const e = Math.round(u.E * mf), aut = Math.round(e * u.p), pend = fm[11] > 0 ? u.P : 0;
     return { aut, noaut: e - aut, pend, env: e + pend };
   }
   const vacio = () => ({ aut: 0, noaut: 0, pend: 0, env: 0, n: 0 });
   const sumar = (t, c) => { t.aut += c.aut; t.noaut += c.noaut; t.pend += c.pend; t.env += c.env; t.n++; return t; };
-  const total = (us, meses) => us.reduce((a, u) => sumar(a, cifras(u, meses)), vacio());
+  const total = (us, fm) => us.reduce((a, u) => sumar(a, cifras(u, fm)), vacio());
   const alcance = sinNivel => UNIDADES.filter(u => (!ui.ooad || u.ooad === ui.ooad) && (ui.unidad === '' || u.id === +ui.unidad) && (sinNivel || !ui.nivel || String(u.nivel) === ui.nivel));
-  function anterior(us) {
-    if (ui.periodo === 'acum') { const t = vacio(); us.forEach(u => { const c = cifras(u, mesesDe('acum')); t.env += c.env / u.g; t.aut += c.aut / u.g; t.noaut += c.noaut / u.g; t.pend += c.pend; }); return t; }
-    const prev = ui.periodo === 't3' ? [6, 7, 8] : +ui.periodo > 0 ? [+ui.periodo - 1] : null;
-    return prev ? total(us, prev) : null;
-  }
   const medida = () => ui.tipo || 'noaut';
 
   /* ----- Piezas ----- */
   const badge = (color, texto) => `<span class="badge badge--${color}">${texto}</span>`;
   const proporcion = (k, a, b) => `<span class="s-rank__cump">${badge(TIPO_BADGE[k], `${pct(a, b)} % ${k === 'aut' ? 'autorizadas' : k === 'noaut' ? 'no autorizadas' : 'pendientes'}`)}<span class="s-barra s-barra--${k === 'aut' ? 'alto' : k === 'noaut' ? 'bajo' : 'medio'}" role="img" aria-label="${pct(a, b)} % de las enviadas"><span style="width:${pct(a, b)}%"></span></span></span>`;
-  const cambio = (act, prev) => { if (!prev) return 'Sin periodo anterior'; const d = (act / prev - 1) * 100; return `${d > 0 ? '+' : ''}${d.toFixed(1)} % vs periodo anterior`; };
   function selectCampo(campo, etiqueta, opciones, valor, deshabilitado) {
     return `<div class="s-field"><label for="f-${campo}">${etiqueta}</label><span class="s-control"><select class="s-select" id="f-${campo}" data-campo="${campo}"${deshabilitado ? ' disabled' : ''}>${opciones.map(([v, t]) => `<option value="${esc(v)}"${v === valor ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select><span class="s-control__icono s-control__icono--der">${I.abajo}</span></span></div>`;
+  }
+  function campoFecha(id, etiqueta, valor, min, max) {
+    return `<div class="s-field"><label for="${id}">${etiqueta}</label><span class="s-control"><span class="s-control__icono s-control__icono--izq">${I.calendario}</span><input class="s-input" type="date" id="${id}" value="${valor}" min="${min}" max="${max}" required></span></div>`;
   }
   function kpi(titulo, icono, variante, valor, de, badgeHtml, brecha) {
     return `<article class="s-card s-kpi">
       <header class="s-kpi__cab"><span class="s-kpi__icono${variante ? ' s-kpi__icono--' + variante : ''}">${icono}</span><h3 class="s-kpi__titulo">${titulo}</h3></header>
       <p class="s-kpi__fila"><span class="s-kpi__valor s-num">${fmt(valor)}</span><span class="s-kpi__de">${de}</span>${badgeHtml}</p>
-      <p class="s-kpi__brecha">${brecha}</p></article>`;
+      ${brecha ? `<p class="s-kpi__brecha">${brecha}</p>` : ''}</article>`;
   }
   function filaRank(attrs, nombre, sub, centro, derecha, fija) {
     const inner = `<span class="s-rank__nombre">${esc(nombre)}<span class="s-rank__sub">${sub}</span></span>${centro}<span class="s-rank__falta s-num">${derecha}</span>`;
@@ -79,8 +81,7 @@
     return `<section class="s-card s-rank" aria-labelledby="${id}"><div class="s-rank__cab"><div><h2 id="${id}" class="s-seccion__h">${titulo}</h2><p class="s-rank__sub">${sub}</p></div></div>
       ${filas ? `<ol class="s-rank__lista">${filas}</ol>` : '<p class="s-vacio">Sin resultados con estos filtros.</p>'}${pie || ''}</section>`;
   }
-  const periodoTxt = () => ui.periodo === 'acum' ? 'Diciembre 2025 a noviembre 2026' : ui.periodo === 't3' ? 'Septiembre a noviembre 2026' : cap(MESES_LARGO[+ui.periodo]);
-  const seccion = (id, titulo, cuerpo) => `<section class="s-seccion" aria-labelledby="${id}"><div class="s-seccion__cab"><h2 id="${id}" class="s-seccion__h">${titulo}</h2><p class="s-periodo">${esc(periodoTxt())}</p></div>${cuerpo}</section>`;
+  const seccion = (id, titulo, cuerpo) => `<section class="s-seccion" aria-labelledby="${id}"><div class="s-seccion__cab"><h2 id="${id}" class="s-seccion__h">${titulo}</h2></div>${cuerpo}</section>`;
 
   /* ----- Cabecera y filtros ----- */
   function cabecera() {
@@ -94,8 +95,10 @@
   }
   function filtros() {
     const unidades = ui.ooad ? UNIDADES.filter(u => u.ooad === ui.ooad && (!ui.nivel || String(u.nivel) === ui.nivel)).map(u => [String(u.id), u.nombre]) : [];
-    const activo = ui.ooad || ui.unidad !== '' || ui.nivel || ui.tipo || ui.periodo !== 'acum';
-    return selectCampo('periodo', 'Periodo', PERIODOS, ui.periodo)
+    const activo = ui.ooad || ui.unidad !== '' || ui.nivel || ui.tipo || ui.desde !== INI || ui.hasta !== FIN;
+    return campoFecha('f-desde', 'Desde', ui.dDesde, INI, ui.dHasta)
+      + campoFecha('f-hasta', 'Hasta', ui.dHasta, ui.dDesde, FIN)
+      + `<div class="s-filtros__acciones"><button class="s-btn s-btn--filled" type="button" data-aplicar>Aplicar</button></div>`
       + selectCampo('ooad', 'OOAD', [['', 'Todos'], ...OOADS.map(o => [o[0], o[0]])], ui.ooad)
       + selectCampo('unidad', 'Unidad', [['', ui.ooad ? 'Todas las unidades' : 'Selecciona un OOAD'], ...unidades], ui.unidad, !ui.ooad)
       + selectCampo('nivel', 'Nivel de atención', [['', 'Todos'], ...NIVELES.map((n, i) => [String(i + 1), n])], ui.nivel)
@@ -104,20 +107,20 @@
   }
 
   /* ----- 1. Indicadores ----- */
-  function indicadores(us, meses) {
-    const t = total(us, meses), a = anterior(us);
-    const k = (clave, titulo, icono, variante) => kpi(titulo, icono, variante, t[clave], `de ${fmt(t.env)}`, badge(TIPO_BADGE[clave], `${pct(t[clave], t.env)} % de las enviadas`), clave === 'pend' ? (t.pend ? 'Enviadas en noviembre 2026, sin dictamen' : 'Sin pendientes en el periodo') : cambio(t[clave], a && a[clave]));
-    return seccion('t-ind', 'Incapacidades enviadas a autorización', `<div class="s-kpis">
-      ${kpi('Enviadas a autorización', I.doc, 'azul', t.env, 'certificados', badge('blue', cambio(t.env, a && a.env)), `En ${fmt(t.n)} unidades médicas`)}
-      ${k('aut', 'Autorizadas', I.pulso, '')}
-      ${k('noaut', 'No autorizadas', I.cerrar, 'lila')}
-      ${k('pend', 'Pendientes de autorización', I.calendario, 'azul')}</div>`);
+  function indicadores(us, fm) {
+    const t = total(us, fm), k = (clave, titulo, icono, variante, nota) => kpi(titulo, icono, variante, t[clave], `de ${fmt(t.env)}`, badge(TIPO_BADGE[clave], `${pct(t[clave], t.env)} % de las enviadas`), nota);
+    const nn = [1, 2, 3].map(nv => total(us.filter(u => u.nivel === nv), fm).noaut), mayor = nn.indexOf(Math.max(...nn));
+    return `<section class="s-kpis" aria-label="Indicadores">
+      ${kpi('Enviadas a autorización', I.doc, 'azul', t.env, 'certificados', '', `En ${fmt(t.n)} unidades médicas`)}
+      ${k('aut', 'Autorizadas', I.pulso, '', '')}
+      ${k('noaut', 'No autorizadas', I.cerrar, 'lila', t.noaut ? `<strong class="s-num">${pct(nn[mayor], t.noaut)} %</strong> en ${NIVELES[mayor].toLowerCase()}` : '')}
+      ${k('pend', 'Pendientes de autorización', I.calendario, 'azul', t.pend ? 'Enviadas en noviembre 2026, sin dictamen' : '')}</section>`;
   }
   /* ----- 2. Por nivel de atención ----- */
-  function porNivel(meses) {
+  function porNivel(fm) {
     const m = medida(), us = alcance(true);
     const tarjetas = NIVELES.map((n, i) => {
-      const t = total(us.filter(u => u.nivel === i + 1), meses);
+      const t = total(us.filter(u => u.nivel === i + 1), fm);
       if (!t.n) return '';
       return `<article class="s-card s-kpi">
         <header class="s-kpi__cab"><span class="s-kpi__icono${i === 0 ? '' : i === 1 ? ' s-kpi__icono--azul' : ' s-kpi__icono--lila'}">${i === 0 ? I.consultorio : i === 1 ? I.hospital : I.edificio}</span><h3 class="s-kpi__titulo">${n}</h3></header>
@@ -127,11 +130,11 @@
     return seccion('t-niv', `${TIPOS[m]} por nivel de atención`, `<div class="s-kpis s-kpis--3">${tarjetas}</div>`);
   }
   /* ----- 3. Alertas por OOAD (o por unidad dentro del OOAD) ----- */
-  function alertas(meses) {
+  function alertas(fm) {
     const m = medida();
     let items;
-    if (!ui.ooad) items = OOADS.map(o => ({ nombre: 'OOAD ' + o[0], f: 'ooad', v: o[0], c: total(alcance().filter(u => u.ooad === o[0]), meses) }));
-    else items = alcance().map(u => ({ nombre: u.nombre, f: 'unidad', v: u.id, nv: u.nivel, c: cifras(u, meses) }));
+    if (!ui.ooad) items = OOADS.map(o => ({ nombre: 'OOAD ' + o[0], f: 'ooad', v: o[0], c: total(alcance().filter(u => u.ooad === o[0]), fm) }));
+    else items = alcance().map(u => ({ nombre: u.nombre, f: 'unidad', v: u.id, nv: u.nivel, c: cifras(u, fm) }));
     items = items.filter(x => x.c.env > 0).sort((a, b) => b.c[m] - a.c[m] || pct(b.c[m], b.c.env) - pct(a.c[m], a.c.env));
     const tot = items.reduce((s, x) => s + x.c[m], 0), vistos = ui.todas ? items : items.slice(0, TOP);
     const filas = vistos.map(x => filaRank(`data-filtro="${x.f}" data-valor="${esc(x.v)}" aria-label="${esc(x.nombre)}: ${fmt(x.c[m])} ${TIPOS[m].toLowerCase()}. Ver detalle"`, x.nombre,
@@ -139,15 +142,8 @@
     const quien = ui.ooad ? 'unidades' : 'OOAD';
     const pie = items.length > TOP ? `<div class="s-filtros__acciones"><button class="s-btn s-btn--text" type="button" data-todas>${ui.todas ? `Ver solo las ${TOP} primeras` : `Ver las ${fmt(items.length)} ${quien}`}</button></div>` : '';
     const titulo = `${ui.ooad ? 'Unidades' : 'OOAD'} con más incapacidades ${m === 'aut' ? 'autorizadas' : m === 'noaut' ? 'no autorizadas' : 'pendientes de autorización'}`;
-    return `<section class="s-seccion" aria-labelledby="t-alertas"><div class="s-seccion__cab"><h2 class="s-seccion__h">Alertas por ${ui.ooad ? 'unidad médica' : 'OOAD'}</h2><p class="s-periodo">${esc(periodoTxt())}</p></div>
+    return `<section class="s-seccion" aria-labelledby="t-alertas"><div class="s-seccion__cab"><h2 class="s-seccion__h">Alertas por ${ui.ooad ? 'unidad médica' : 'OOAD'}</h2></div>
       ${tarjetaRank('t-alertas', titulo, `Ordenadas por número de incapacidades · ${fmt(tot)} en total`, filas, pie)}</section>`;
-  }
-  /* ----- 4. Evolución mensual ----- */
-  function evolucion() {
-    const m = medida(), us = alcance(), sel = mesesDe(ui.periodo);
-    const filas = MESES_LARGO.map((mes, i) => { const c = total(us, [i]); return filaRank('', cap(mes), `${fmt(c.env)} enviadas${sel.includes(i) && ui.periodo !== 'acum' ? ' · periodo seleccionado' : ''}`, proporcion(m, c[m], c.env), `${fmt(c[m])} ${TIPOS[m].toLowerCase()}`, true); }).reverse().join('');
-    return `<section class="s-seccion" aria-labelledby="t-mes-s"><div class="s-seccion__cab"><h2 id="t-mes-s" class="s-seccion__h">Evolución mensual</h2><p class="s-periodo">Diciembre 2025 a noviembre 2026</p></div>
-      ${tarjetaRank('t-mes', `${TIPOS[m]} mes a mes`, 'Del más reciente al más antiguo', filas)}</section>`;
   }
   /* ----- 5. Detalle ----- */
   function thOrden(k, texto, der) {
@@ -163,10 +159,10 @@
       ${nums.map(x => x === '…' ? '<li aria-hidden="true" class="s-pag-puntos">…</li>' : `<li><button class="s-pag" type="button" data-pag="${x}"${x === p ? ' aria-current="page"' : ''} aria-label="Página ${x}">${x}</button></li>`).join('')}
       <li><button class="s-pag" type="button" data-pag="${p + 1}" aria-label="Página siguiente"${p >= pags ? ' disabled' : ''}>${I.der}</button></li></ul></nav>`;
   }
-  function detalle(meses) {
+  function detalle(fm) {
     const porUnidad = !!ui.ooad;
-    let filas = porUnidad ? alcance().map(u => ({ id: u.id, nombre: u.nombre, nv: u.nivel, c: cifras(u, meses) }))
-      : OOADS.map(o => ({ id: o[0], nombre: o[0], c: total(alcance().filter(u => u.ooad === o[0]), meses) }));
+    let filas = porUnidad ? alcance().map(u => ({ id: u.id, nombre: u.nombre, nv: u.nivel, c: cifras(u, fm) }))
+      : OOADS.map(o => ({ id: o[0], nombre: o[0], c: total(alcance().filter(u => u.ooad === o[0]), fm) }));
     if (ui.tipo) filas = filas.filter(x => x.c[ui.tipo] > 0);
     const { k, dir } = ui.orden, val = x => k === 'nombre' ? x.nombre : k === 'nivel' ? x.nv : k === 'pnoaut' ? pct(x.c.noaut, x.c.env) : x.c[k];
     filas.sort((a, b) => { const va = val(a), vb = val(b); return (typeof va === 'string' ? va.localeCompare(vb, 'es', { numeric: true }) : va - vb) * dir; });
@@ -178,7 +174,7 @@
         <td><span class="s-cump">${badge('pink', `${pct(x.c.noaut, x.c.env)} %`)}<span class="s-barra s-barra--bajo" role="img" aria-label="${pct(x.c.noaut, x.c.env)} % no autorizadas"><span style="width:${pct(x.c.noaut, x.c.env)}%"></span></span></span></td></tr>`).join('')
       || `<tr><td colspan="${porUnidad ? 7 : 6}" class="s-vacio">Sin resultados con estos filtros.</td></tr>`;
     const titulo = porUnidad ? `Detalle por unidad médica · OOAD ${ui.ooad}` : 'Detalle por OOAD';
-    return `<section class="s-seccion" aria-labelledby="t-tabla"><div class="s-seccion__cab"><h2 id="t-tabla" class="s-seccion__h">${esc(titulo)}</h2><p class="s-periodo">${esc(periodoTxt())}</p></div>
+    return `<section class="s-seccion" aria-labelledby="t-tabla"><div class="s-seccion__cab"><h2 id="t-tabla" class="s-seccion__h">${esc(titulo)}</h2></div>
       <div class="s-card s-tabla-card"><div class="s-tabla-scroll" role="region" aria-labelledby="t-tabla" tabindex="0"><table class="s-tabla s-tabla--ord"><caption class="s-sr">${esc(titulo)}: incapacidades por tipo</caption>
         <thead><tr>${thOrden('nombre', porUnidad ? 'Unidad médica' : 'OOAD')}${porUnidad ? thOrden('nivel', 'Nivel') : ''}${thOrden('env', 'Enviadas', 1)}${thOrden('aut', 'Autorizadas', 1)}${thOrden('noaut', 'No autorizadas', 1)}${thOrden('pend', 'Pendientes', 1)}${thOrden('pnoaut', '% no autorizadas')}</tr></thead>
         <tbody>${cuerpo}</tbody></table></div></div>${paginacion(n)}</section>`;
@@ -186,10 +182,10 @@
 
   /* ----- Render y eventos ----- */
   function render(foco) {
-    const meses = mesesDe(ui.periodo), us = alcance();
+    const fm = factores(), us = alcance();
     document.getElementById('cabecera').innerHTML = cabecera();
     document.getElementById('filtros').innerHTML = filtros();
-    document.getElementById('panel').innerHTML = indicadores(us, meses) + (ui.unidad === '' ? porNivel(meses) + alertas(meses) : '') + evolucion() + (ui.unidad === '' ? detalle(meses) : '');
+    document.getElementById('panel').innerHTML = indicadores(us, fm) + (ui.unidad === '' ? porNivel(fm) + alertas(fm) + detalle(fm) : '');
     if (foco) { const el = document.querySelector(foco); if (el) el.focus(); }
   }
   document.addEventListener('change', e => {
@@ -199,14 +195,25 @@
     if (c === 'tipo') ui.orden = { k: ui.tipo || 'noaut', dir: -1 };
     render('#f-' + c);
   });
+  document.addEventListener('change', e => {
+    const id = e.target.id; if (id !== 'f-desde' && id !== 'f-hasta') return;
+    const d = document.getElementById('f-desde'), h = document.getElementById('f-hasta');
+    ui.dDesde = d.value; ui.dHasta = h.value; h.min = d.value || INI; d.max = h.value || FIN;
+  });
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-ir],[data-filtro],[data-ordenar],[data-pag],[data-limpiar],[data-todas]'); if (!t || t.disabled) return;
+    const t = e.target.closest('[data-ir],[data-filtro],[data-ordenar],[data-pag],[data-limpiar],[data-todas],[data-aplicar]'); if (!t || t.disabled) return;
     e.preventDefault();
+    if (t.hasAttribute('data-aplicar')) {
+      const d = document.getElementById('f-desde'), h = document.getElementById('f-hasta');
+      if (!d.checkValidity()) { d.reportValidity(); return; }
+      if (!h.checkValidity()) { h.reportValidity(); return; }
+      ui.desde = d.value; ui.hasta = h.value; ui.pagina = 1; render('[data-aplicar]'); return;
+    }
     if (t.dataset.ir) { if (t.dataset.ir === 'nacional') ui.ooad = ''; ui.unidad = ''; ui.pagina = 1; ui.todas = false; render('#titulo'); return; }
     if (t.dataset.filtro) { if (t.dataset.filtro === 'ooad') { ui.ooad = t.dataset.valor; ui.unidad = ''; } else ui.unidad = t.dataset.valor; ui.pagina = 1; ui.todas = false; render('#titulo'); window.scrollTo({ top: 0 }); return; }
     if (t.dataset.ordenar) { const k = t.dataset.ordenar; ui.orden = ui.orden.k === k ? { k, dir: -ui.orden.dir } : { k, dir: k === 'nombre' || k === 'nivel' ? 1 : -1 }; ui.pagina = 1; render(`[data-ordenar="${k}"]`); return; }
     if (t.dataset.pag) { ui.pagina = +t.dataset.pag; render(); document.getElementById('t-tabla').scrollIntoView({ block: 'start' }); return; }
     if (t.hasAttribute('data-todas')) { ui.todas = !ui.todas; render('[data-todas]'); return; }
-    if (t.hasAttribute('data-limpiar')) { ui = inicial(); render('#f-periodo'); }
+    if (t.hasAttribute('data-limpiar')) { ui = inicial(); render('#f-desde'); }
   });
   render();
