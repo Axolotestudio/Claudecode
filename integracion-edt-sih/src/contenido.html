@@ -688,7 +688,7 @@
     let html = `<section class="s-seccion" aria-labelledby="t-inf"><div class="s-seccion__cab"><h2 id="t-inf" class="s-seccion__h" tabindex="-1">Capacidad instalada <strong>${al}</strong></h2><p class="s-periodo">Uso calculado con la semana <mark class="s-num">${ui.semana}</mark></p></div>
       <section class="s-panel s-panel--infra s-resumen" aria-label="Infraestructura médica">
         <p class="s-hoja__etq s-hoja__etq--infra"><span class="s-hoja__icono" aria-hidden="true">${I.hospital}</span>Infraestructura médica</p>
-        <div class="s-infra__datos">${[['cama', 'Camas', u.cam], ['cons', 'Consultorios', u.con], ['quir', 'Quirófanos', u.qui]].map(([k, t, v]) => `<div class="s-infra__dato"><span class="s-infra__etq">${t}</span><span class="s-infra__val s-num">${fmt(v)}</span></div>`).join('')}</div>
+        <div class="s-infra__datos">${[['cama', 'Camas', u.cam], ['cons', 'Consultorios', u.con], ['quir', 'Quirófanos', u.qui]].map(([k, t, v]) => `${idv && o.hijos ? `<button class="s-infra__dato" type="button" data-ir="t-${idv}" aria-label="Ir al detalle de ${t}">` : '<div class="s-infra__dato">'}<span class="s-infra__etq">${t}</span><span class="s-infra__val s-num">${fmt(v)}</span>${idv && o.hijos ? '</button>' : '</div>'}`).join('')}</div>
       </section></section>`;
     if (!o.hijos) return html;
     const filas = nodos.map(h => { const x = usoDe([h], ui.semana); return { n: h, nombre: h.nombre, cam: x.cam, qui: x.qui, con: x.con, cpc: x.cpc, cpq: x.cpq, hpc: x.hpc, r: refDe(h, ui.semana) || {} }; });
@@ -1157,6 +1157,7 @@
     if (ev.target.closest('[data-nav-fondo]')) { ui.navAbierto = false; return render(); }
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.nav) { if (b.dataset.nav === 'colapsar') ui.navColapsado = !ui.navColapsado; else ui.navAbierto = b.dataset.nav === 'abrir'; return render(); }
+    if (b.dataset.ir) { const t = document.getElementById(b.dataset.ir); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); t.focus({ preventScroll: true }); } return; }
     if (b.dataset.drawer) {
       const mismo = ui.drawer && ui.drawer.k === b.dataset.drawer && ui.drawer.id === b.dataset.id;
       if (mismo) return cerrarDrawer();
