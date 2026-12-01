@@ -175,7 +175,7 @@
         const cuerpo = filas.slice((ui.pagina - 1) * POR_PAGINA, ui.pagina * POR_PAGINA).map(x => `<tr>
         <td><a href="#" data-filtro="${porUnidad ? 'unidad' : 'ooad'}" data-valor="${esc(x.id)}">${esc(x.nombre)}</a></td>${porUnidad ? `<td>${NIVELES[x.nv - 1]}</td>` : ''}
         <td class="s-der s-num">${fmt(x.c.env)}</td><td class="s-der s-num">${fmt(x.c.aut)}</td><td class="s-der s-num">${fmt(x.c.noaut)}</td><td class="s-der s-num">${fmt(x.c.pend)}</td>
-        <td class="s-der s-num">${pct(x.c.noaut, x.c.env)} %</td>
+        <td class="s-der s-num">${badge('pink', `${pct(x.c.noaut, x.c.env)} %`)}</td>
         <td class="s-der s-num">${peso(x).toFixed(1)} %</td></tr>`).join('')
       || `<tr><td colspan="${porUnidad ? 8 : 7}" class="s-vacio">Sin resultados con estos filtros.</td></tr>`;
     const titulo = porUnidad ? `Alertas por unidad médica · OOAD ${ui.ooad}` : 'Alertas por OOAD';
