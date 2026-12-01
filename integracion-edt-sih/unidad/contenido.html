@@ -669,6 +669,7 @@
   }
   function paginar(v, filas) { const pags = Math.max(1, Math.ceil(filas.length / POR_PAGINA)); if (v.pagina > pags) v.pagina = pags; return filas.slice((v.pagina - 1) * POR_PAGINA, v.pagina * POR_PAGINA); }
   function botonTema(h, sub) {
+    if (ctx.tema === 'infra') return `<a class="s-fila__abrir s-fila__enlace" href="#/e/${h.id}?tab=infra"><span class="s-fila__nombre">${esc(h.nombre)}</span>${sub ? `<span class="s-fila__sub">${esc(sub)}</span>` : ''}</a>`;
     const sel = ui.drawer && ui.drawer.k === 't-fila' && ui.drawer.id === h.id;
     return `<button class="s-fila__abrir" type="button" id="dr-${h.id}" data-drawer="t-fila" data-id="${h.id}" aria-pressed="${!!sel}"><span class="s-fila__nombre">${esc(h.nombre)}</span>${sub ? `<span class="s-fila__sub">${esc(sub)}</span>` : ''}</button>`;
   }
