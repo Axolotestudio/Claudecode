@@ -97,14 +97,9 @@
   function filtros() {
     const unidades = ui.ooad ? UNIDADES.filter(u => u.ooad === ui.ooad && (!ui.nivel || String(u.nivel) === ui.nivel)).map(u => [String(u.id), u.nombre]) : [];
     const activo = ui.ooad || ui.unidad !== '' || ui.nivel || ui.tipo || ui.desde !== INI || ui.hasta !== FIN;
-    return campoFecha('f-desde', 'Desde', ui.dDesde, INI, ui.dHasta)
-      + campoFecha('f-hasta', 'Hasta', ui.dHasta, ui.dDesde, FIN)
-      + `<div class="s-filtros__acciones"><button class="s-btn s-btn--filled" type="button" data-aplicar>Aplicar</button></div>`
-      + selectCampo('ooad', 'OOAD', [['', 'Todos'], ...OOADS.map(o => [o[0], o[0]])], ui.ooad)
-      + selectCampo('unidad', 'Unidad', [['', ui.ooad ? 'Todas las unidades' : 'Selecciona un OOAD'], ...unidades], ui.unidad, !ui.ooad)
-      + selectCampo('nivel', 'Nivel de atención', [['', 'Todos'], ...NIVELES.map((n, i) => [String(i + 1), n])], ui.nivel)
-      + selectCampo('tipo', 'Tipo de incapacidad', [['', 'Todos'], ...Object.entries(TIPOS)], ui.tipo)
-      + `<div class="s-filtros__acciones"><button class="s-btn s-btn--outlined" type="button" data-limpiar${activo ? '' : ' disabled'}>Limpiar</button></div>`;
+    const fila1 = `<div class="s-filtros__fila">${campoFecha('f-desde', 'Desde', ui.dDesde, INI, ui.dHasta)}${campoFecha('f-hasta', 'Hasta', ui.dHasta, ui.dDesde, FIN)}<div class="s-filtros__acciones"><button class="s-btn s-btn--filled" type="button" data-aplicar>Aplicar</button></div></div>`;
+    const fila2 = `<div class="s-filtros__fila">${selectCampo('ooad', 'OOAD', [['', 'Todos'], ...OOADS.map(o => [o[0], o[0]])], ui.ooad)}${selectCampo('unidad', 'Unidad', [['', ui.ooad ? 'Todas las unidades' : 'Selecciona un OOAD'], ...unidades], ui.unidad, !ui.ooad)}${selectCampo('nivel', 'Nivel de atención', [['', 'Todos'], ...NIVELES.map((n, i) => [String(i + 1), n])], ui.nivel)}${selectCampo('tipo', 'Tipo de incapacidad', [['', 'Todos'], ...Object.entries(TIPOS)], ui.tipo)}<div class="s-filtros__acciones"><button class="s-btn s-btn--outlined" type="button" data-limpiar${activo ? '' : ' disabled'}>Limpiar</button></div></div>`;
+    return fila1 + fila2;
   }
 
   /* ----- 0. Hallazgo principal, arriba de todo ----- */

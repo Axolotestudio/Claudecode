@@ -1012,3 +1012,6 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
 
 /* Íconos de los botones de icono: sin tamaño no se ven (cerrar comparativo, quitar OOAD) */
 .s-btn-icono svg { width: 20px; height: 20px; flex: none; }
+
+/* Filtros en dos filas: fechas y Aplicar arriba; el resto y Limpiar abajo */
+.s-filtros__campos > .s-filtros__fila { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-4); }
