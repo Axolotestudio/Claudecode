@@ -316,11 +316,11 @@
     var items;
     if (!porUnidad) {
       items = OOADS.map(function (o) {
-        var c = suma(d.conNivel.filter(function (f) { return f.u.ooad === o[0]; }).map(function (f) { return f.c; }));
-        return { etq: o[0], c: c, ooad: o[0] };
+        var de = d.conNivel.filter(function (f) { return f.u.ooad === o[0]; });
+        return { etq: o[0], c: suma(de.map(function (f) { return f.c; })), b: suma(de.map(function (f) { return f.b; })), ooad: o[0] };
       });
     } else {
-      items = d.conNivel.map(function (f) { return { etq: f.u.nombre, c: f.c, unidad: f.u.id }; });
+      items = d.conNivel.map(function (f) { return { etq: f.u.nombre, c: f.c, b: f.b, unidad: f.u.id }; });
     }
     items.sort(function (a, b) { return b.c.env - a.c.env; });
     graficaItems = items;
@@ -331,7 +331,7 @@
     var lineas = marcas.map(function (v) { return '<span class="s-barras__linea" style="left:' + w(v) + '"></span>'; }).join('');
     var filas = items.map(function (x, i) {
       var accion = x.ooad ? 'Acotar el tablero a ' + x.etq : 'Ver detalle de ' + x.etq;
-      var datos = fmt(x.c.aut) + ' autorizadas, ' + fmt(x.c.pend) + ' pendientes, ' + fmt(x.c.noaut) + ' no autorizadas, ' + pct(x.c.aut, x.c.env) + '% de aprobación';
+      var datos = fmt(x.c.aut) + ' autorizadas, ' + fmt(x.c.pend) + ' pendientes, ' + fmt(x.c.noaut) + ' no autorizadas, ' + pct(x.b.aut, x.b.env) + '% de aprobación';
       return '<li><button type="button" class="s-barras__fila" data-i="' + i + '" title="' + esc(x.etq) + ': ' + fmt(x.c.env) + ' enviadas; ' + datos + '" aria-label="' + esc(x.etq) + ': ' + datos + '. ' + esc(accion) + '">' +
         '<span class="s-barras__etq">' + esc(x.etq) + '</span><span class="s-barras__pista">' +
         '<span class="s-barras__seg s-barras__seg--aut" style="width:' + w(x.c.aut) + '"></span>' +
@@ -398,11 +398,12 @@
     var u = UNIDADES[id], d = calcular();
     var c = cifras(u, d.mf, d.nov), g = est.estatus; est.estatus = ''; var cb = cifras(u, d.mf, d.nov); est.estatus = g; var a = pct(cb.aut, cb.env);
     var porTipo = cifrasPorTipo(u, d.mf, d.nov), porFuente = cifrasPorFuente(u, d.mf, d.nov);
+    est.estatus = ''; var porTipoB = cifrasPorTipo(u, d.mf, d.nov), porFuenteB = cifrasPorFuente(u, d.mf, d.nov); est.estatus = g;
     $('drawer-titulo').textContent = u.nombre;
     $('drawer-meta').innerHTML = esc(u.ooad) + ' · <span class="s-badge s-badge--' + u.nivel + '">' + NIVELES[u.nivel - 1] + '</span>';
-    function tabla(titulo, etqs, datos) {
+    function tabla(titulo, etqs, datos, base) {
       return '<div class="s-drawer__bloque"><h3>' + titulo + '</h3><div class="s-tabla-scroll"><table class="s-tabla"><thead><tr><th scope="col">' + titulo.replace('Por ', '').replace(/^./, function (m) { return m.toUpperCase(); }) + '</th><th scope="col" class="s-der">Enviadas</th><th scope="col" class="s-der">Autorizadas</th><th scope="col" class="s-der">No autorizadas</th><th scope="col" class="s-der">% de aprobación</th></tr></thead><tbody>' +
-        datos.map(function (x, i) { return '<tr><td>' + etqs[i] + '</td><td class="s-der s-num s-fuerte">' + fmt(x.env) + '</td><td class="s-der s-num">' + fmt(x.aut) + '</td><td class="s-der s-num">' + fmt(x.noaut) + '</td><td class="s-der s-num">' + pct(x.aut, x.env) + '%</td></tr>'; }).join('') +
+        datos.map(function (x, i) { return '<tr><td>' + etqs[i] + '</td><td class="s-der s-num s-fuerte">' + fmt(x.env) + '</td><td class="s-der s-num">' + fmt(x.aut) + '</td><td class="s-der s-num">' + fmt(x.noaut) + '</td><td class="s-der s-num">' + pct(base[i].aut, base[i].env) + '%</td></tr>'; }).join('') +
         '</tbody></table></div></div>';
     }
     var barra = a >= 90 ? 'alta' : (a >= 50 ? 'media' : 'baja');
@@ -413,7 +414,7 @@
       '<span class="s-mini"><span class="s-mini__etq">No autorizadas</span><span class="s-mini__valor s-mini__valor--noaut s-num">' + fmt(c.noaut) + '</span></span>' +
       '<span class="s-mini"><span class="s-mini__etq">Pendientes</span><span class="s-mini__valor s-mini__valor--pend s-num">' + fmt(c.pend) + '</span></span></div>' +
       '<div class="s-drawer__bloque"><h3>% de aprobación · meta ≥90%</h3><span class="s-aprob"><span class="s-aprob__pista" aria-hidden="true"><span class="s-aprob__barra s-aprob__barra--' + barra + '" style="width:' + a + '%"></span></span><span class="s-aprob__pct s-num">' + a + '%</span></span></div>' +
-      tabla('Por tipo de incapacidad', TIPOS, porTipo) + tabla('Por fuente', FUENTES, porFuente);
+      tabla('Por tipo de incapacidad', TIPOS, porTipo, porTipoB) + tabla('Por fuente', FUENTES, porFuente, porFuenteB);
     clearTimeout(reloj); $('alertas').innerHTML = '';
     origenFoco = document.activeElement;
     $('velo').hidden = false; $('drawer').hidden = false;
@@ -428,7 +429,7 @@
   var reloj = null;
   function avisar(titulo, msj, tipo) {
     clearTimeout(reloj);
-    $('alertas').innerHTML = '<div class="s-alerta s-alerta--' + (tipo || 'exito') + '"><span class="s-alerta__icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span>' +
+    $('alertas').innerHTML = '<div class="s-alerta s-alerta--' + (tipo || 'exito') + '"><span class="s-alerta__icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/>' + (tipo === 'info' ? '<path d="M12 11v5M12 8h.01"/>' : '<path d="M8 12.5l2.5 2.5L16 9.5"/>') + '</svg></span>' +
       '<span class="s-alerta__texto"><span class="s-alerta__titulo">' + esc(titulo) + '</span><span class="s-alerta__msj">' + esc(msj) + '</span></span>' +
       '<button type="button" class="s-alerta__cerrar" aria-label="Cerrar alerta"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9"/></svg></button></div>';
     reloj = setTimeout(function () { $('alertas').innerHTML = ''; }, 4000);
