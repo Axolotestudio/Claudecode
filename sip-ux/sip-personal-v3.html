@@ -373,6 +373,36 @@ button.fila:focus-visible { outline: 2px solid var(--color-primary-300); outline
 .como { display: flex; flex-direction: column; gap: 4px; margin: 0; padding-top: 8px; border-top: 1px solid var(--color-neutral-100); font-size: var(--font-size-xs); line-height: 16px; color: var(--color-neutral-600); }
 .card__count { font-size: var(--font-size-sm); color: var(--color-cornflower-600); }
 
+/* ---------- Gráficas: marcas con el primario, texto con tintas de texto, rejilla discreta ---------- */
+.grafica { margin: 0; overflow-x: auto; }
+.grafica svg { display: block; width: 100%; height: auto; min-width: 360px; }
+.g-bar, .g-end { fill: var(--color-primary-500); }
+.g-track { fill: var(--color-neutral-50); }
+.g-lbl, .g-val, .g-eje { font-family: var(--font-family); font-size: var(--font-size-xs); fill: var(--color-neutral-700); }
+.g-eje { fill: var(--color-neutral-600); }
+.g-grid { stroke: var(--color-neutral-100); stroke-width: 1; }
+.g-line { fill: none; stroke: var(--color-primary-500); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.g-hit { fill: transparent; }
+.g-hit:hover { fill: var(--color-primary-50); }
+g:hover .g-bar { fill: var(--color-primary-700); }
+
+/* ---------- Mi tablero ---------- */
+.tablero__vacio { margin: 0; padding: 8px 16px; font-size: var(--font-size-sm); line-height: 20px; color: var(--color-neutral-600); }
+.fila--tablero { padding: 0; gap: 0; }
+.fila__abrir { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; min-height: 56px; padding: 8px 16px; border: 0; border-radius: var(--radius-sm); background: transparent; text-align: left; font-family: var(--font-family); color: var(--color-neutral-700); cursor: pointer; }
+.fila__abrir:hover { background: var(--color-neutral-50); }
+.fila__abrir:focus-visible { outline: 2px solid var(--color-primary-300); outline-offset: -2px; }
+.fila__abrir > svg:first-child { width: 24px; height: 24px; flex: none; color: var(--color-neutral-600); }
+.spark { width: 96px; height: 28px; flex: none; }
+.btn-icono { display: grid; place-content: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-neutral-600); cursor: pointer; }
+.btn-icono:hover { background: var(--color-neutral-50); color: var(--color-neutral-700); }
+.btn-icono:focus-visible { outline: 2px solid var(--color-primary-300); outline-offset: -2px; }
+.btn-icono svg { width: 20px; height: 20px; }
+.btn--outlined:disabled { background: var(--color-surface); color: var(--color-neutral-600); box-shadow: inset 0 0 0 1px var(--color-neutral-200); cursor: default; }
+@media (max-width: 560px) { .spark { display: none; } }
+/* Las gráficas no heredan el trazo de los iconos */
+.sip .grafica svg, .sip svg.spark { stroke: none; stroke-width: 0; }
+
   </style>
 </head>
 <body>
@@ -420,6 +450,10 @@ button.fila:focus-visible { outline: 2px solid var(--color-primary-300); outline
     <article class="card card--base" aria-labelledby="cargo-titulo">
       <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><h2 class="card__head-title" id="cargo-titulo">Qué atender hoy</h2><span class="card__count" id="cargo-cambios"></span></div>
       <div class="alertas" id="alertas-cargo"></div>
+    </article>
+    <article class="card card--base" aria-labelledby="tablero-titulo">
+      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><h2 class="card__head-title" id="tablero-titulo">Mi tablero</h2><span class="card__count" id="tablero-count"></span></div>
+      <div class="filas" id="tablero"></div>
     </article>
     <article class="card card--base" aria-labelledby="frec-titulo">
       <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01"/></svg></span><h2 class="card__head-title" id="frec-titulo">Preguntas frecuentes de su cargo</h2></div>
@@ -900,6 +934,134 @@ function otras(lista, titulo = 'Otras preguntas') {
   <div class="filas">${lista.map(t => `<button type="button" class="fila" data-preguntar="${esc(t)}">${ICON.buscar}<span class="fila__body"><span class="fila__title">${esc(t)}</span><span class="fila__sub">${esc(tipoDe(t))}</span></span>${ICON.chevron}</button>`).join('')}</div></section>`;
 }
 
+/* ---------- Gráficas (SVG con tokens; rótulos en texto, valor escrito en cada barra) ---------- */
+function graficaBarras(filas, fmt, titulo) {
+  const w = 640, fila = 34, L = 230, R = 110, h = filas.length * fila + 4;
+  const max = Math.max(...filas.map(x => x.v), 1);
+  const barras = filas.map((x, i) => {
+    const y = 2 + i * fila, bw = Math.max(4, (w - L - R) * x.v / max);
+    const et = x.e.length > 30 ? x.e.slice(0, 29) + '…' : x.e;
+    return `<g><title>${esc(x.e)}: ${esc(fmt(x.v))}</title><text class="g-lbl" x="${L - 10}" y="${y + 21}" text-anchor="end">${esc(et)}</text><rect class="g-track" x="${L}" y="${y + 9}" width="${w - L - R}" height="16" rx="4"/><rect class="g-bar" x="${L}" y="${y + 9}" width="${bw}" height="16" rx="4"/><text class="g-val" x="${L + bw + 8}" y="${y + 21}">${esc(fmt(x.v))}</text></g>`;
+  }).join('');
+  return `<figure class="grafica"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(titulo)}">${barras}</svg></figure>`;
+}
+function graficaLinea(serie, fmt, titulo) {
+  const w = 640, h = 200, L = 64, R = 20, T = 14, B = 30;
+  const vs = serie.map(x => x.valor), lo = Math.min(...vs), hi = Math.max(...vs), pad = (hi - lo) * .15 || Math.abs(hi) * .05 || 1;
+  const y0 = lo - pad, y1 = hi + pad;
+  const X = i => L + i * (w - L - R) / (serie.length - 1), Y = v => T + (y1 - v) * (h - T - B) / (y1 - y0);
+  let g = '';
+  [y0 + (y1 - y0) * .1, (y0 + y1) / 2, y1 - (y1 - y0) * .1].forEach(v => { g += `<line class="g-grid" x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="g-eje" x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(fmt(v))}</text>`; });
+  [0, 9, serie.length - 1].forEach(i => { g += `<text class="g-eje" x="${X(i)}" y="${h - 8}" text-anchor="${i === 0 ? 'start' : i === serie.length - 1 ? 'end' : 'middle'}">Quincena ${serie[i].q}</text>`; });
+  const pts = serie.map((x, i) => `${X(i)},${Y(x.valor)}`).join(' ');
+  const hits = serie.map((x, i) => `<circle class="g-hit" cx="${X(i)}" cy="${Y(x.valor)}" r="9"><title>Quincena ${x.q}: ${esc(fmt(x.valor))}</title></circle>`).join('');
+  const u = serie[serie.length - 1];
+  return `<figure class="grafica"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(titulo)}">${g}<polyline class="g-line" points="${pts}"/><circle class="g-end" cx="${X(serie.length - 1)}" cy="${Y(u.valor)}" r="5"/>${hits}</svg></figure>`;
+}
+function sparkline(vals) {
+  const w = 96, h = 28, lo = Math.min(...vals), hi = Math.max(...vals), r = hi - lo || 1;
+  const pts = vals.map((v, i) => `${(i * (w - 6) / (vals.length - 1) + 3).toFixed(1)},${(h - 4 - (v - lo) * (h - 8) / r).toFixed(1)}`).join(' ');
+  const last = pts.split(' ').pop().split(',');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline class="g-line" points="${pts}"/><circle class="g-end" cx="${last[0]}" cy="${last[1]}" r="3"/></svg>`;
+}
+function grafica(out) {
+  const t = 'Gráfica: ' + (out.titulo || '');
+  if (out.serie) return graficaLinea(out.serie, v => fmtValor(out.metrica, v), t);
+  if (out.metrica === 'contrato') return graficaBarras(out.filas.map(x => ({ e: x.etiqueta, v: x.p })), pct, t);
+  const top = (out.corta || out.filas.slice(0, 5)).map(x => ({ e: x.etiqueta, v: x.valor }));
+  if (!top.some(x => x.v > 0)) return tablaCorta(out);
+  return graficaBarras(top, v => out.grafica.fmt(v), t);
+}
+
+/* ---------- Interpretación con IA (capacidad sample del visor): solo traduce la pregunta; el motor calcula ---------- */
+const DIMS_OK = ['ooad', 'unidad', 'perfil', 'puesto', 'tipo', 'tiempo'];
+async function interpretarIA(texto) {
+  let sample = null;
+  try { sample = await claude.use('sample'); } catch (e) { sample = null; }
+  if (!sample) return null;
+  const prompt = `Eres el intérprete de un buscador de personal del IMSS. Traduce la pregunta de una directora a una consulta estructurada. No inventes cifras: solo clasifica.
+Responde SOLO un objeto JSON con estas claves:
+- "entendi": true si la pregunta trata de plazas, vacantes, personal, nómina, sueldos, mujeres o contratación del IMSS; false si no.
+- "metrica": una de "vac" (plazas vacantes), "ocu" (personal ocupado), "aut" (plazas autorizadas), "pct" (porcentaje de vacancia), "bruto" (costo de nómina), "sueldo" (sueldo promedio por puesto), "muj" (mujeres), "contrato" (tipo de contratación).
+- "dim": null (un total) o una de "ooad", "unidad", "perfil", "puesto", "tipo", "tiempo" (evolución por quincena).
+- "orden": null, "asc" (menos, peor pagado, más bajo) o "desc" (más, mayor, peor situación).
+- "n": número de resultados pedido o null.
+- "ooad": clave de dos dígitos de esta lista o "" para todo el país: ${OOADS.map(o => o.cve + ' ' + o.nombre).join('; ')}.
+- "perfil": índice de esta lista o null: ${PERFILES.map((p, i) => i + ' ' + p).join('; ')}.
+- "periodo": quincena de 2026 entre 1 y ${ULTIMA}, o ${ULTIMA} si no la menciona.
+- "base": true solo si pide personal o plazas de base.
+Ejemplos: "¿dónde estoy peor de enfermeras?" -> {"entendi":true,"metrica":"pct","dim":"ooad","orden":"desc","n":null,"ooad":"","perfil":0,"periodo":${ULTIMA},"base":false}. "¿cómo vamos de médicos en Jalisco?" -> {"entendi":true,"metrica":"vac","dim":"unidad","orden":"desc","n":null,"ooad":"14","perfil":3,"periodo":${ULTIMA},"base":false}.
+Pregunta: ${JSON.stringify(texto)}`;
+  let o;
+  try { o = await sample.json(prompt, { modelTier: 'quick' }); } catch (e) { return { error: e && e.code }; }
+  if (!o || o.entendi !== true || !METRICAS[o.metrica]) return { tipo: 'nolo', texto };
+  const ooad = OOADS.some(x => x.cve === o.ooad) ? o.ooad : '';
+  const r = {
+    tipo: 'consulta', texto, ia: true,
+    metrica: o.metrica,
+    dim: DIMS_OK.includes(o.dim) ? o.dim : null,
+    orden: o.orden === 'asc' || o.orden === 'desc' ? o.orden : null,
+    n: Number.isInteger(o.n) && o.n > 0 && o.n <= 50 ? o.n : null,
+    f: { ooad, unidad: '', perfil: Number.isInteger(o.perfil) && o.perfil >= 0 && o.perfil < PERFILES.length ? o.perfil : null,
+         periodo: Number.isInteger(o.periodo) && o.periodo >= 1 && o.periodo <= ULTIMA ? o.periodo : ULTIMA, base: o.base === true }
+  };
+  if (r.metrica === 'contrato') r.dim = null;
+  if (r.metrica === 'sueldo' && !r.dim) r.dim = 'puesto';
+  if (r.dim === 'puesto' && r.metrica !== 'sueldo') { r.metrica = 'ocu'; r.orden = r.orden || 'desc'; }
+  if (r.dim === 'perfil') r.f.perfil = null;
+  if (r.orden && !r.dim) r.dim = r.f.ooad ? 'unidad' : 'ooad';
+  return r;
+}
+
+/* ---------- Mi tablero: respuestas fijadas por la directora (db privado por persona) ---------- */
+const T = { db: null, uid: null, items: [], listo: false, aviso: '' };
+const consultaGuardable = r => ({ texto: r.texto, ia: !!r.ia, metrica: r.metrica, dim: r.dim || null, orden: r.orden || null, n: r.n || null, f: { ooad: r.f.ooad || '', unidad: r.f.unidad || '', perfil: r.f.perfil == null ? null : r.f.perfil, periodo: r.f.periodo || ULTIMA, base: !!r.f.base } });
+const enTablero = texto => T.items.some(x => norm(x.texto) === norm(texto));
+function pintarTablero() {
+  const el = $('tablero'); if (!el) return;
+  $('tablero-count').textContent = T.items.length ? String(T.items.length) : '';
+  if (!T.listo) { el.innerHTML = `<p class="tablero__vacio">Cargando tu tablero…</p>`; return; }
+  if (!T.items.length) { el.innerHTML = `<p class="tablero__vacio">Fija una respuesta con «Agregar a mi tablero» y aquí la verás actualizada cada quincena.${T.aviso ? ' ' + esc(T.aviso) : ''}</p>`; return; }
+  el.innerHTML = T.items.map(it => {
+    const r = { ...it, tipo: 'consulta', f: { ...it.f } };
+    let out; try { out = responder(r); } catch (e) { out = null; }
+    const cifra = out && out.cifra ? `${out.cifra[0]} ${out.cifra[1]}` : 'Sin datos';
+    let spark = '';
+    try { if (r.metrica !== 'contrato') spark = sparkline(serieTiempo({ ...r.f, periodo: undefined }, r.metrica === 'sueldo' ? 'bruto' : r.metrica).map(x => x.valor)); } catch (e) { spark = ''; }
+    return `<div class="fila fila--tablero"><button type="button" class="fila__abrir" data-preguntar="${esc(it.texto)}">${ICON.grafica}<span class="fila__body"><span class="fila__title">${esc(it.texto)}</span><span class="fila__sub">${esc(cifra)}</span></span>${spark}</button><button type="button" class="btn-icono" data-quitar="${esc(it.id)}" aria-label="Quitar «${esc(it.texto)}» de mi tablero">${ICON.cerrar}</button></div>`;
+  }).join('') + (T.aviso ? `<p class="tablero__vacio">${esc(T.aviso)}</p>` : '');
+}
+async function tableroInit() {
+  pintarTablero();
+  let db = null, user = null;
+  try { [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); } catch (e) { db = null; }
+  const uid = user ? await user.id().catch(() => null) : null;
+  if (!db || !uid) { T.listo = true; T.aviso = 'Sin sesión en claude.ai lo que fijes se pierde al cerrar.'; pintarTablero(); return; }
+  T.db = db; T.uid = uid;
+  const col = db.collection('data/users/' + uid);
+  const timer = setTimeout(() => { if (!T.listo) { T.listo = true; T.aviso = 'Tu tablero no responde todavía; puede estar desactualizado.'; pintarTablero(); } }, 10000);
+  col.onSnapshot(snap => {
+    T.items = snap.docs.filter(d => d.exists && d.data().tipo === 'tablero').map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.creado || 0) - (b.creado || 0));
+    if (!snap.metadata.fromCache) { clearTimeout(timer); T.aviso = ''; }
+    T.listo = true; pintarTablero();
+    const b = raiz.querySelector('[data-accion="fijar"]'); if (b && S.actual) marcarFijar(b);
+  }, () => { clearTimeout(timer); T.listo = true; T.aviso = 'No se pudo leer tu tablero.'; pintarTablero(); });
+}
+function marcarFijar(b) { const ya = enTablero(S.actual.texto); b.disabled = ya; b.textContent = ya ? 'En tu tablero' : 'Agregar a mi tablero'; }
+async function fijar() {
+  const r = S.actual; if (!r || enTablero(r.texto)) return;
+  const item = { ...consultaGuardable(r), tipo: 'tablero', creado: Date.now() };
+  if (T.db && T.uid) {
+    try { await T.db.collection('data/users/' + T.uid).add(item); alerta('Agregado a tu tablero', 'Lo verás en el inicio, actualizado cada quincena.'); }
+    catch (e) { alerta('No se pudo guardar', e && e.code === 'quota_exceeded' ? 'Tu tablero está lleno; quita alguna respuesta.' : 'Intenta de nuevo en un momento.'); }
+  } else { T.items.push({ id: 'local-' + Date.now(), ...item }); pintarTablero(); alerta('Agregado a tu tablero', 'Sin sesión, se pierde al cerrar.'); }
+  const b = raiz.querySelector('[data-accion="fijar"]'); if (b) marcarFijar(b);
+}
+async function quitar(id) {
+  if (T.db && T.uid && !id.startsWith('local-')) { try { await T.db.collection('data/users/' + T.uid).doc(id).delete(); } catch (e) { alerta('No se pudo quitar', 'Intenta de nuevo en un momento.'); } }
+  else { T.items = T.items.filter(x => x.id !== id); pintarTablero(); }
+}
+
 function pintarRespuesta() {
   const r = S.actual, out = S.out = responder(r);
   if (out.vacio) { $('resultado').innerHTML = `<section class="card card--base">${cabeza(ICON.grafica, 'No hay datos para esa búsqueda', null, 'res-titulo')}</section>${otras(SUGERIDAS, 'Prueba con')}`; return; }
@@ -913,12 +1075,13 @@ function pintarRespuesta() {
       <span class="fila__sub">${esc(ambitoLinea(r.f))}</span>
     </span></div>
     ${comparativo(r, out)}
-    <p class="como"><span><b>Cómo se interpretó:</b> ${esc(r.texto)} → ${esc(METRICAS[r.metrica] ? METRICAS[r.metrica].l : '')}${r.f.perfil != null ? ', ' + esc(PERFILES[r.f.perfil].toLowerCase()) : ''}${r.f.base ? ', base' : ''}, ${esc(ambitoTexto(r.f))}, quincena ${r.f.periodo || ULTIMA}</span><span>Fuente: censo de personal y nómina, corte 15 oct 2026.</span></p>
-    ${S.detalle ? tablaCompleta(out) : tablaCorta(out)}
+    <p class="como"><span><b>Cómo se interpretó:</b> ${esc(r.texto)} → ${esc(METRICAS[r.metrica] ? METRICAS[r.metrica].l : '')}${r.f.perfil != null ? ', ' + esc(PERFILES[r.f.perfil].toLowerCase()) : ''}${r.f.base ? ', base' : ''}, ${esc(ambitoTexto(r.f))}, quincena ${r.f.periodo || ULTIMA}</span><span>${r.ia ? 'Interpretado con IA; las cifras se calculan con el censo, no las escribe la IA.' : 'Interpretado por reglas.'}</span><span>Fuente: censo de personal y nómina, corte 15 oct 2026.</span></p>
+    ${S.detalle ? tablaCompleta(out) : grafica(out)}
     <div class="acciones">
-      ${total > 5 ? `<button type="button" class="btn btn--text" data-accion="detalle" aria-expanded="${S.detalle}">${S.detalle ? 'Ver menos' : `Ver ${out.metrica === 'contrato' ? 'detalle' : `${/^(unidades|quincenas)/.test(plural) ? 'las' : 'los'} ${nf(total)} ${plural}`}`}</button>` : ''}
+      <button type="button" class="btn btn--text" data-accion="detalle" aria-expanded="${S.detalle}">${S.detalle ? 'Ver gráfica' : total > 5 && out.metrica !== 'contrato' ? `Ver ${/^(unidades|quincenas)/.test(plural) ? 'las' : 'los'} ${nf(total)} ${plural}` : 'Ver tabla'}</button>
       ${S.detalle ? `<button type="button" class="btn btn--text" data-accion="csv">${ICON.descargar}Descargar CSV</button>` : ''}
       <button type="button" class="btn btn--outlined" data-accion="copiar">Copiar resumen</button>
+      <button type="button" class="btn btn--outlined" data-accion="fijar"${enTablero(r.texto) ? ' disabled' : ''}>${enTablero(r.texto) ? 'En tu tablero' : 'Agregar a mi tablero'}</button>
     </div>
   </section>
   ${otras(relacionadas(r, out))}`;
@@ -958,13 +1121,25 @@ function buscar(texto) {
   $('sip-titulo').innerHTML = '<a href="#" data-accion="inicio">Plantilla y nómina</a>';
   const r = interpretar(texto, { ooad: '', unidad: '' });
   S.detalle = false; S.persona = null;
+  const turno = S.turno = (S.turno || 0) + 1;
+  const enfocar = () => { window.scrollTo(0, 0); const h = $('res-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } };
   if (r.tipo === 'persona') pintarPersona(r);
-  else if (r.tipo === 'nolo') pintarNolo(r);
-  else { S.actual = r; pintarRespuesta(); }
-  window.scrollTo(0, 0);
-  const h = $('res-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
+  else if (r.tipo !== 'nolo') { S.actual = r; pintarRespuesta(); }
+  else {
+    $('resultado').innerHTML = `<section class="card card--base" aria-busy="true">${cabeza(ICON.pregunta, 'Interpretando tu pregunta…', null, 'res-titulo')}<p class="tablero__vacio">La primera vez el visor te pedirá permiso para usar Claude.</p></section>`;
+    enfocar();
+    interpretarIA(texto).then(ia => {
+      if (turno !== S.turno) return;
+      if (ia && ia.tipo === 'consulta') { S.actual = ia; pintarRespuesta(); }
+      else pintarNolo(r);
+      enfocar();
+    });
+    return;
+  }
+  enfocar();
 }
 function volverInicio() {
+  S.turno = (S.turno || 0) + 1; pintarTablero();
   raiz.classList.remove('con-resultado'); $('resultado').hidden = true; $('resultado').innerHTML = '';
   q.value = ''; syncBoton(); $('sip-titulo').textContent = 'Plantilla y nómina'; q.focus();
 }
@@ -1026,6 +1201,8 @@ function csv() {
   alerta('Descarga lista', `Se descargaron ${nf(out.filas.length)} filas.`);
 }
 document.addEventListener('click', e => {
+  const qx = e.target.closest('[data-quitar]');
+  if (qx && raiz.contains(qx)) { quitar(qx.dataset.quitar); return; }
   const b = e.target.closest('[data-preguntar],[data-accion]');
   if (!b || !raiz.contains(b)) return;
   if (b.dataset.preguntar) { buscar(b.dataset.preguntar); return; }
@@ -1033,6 +1210,7 @@ document.addEventListener('click', e => {
   if (a === 'inicio') { e.preventDefault(); volverInicio(); }
   else if (a === 'detalle') { S.detalle = !S.detalle; pintarRespuesta(); const d = raiz.querySelector('[data-accion="detalle"]'); if (d) d.focus(); }
   else if (a === 'csv') csv();
+  else if (a === 'fijar') fijar();
   else if (a === 'copiar') {
     const t = `${S.out.cifra[0]} ${S.out.cifra[1]}. ${S.out.frase.replace(/<[^>]+>/g, '')} ${S.actual.texto} · Fuente: censo de personal, corte 15 oct 2026.`;
     const ok = () => alerta('Resumen copiado', 'Ya puedes pegarlo en un correo o documento.');
@@ -1041,6 +1219,7 @@ document.addEventListener('click', e => {
   else if (a === 'sueldo') { const abierto = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!abierto)); b.textContent = abierto ? 'Mostrar sueldo' : 'Ocultar sueldo'; $('sueldo').hidden = abierto; }
 });
 alertasCargo();
+tableroInit();
 })();
 </script>
 
