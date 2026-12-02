@@ -270,7 +270,7 @@ html, body { margin: 0; padding: 0; height: 100%; font-family: var(--font-family
 .sip.con-resultado .sip-buscador { flex-direction: row; justify-content: flex-start; padding-top: 0; }
 .sip.con-resultado .sip-titulo { font-size: var(--font-size-lg); }
 .sip.con-resultado .sip-titulo a { color: inherit; text-decoration: none; }
-.resultado { display: flex; flex-direction: column; gap: var(--space-5); max-width: 760px; margin-top: var(--space-6); }
+.resultado { display: flex; flex-direction: column; gap: var(--space-5); margin-top: var(--space-5); }
 @media (max-width: 560px) {
   .sip-buscador { padding-top: var(--space-6); }
   .sip.con-resultado .sip-buscador { flex-direction: column; align-items: stretch; }
@@ -442,6 +442,26 @@ g:hover .g-bar { fill: var(--color-primary-700); }
 .tablero-card__acciones { display: flex; justify-content: flex-end; gap: 2px; margin-top: auto; }
 .btn-icono:disabled { color: var(--color-neutral-300); cursor: default; background: transparent; }
 .sip svg.mini { display: block; width: 100%; max-width: 280px; height: auto; stroke: none; }
+
+/* ---------- Respuesta a página completa ---------- */
+.sip.con-resultado { max-width: 1320px; }
+.sip.con-resultado .sip-buscador { justify-content: flex-start; }
+.pagina { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; }
+.pagina--angosta { max-width: 760px; margin: 0 auto; }
+.pagina__top { display: flex; }
+.pagina__top .btn { padding-left: 8px; padding-right: 12px; }
+.pagina__grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); grid-template-areas: "main lateral" "tabla tabla"; gap: var(--space-5); align-items: start; }
+.pagina__main { grid-area: main; }
+.pagina__lateral { grid-area: lateral; position: sticky; top: calc(var(--sdn-header-gob-height) + var(--sdn-user-bar-height) + var(--space-4)); }
+.pagina__tabla { grid-area: tabla; }
+@media (max-width: 900px) {
+  .pagina__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "lateral" "tabla"; }
+  .pagina__lateral { position: static; }
+}
+.pagina__main .grafica svg { min-width: 0; }
+.pagina .acciones { margin-left: 0; }
+.table small { display: block; margin-top: 2px; font-size: var(--font-size-xs); line-height: 12px; color: var(--color-neutral-600); }
+@media (max-width: 560px) { .pagina__main .grafica svg { min-width: 520px; } }
 
   </style>
 </head>
@@ -922,6 +942,7 @@ const ICON = {
   abajo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
   ancho: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>',
   angosto: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h6M21 12h-6M6 9l3 3-3 3M18 9l-3 3 3 3"/></svg>',
+  atras: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
   chevron: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   cerrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
@@ -1245,52 +1266,62 @@ async function quitar(id) {
   else { T.items = T.items.filter(x => x.id !== id); pintarTablero(); }
 }
 
+/* Página completa: envoltorio común de todas las vistas de resultado */
+const puedeDescargar = typeof claude === 'undefined';
+function pagina(contenido, angosta) {
+  return `<div class="pagina${angosta ? ' pagina--angosta' : ''}"><div class="pagina__top"><button type="button" class="btn btn--text" data-accion="inicio">${ICON.atras}Inicio</button></div>${contenido}</div>`;
+}
 function pintarRespuesta() {
   const r = S.actual, out = S.out = responder(r);
-  if (out.vacio) { $('resultado').innerHTML = `<section class="card card--base">${cabeza(ICON.grafica, 'No hay datos para esa búsqueda', null, 'res-titulo')}</section>${otras(SUGERIDAS, 'Prueba con')}`; return; }
+  if (out.vacio) { $('resultado').innerHTML = pagina(`<section class="card card--base">${cabeza(ICON.grafica, 'No hay datos para esa búsqueda', null, 'res-titulo')}</section>${otras(SUGERIDAS, 'Prueba con')}`, true); return; }
   const total = out.filas.length, plural = out.serie ? 'quincenas' : out.metrica === 'contrato' ? 'tipos de contratación' : DIMS[out.dimTabla][1];
-  $('resultado').innerHTML = `
-  <section class="card card--base" aria-labelledby="res-titulo">
-    ${cabeza(ICON.grafica, esc(r.texto), `${nf(total)} ${plural}`, 'res-titulo')}
-    <div class="fila fila--dato"><span class="fila__body">
-      <span class="fila__title">${esc(out.cifra[0])} <span>${esc(out.cifra[1])}</span></span>
-      <span class="fila__sub">${out.frase}</span>
-      <span class="fila__sub">${esc(ambitoLinea(r.f))}</span>
-    </span></div>
-    ${comparativo(r, out)}
-    <p class="como"><span><b>Cómo se interpretó:</b> ${esc(r.texto)} → ${esc(METRICAS[r.metrica] ? METRICAS[r.metrica].l : '')}${r.f.perfil != null ? ', ' + esc(PERFILES[r.f.perfil].toLowerCase()) : ''}${r.f.base ? ', base' : ''}, ${esc(ambitoTexto(r.f))}, quincena ${r.f.periodo || ULTIMA}</span><span>${r.ia ? 'Interpretado con IA; las cifras se calculan con el censo, no las escribe la IA.' : 'Interpretado por reglas.'}</span><span>Fuente: censo de personal y nómina, corte 15 oct 2026.</span></p>
-    ${S.detalle ? tablaCompleta(out) : grafica(out, r)}
-    <div class="acciones">
-      <button type="button" class="btn btn--text" data-accion="detalle" aria-expanded="${S.detalle}">${S.detalle ? 'Ver gráfica' : total > 5 && out.metrica !== 'contrato' ? `Ver ${/^(unidades|quincenas)/.test(plural) ? 'las' : 'los'} ${nf(total)} ${plural}` : 'Ver tabla'}</button>
-      ${S.detalle ? `<button type="button" class="btn btn--text" data-accion="csv">${ICON.descargar}Descargar CSV</button>` : ''}
-      <button type="button" class="btn btn--outlined" data-accion="copiar">Copiar resumen</button>
-      <button type="button" class="btn btn--outlined" data-accion="fijar"${enTablero(r.texto) ? ' disabled' : ''}>${enTablero(r.texto) ? 'En tu tablero' : 'Agregar a mi tablero'}</button>
-    </div>
-  </section>
-  ${otras(relacionadas(r, out))}`;
+  $('resultado').innerHTML = pagina(`
+  <div class="pagina__grid">
+    <section class="card card--base pagina__main" aria-labelledby="res-titulo">
+      ${cabeza(ICON.grafica, esc(r.texto), `${nf(total)} ${plural}`, 'res-titulo')}
+      <div class="fila fila--dato"><span class="fila__body">
+        <span class="fila__title">${esc(out.cifra[0])} <span>${esc(out.cifra[1])}</span></span>
+        <span class="fila__sub">${out.frase}</span>
+        <span class="fila__sub">${esc(ambitoLinea(r.f))}</span>
+      </span></div>
+      ${comparativo(r, out)}
+      ${grafica(out, r)}
+      <p class="como"><span><b>Cómo se interpretó:</b> ${esc(r.texto)} → ${esc(METRICAS[r.metrica] ? METRICAS[r.metrica].l : '')}${r.f.perfil != null ? ', ' + esc(PERFILES[r.f.perfil].toLowerCase()) : ''}${r.f.base ? ', base' : ''}, ${esc(ambitoTexto(r.f))}, quincena ${r.f.periodo || ULTIMA}</span><span>${r.ia ? 'Interpretado con IA; las cifras se calculan con el censo, no las escribe la IA.' : 'Interpretado por reglas.'}</span><span>Fuente: censo de personal y nómina, corte 15 oct 2026.</span></p>
+      <div class="acciones">
+        <button type="button" class="btn btn--outlined" data-accion="copiar">Copiar resumen</button>
+        <button type="button" class="btn btn--outlined" data-accion="fijar"${enTablero(r.texto) ? ' disabled' : ''}>${enTablero(r.texto) ? 'En tu tablero' : 'Agregar a mi tablero'}</button>
+      </div>
+    </section>
+    <aside class="pagina__lateral" aria-label="Otras preguntas">${otras(relacionadas(r, out))}</aside>
+    <section class="card card--base pagina__tabla" aria-labelledby="det-titulo">
+      ${cabeza(ICON.grafica, esc(out.titulo), `${nf(total)} filas`, 'det-titulo')}
+      ${tablaCompleta(out)}
+      ${puedeDescargar ? `<div class="acciones"><button type="button" class="btn btn--text" data-accion="csv">${ICON.descargar}Descargar CSV</button></div>` : ''}
+    </section>
+  </div>`);
 }
 
 function pintarPersona(r) {
   const lista = r.matricula ? PERSONAS.filter(p => p.matricula === r.matricula) : r.personas;
-  if (!lista.length) { $('resultado').innerHTML = `<section class="card card--base">${cabeza(ICON.persona, `No encontramos la matrícula ${esc(r.matricula)}`, null, 'res-titulo')}</section>`; return; }
+  if (!lista.length) { $('resultado').innerHTML = pagina(`<section class="card card--base">${cabeza(ICON.persona, `No encontramos la matrícula ${esc(r.matricula)}`, null, 'res-titulo')}</section>`, true); return; }
   if (lista.length > 1) {
-    $('resultado').innerHTML = `<section class="card card--base" aria-labelledby="res-titulo">${cabeza(ICON.persona, 'Personas con ese nombre', nf(lista.length), 'res-titulo')}<div class="filas">${lista.slice(0, 8).map(p =>
-      `<button type="button" class="fila" data-preguntar="${p.matricula}">${ICON.persona}<span class="fila__body"><span class="fila__title">${esc(p.nombre)}</span><span class="fila__sub">${esc(p.puesto)} · ${esc(p.unidad.nombre)}</span></span>${ICON.chevron}</button>`).join('')}</div></section>`;
+    $('resultado').innerHTML = pagina(`<section class="card card--base" aria-labelledby="res-titulo">${cabeza(ICON.persona, 'Personas con ese nombre', nf(lista.length), 'res-titulo')}<div class="filas">${lista.slice(0, 8).map(p =>
+      `<button type="button" class="fila" data-preguntar="${p.matricula}">${ICON.persona}<span class="fila__body"><span class="fila__title">${esc(p.nombre)}</span><span class="fila__sub">${esc(p.puesto)} · ${esc(p.unidad.nombre)}</span></span>${ICON.chevron}</button>`).join('')}</div></section>`, true);
     return;
   }
   const p = S.persona = lista[0];
-  $('resultado').innerHTML = `
+  $('resultado').innerHTML = pagina(`
   <section class="card card--base" aria-labelledby="res-titulo">
     ${cabeza(ICON.persona, esc(p.nombre), null, 'res-titulo')}
     <div class="fila"><span class="fila__body"><span class="fila__title">${esc(p.puesto)}</span><span class="fila__sub">${esc(p.unidad.nombre)} · ${esc(p.unidad.ooad.nombre)}</span><span class="fila__sub">Matrícula ${p.matricula} · ${esc(p.contrato)} · ${p.antig} años de antigüedad</span></span></div>
     <div id="sueldo" hidden>${`<div class="tabla-wrap"><table class="table"><thead><tr><th scope="col">Por quincena</th><th scope="col" class="num">Importe</th></tr></thead><tbody><tr><td>Bruto</td><td class="num">${pesos(p.bruto)}</td></tr><tr><td>Neto</td><td class="num">${pesos(p.neto)}</td></tr></tbody></table></div>`}</div>
     <div class="acciones"><button type="button" class="btn btn--text" data-accion="sueldo" aria-expanded="false" aria-controls="sueldo">Mostrar sueldo</button></div>
   </section>
-  ${otras([`¿Qué perfiles faltan en ${p.unidad.nombre}?`, `¿Cuántas vacantes de ${PERFILES[p.perfil].toLowerCase()} hay en ${p.unidad.ooad.nombre}?`, `¿Qué puestos ganan menos en ${p.unidad.ooad.nombre}?`, `¿Cuánto cuesta la nómina de ${p.unidad.ooad.nombre}?`])}`;
+  ${otras([`¿Qué perfiles faltan en ${p.unidad.nombre}?`, `¿Cuántas vacantes de ${PERFILES[p.perfil].toLowerCase()} hay en ${p.unidad.ooad.nombre}?`, `¿Qué puestos ganan menos en ${p.unidad.ooad.nombre}?`, `¿Cuánto cuesta la nómina de ${p.unidad.ooad.nombre}?`])}`, true);
 }
 
 function pintarNolo(r) {
-  $('resultado').innerHTML = `<section class="card card--base">${cabeza(ICON.pregunta, `No entendí «${esc(r.texto)}»`, null, 'res-titulo')}</section>${otras(SUGERIDAS, 'Prueba con')}`;
+  $('resultado').innerHTML = pagina(`<section class="card card--base">${cabeza(ICON.pregunta, `No entendí «${esc(r.texto)}»`, null, 'res-titulo')}</section>${otras(SUGERIDAS, 'Prueba con')}`, true);
 }
 
 /* ---------- Búsqueda ---------- */
@@ -1300,8 +1331,8 @@ function buscar(texto) {
   q.value = texto; syncBoton(); cerrarSug();
   S.recientes = [texto, ...S.recientes.filter(x => x !== texto)].slice(0, 5);
   try { localStorage.setItem('sip-recientes', JSON.stringify(S.recientes)); } catch (e) { /* sin almacenamiento */ }
-  raiz.classList.add('con-resultado'); $('resultado').hidden = false;
-  $('sip-titulo').innerHTML = '<a href="#" data-accion="inicio">Plantilla y nómina</a>';
+  S.ultimoTexto = texto; mostrarResultado();
+  if (location.hash !== '#respuesta') location.hash = 'respuesta';
   const r = interpretar(texto, { ooad: '', unidad: '' });
   S.detalle = false; S.persona = null;
   const turno = S.turno = (S.turno || 0) + 1;
@@ -1309,7 +1340,7 @@ function buscar(texto) {
   if (r.tipo === 'persona') pintarPersona(r);
   else if (r.tipo !== 'nolo') { S.actual = r; pintarRespuesta(); }
   else {
-    $('resultado').innerHTML = `<section class="card card--base" aria-busy="true">${cabeza(ICON.pregunta, 'Interpretando tu pregunta…', null, 'res-titulo')}<p class="tablero__vacio">La primera vez el visor te pedirá permiso para usar Claude.</p></section>`;
+    $('resultado').innerHTML = pagina(`<section class="card card--base" aria-busy="true">${cabeza(ICON.pregunta, 'Interpretando tu pregunta…', null, 'res-titulo')}<p class="tablero__vacio">La primera vez el visor te pedirá permiso para usar Claude.</p></section>`, true);
     enfocar();
     interpretarIA(texto).then(ia => {
       if (turno !== S.turno) return;
@@ -1321,11 +1352,27 @@ function buscar(texto) {
   }
   enfocar();
 }
-function volverInicio() {
-  S.turno = (S.turno || 0) + 1; pintarTablero();
-  raiz.classList.remove('con-resultado'); $('resultado').hidden = true; $('resultado').innerHTML = '';
-  q.value = ''; syncBoton(); $('sip-titulo').textContent = 'Plantilla y nómina'; q.focus();
+function mostrarResultado() {
+  raiz.classList.add('con-resultado'); $('resultado').hidden = false;
+  $('sip-titulo').innerHTML = '<a href="#inicio" data-accion="inicio">Plantilla y nómina</a>';
+  q.value = S.ultimoTexto || ''; syncBoton();
 }
+function mostrarInicio() {
+  S.turno = (S.turno || 0) + 1; pintarTablero();
+  raiz.classList.remove('con-resultado'); $('resultado').hidden = true;
+  q.value = ''; syncBoton(); $('sip-titulo').textContent = 'Plantilla y nómina'; window.scrollTo(0, 0);
+}
+/* El tache y «Inicio» borran la búsqueda; el botón «atrás» del navegador solo vuelve a la vista de inicio */
+function volverInicio() {
+  S.ultimoTexto = ''; $('resultado').innerHTML = '';
+  if (location.hash === '#respuesta') location.hash = 'inicio'; else mostrarInicio();
+  q.focus();
+}
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#respuesta') { if (S.ultimoTexto && $('resultado').innerHTML) mostrarResultado(); else location.hash = 'inicio'; }
+  else mostrarInicio();
+});
+if (location.hash === '#respuesta') location.hash = 'inicio';
 
 /* ---------- Autocompletado: opción de menú Cartillas ---------- */
 let sugs = [], activa = -1;

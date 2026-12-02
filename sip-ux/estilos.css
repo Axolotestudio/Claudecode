@@ -11,7 +11,7 @@
 .sip.con-resultado .sip-buscador { flex-direction: row; justify-content: flex-start; padding-top: 0; }
 .sip.con-resultado .sip-titulo { font-size: var(--font-size-lg); }
 .sip.con-resultado .sip-titulo a { color: inherit; text-decoration: none; }
-.resultado { display: flex; flex-direction: column; gap: var(--space-5); max-width: 760px; margin-top: var(--space-6); }
+.resultado { display: flex; flex-direction: column; gap: var(--space-5); margin-top: var(--space-5); }
 @media (max-width: 560px) {
   .sip-buscador { padding-top: var(--space-6); }
   .sip.con-resultado .sip-buscador { flex-direction: column; align-items: stretch; }
@@ -183,3 +183,23 @@ g:hover .g-bar { fill: var(--color-primary-700); }
 .tablero-card__acciones { display: flex; justify-content: flex-end; gap: 2px; margin-top: auto; }
 .btn-icono:disabled { color: var(--color-neutral-300); cursor: default; background: transparent; }
 .sip svg.mini { display: block; width: 100%; max-width: 280px; height: auto; stroke: none; }
+
+/* ---------- Respuesta a página completa ---------- */
+.sip.con-resultado { max-width: 1320px; }
+.sip.con-resultado .sip-buscador { justify-content: flex-start; }
+.pagina { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; }
+.pagina--angosta { max-width: 760px; margin: 0 auto; }
+.pagina__top { display: flex; }
+.pagina__top .btn { padding-left: 8px; padding-right: 12px; }
+.pagina__grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); grid-template-areas: "main lateral" "tabla tabla"; gap: var(--space-5); align-items: start; }
+.pagina__main { grid-area: main; }
+.pagina__lateral { grid-area: lateral; position: sticky; top: calc(var(--sdn-header-gob-height) + var(--sdn-user-bar-height) + var(--space-4)); }
+.pagina__tabla { grid-area: tabla; }
+@media (max-width: 900px) {
+  .pagina__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "lateral" "tabla"; }
+  .pagina__lateral { position: static; }
+}
+.pagina__main .grafica svg { min-width: 0; }
+.pagina .acciones { margin-left: 0; }
+.table small { display: block; margin-top: 2px; font-size: var(--font-size-xs); line-height: 12px; color: var(--color-neutral-600); }
+@media (max-width: 560px) { .pagina__main .grafica svg { min-width: 520px; } }
