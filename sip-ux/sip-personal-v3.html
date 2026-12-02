@@ -403,6 +403,46 @@ g:hover .g-bar { fill: var(--color-primary-700); }
 /* Las gráficas no heredan el trazo de los iconos */
 .sip .grafica svg, .sip svg.spark { stroke: none; stroke-width: 0; }
 
+/* ---------- Formas de gráfica según el dato ---------- */
+.g-seg-1 { fill: var(--color-primary-500); background: var(--color-primary-500); }
+.g-seg-2 { fill: var(--color-cornflower-600); background: var(--color-cornflower-600); }
+.g-seg-3 { fill: var(--color-saffron-500); background: var(--color-saffron-500); }
+.g-seg-4 { fill: var(--color-lavender-500); background: var(--color-lavender-500); }
+.g-seg-5 { fill: var(--color-teal-400); background: var(--color-teal-400); }
+.g-seg-6 { fill: var(--color-raspberry-400); background: var(--color-raspberry-400); }
+.g-leyenda { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 20px; margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--font-size-sm); line-height: 18px; color: var(--color-neutral-700); }
+.g-leyenda li { display: flex; align-items: center; gap: 8px; }
+.g-leyenda i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.g-leyenda b { margin-left: auto; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.g-leyenda small { min-width: 52px; text-align: right; font-size: var(--font-size-xs); color: var(--color-neutral-600); font-variant-numeric: tabular-nums; }
+.g-dot { fill: var(--color-primary-500); stroke: var(--color-surface); stroke-width: 2; }
+.g-stem { stroke: var(--color-neutral-200); stroke-width: 2; }
+.g-ref { stroke: var(--color-neutral-600); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.sip .grafica svg .g-dot { stroke: var(--color-surface); stroke-width: 2; }
+.sip .grafica svg .g-stem { stroke: var(--color-neutral-200); stroke-width: 2; }
+.sip .grafica svg .g-ref { stroke: var(--color-neutral-600); stroke-width: 1.5; }
+.sip .grafica svg .g-line { stroke: var(--color-primary-500); stroke-width: 2; }
+.sip .grafica svg .g-grid { stroke: var(--color-neutral-100); stroke-width: 1; }
+
+/* ---------- Mi tablero: rejilla acomodable ---------- */
+.tablero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); padding-top: var(--space-2); }
+@media (max-width: 720px) { .tablero-grid { grid-template-columns: minmax(0, 1fr); } }
+.tablero-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--color-neutral-100); border-radius: var(--radius-lg); background: var(--color-surface); min-width: 0; }
+.tablero-card--ancho { grid-column: 1 / -1; }
+.tablero-card.arrastrando { box-shadow: var(--shadow-selectable); opacity: .85; }
+.tablero-card.destino { outline: 2px dashed var(--color-primary-300); outline-offset: 2px; }
+.tablero-card__top { display: flex; align-items: flex-start; gap: var(--space-1); }
+.tablero-card__asa { cursor: grab; touch-action: none; }
+.tablero-card__asa:active { cursor: grabbing; }
+.tablero-card__abrir { flex: 1; min-width: 0; min-height: 40px; padding: 8px 4px; border: 0; background: transparent; text-align: left; font: var(--font-weight-regular) var(--font-size-sm)/20px var(--font-family); color: var(--color-neutral-700); cursor: pointer; }
+.tablero-card__abrir:hover .tablero-card__q { color: var(--color-primary-600); text-decoration: underline; }
+.tablero-card__abrir:focus-visible { outline: 2px solid var(--color-primary-300); outline-offset: -2px; border-radius: var(--radius-sm); }
+.tablero-card__cifra { margin: 0; font-size: var(--font-size-sm); color: var(--color-neutral-600); }
+.tablero-card__cifra b { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: var(--color-neutral-700); font-variant-numeric: tabular-nums; }
+.tablero-card__acciones { display: flex; justify-content: flex-end; gap: 2px; margin-top: auto; }
+.btn-icono:disabled { color: var(--color-neutral-300); cursor: default; background: transparent; }
+.sip svg.mini { display: block; width: 100%; max-width: 280px; height: auto; stroke: none; }
+
   </style>
 </head>
 <body>
@@ -453,7 +493,8 @@ g:hover .g-bar { fill: var(--color-primary-700); }
     </article>
     <article class="card card--base" aria-labelledby="tablero-titulo">
       <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><h2 class="card__head-title" id="tablero-titulo">Mi tablero</h2><span class="card__count" id="tablero-count"></span></div>
-      <div class="filas" id="tablero"></div>
+      <div id="tablero"></div>
+      <p class="sr-only" id="tablero-live" aria-live="polite"></p>
     </article>
     <article class="card card--base" aria-labelledby="frec-titulo">
       <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01"/></svg></span><h2 class="card__head-title" id="frec-titulo">Preguntas frecuentes de su cargo</h2></div>
@@ -876,6 +917,11 @@ const ICON = {
   ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg>',
   pregunta: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01"/></svg>',
   grafica: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
+  asa: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>',
+  arriba: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  abajo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  ancho: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>',
+  angosto: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h6M21 12h-6M6 9l3 3-3 3M18 9l-3 3 3 3"/></svg>',
   chevron: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   cerrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
@@ -964,13 +1010,80 @@ function sparkline(vals) {
   const last = pts.split(' ').pop().split(',');
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline class="g-line" points="${pts}"/><circle class="g-end" cx="${last[0]}" cy="${last[1]}" r="3"/></svg>`;
 }
-function grafica(out) {
-  const t = 'Gráfica: ' + (out.titulo || '');
-  if (out.serie) return graficaLinea(out.serie, v => fmtValor(out.metrica, v), t);
-  if (out.metrica === 'contrato') return graficaBarras(out.filas.map(x => ({ e: x.etiqueta, v: x.p })), pct, t);
-  const top = (out.corta || out.filas.slice(0, 5)).map(x => ({ e: x.etiqueta, v: x.valor }));
+/* Barra de proporción: una sola barra partida en segmentos (parte de un todo) */
+function graficaProporcion(partes, fmt, titulo) {
+  const w = 640, h = 34, tot = partes.reduce((a, p) => a + p.v, 0) || 1;
+  let x = 0;
+  const segs = partes.map((p, i) => {
+    const ancho = Math.max(0, w * p.v / tot - (i < partes.length - 1 ? 2 : 0));
+    const r = `<rect class="g-seg-${i + 1}" x="${x}" y="4" width="${ancho}" height="26" rx="4"><title>${esc(p.e)}: ${esc(fmt(p.v))} (${pct(p.v / tot * 100)})</title></rect>`;
+    x += w * p.v / tot; return r;
+  }).join('');
+  const leyenda = partes.map((p, i) => `<li><i class="g-seg-${i + 1}" aria-hidden="true"></i><span>${esc(p.e)}</span><b>${esc(fmt(p.v))}</b><small>${pct(p.v / tot * 100)}</small></li>`).join('');
+  return `<figure class="grafica"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(titulo)}">${segs}</svg><ul class="g-leyenda">${leyenda}</ul></figure>`;
+}
+/* Puntos sobre una línea con referencia (distancia a un promedio) */
+function graficaPuntos(filas, ref, refEt, fmt, titulo) {
+  const w = 640, fila = 34, L = 230, R = 80, T = 22, h = filas.length * fila + T + 4;
+  const max = Math.max(...filas.map(x => x.v), ref, 0.0001) * 1.1;
+  const X = v => L + (w - L - R) * v / max;
+  const rx = X(ref);
+  const marcas = filas.map((x, i) => {
+    const y = T + i * fila + 17, et = x.e.length > 30 ? x.e.slice(0, 29) + '…' : x.e;
+    return `<g><title>${esc(x.e)}: ${esc(fmt(x.v))}</title><text class="g-lbl" x="${L - 10}" y="${y + 4}" text-anchor="end">${esc(et)}</text><line class="g-stem" x1="${L}" x2="${X(x.v)}" y1="${y}" y2="${y}"/><circle class="g-dot" cx="${X(x.v)}" cy="${y}" r="6"/><text class="g-val" x="${X(x.v) + 12}" y="${y + 4}">${esc(fmt(x.v))}</text></g>`;
+  }).join('');
+  return `<figure class="grafica"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(titulo)}"><line class="g-ref" x1="${rx}" x2="${rx}" y1="${T - 6}" y2="${h}"/><text class="g-eje" x="${rx}" y="${T - 10}" text-anchor="middle">${esc(refEt)} ${esc(fmt(ref))}</text>${marcas}</svg></figure>`;
+}
+function totalDe(r) { return sumar(unidadesDe(r.f), r.f); }
+/* Elige la forma por lo que responde el dato */
+function formaDe(out, r) {
+  if (out.serie) return 'linea';
+  if (out.metrica === 'contrato') return 'apilada';
+  if (!r.dim) return 'proporcion';
+  if (out.metrica === 'pct' || out.metrica === 'muj') return 'puntos';
+  if (r.dim === 'perfil') return 'composicion';
+  return 'barras';
+}
+function grafica(out, r) {
+  r = r || S.actual;
+  const t = 'Gráfica: ' + (out.titulo || ''), forma = formaDe(out, r);
+  if (forma === 'linea') return graficaLinea(out.serie, v => fmtValor(out.metrica, v), t);
+  if (forma === 'apilada') return graficaProporcion(out.filas.map(x => ({ e: x.etiqueta, v: x.valor })), nf, t);
+  if (forma === 'proporcion') {
+    const v = totalDe(r);
+    if (out.metrica === 'bruto') return graficaProporcion([{ e: 'Neto pagado', v: v.neto }, { e: 'Impuesto', v: v.imp }], mdp, t);
+    if (out.metrica === 'muj') return graficaProporcion([{ e: 'Mujeres', v: v.muj }, { e: 'Hombres', v: Math.max(0, v.ocu - v.muj) }], nf, t);
+    return graficaProporcion([{ e: 'Plazas ocupadas', v: v.ocu }, { e: 'Plazas vacantes', v: v.vac }], nf, t);
+  }
+  const filas = (out.corta || out.filas.slice(0, r.n || 5));
+  if (forma === 'puntos') {
+    const nacF = { ...r.f, ooad: '', unidad: '' }, nac = sumar(UNIDADES, nacF);
+    if (out.metrica === 'muj') return graficaPuntos(filas.map(x => ({ e: x.etiqueta, v: x.v.muj / Math.max(1, x.v.ocu) * 100 })), nac.muj / Math.max(1, nac.ocu) * 100, 'Nacional', pct, t);
+    return graficaPuntos(filas.map(x => ({ e: x.etiqueta, v: x.valor })), pctVac(nac), 'Nacional', pct, t);
+  }
+  const top = filas.map(x => ({ e: x.etiqueta, v: x.valor }));
   if (!top.some(x => x.v > 0)) return tablaCorta(out);
+  if (forma === 'composicion') {
+    const tot = out.filas.reduce((a, x) => a + x.valor, 0) || 1;
+    return graficaBarras(top, v => `${out.grafica.fmt(v)} · ${pct(v / tot * 100)}`, t);
+  }
   return graficaBarras(top, v => out.grafica.fmt(v), t);
+}
+/* Mini gráfica para el tablero, de la misma forma que la respuesta */
+function miniGrafica(out, r) {
+  const forma = formaDe(out, r);
+  try {
+    if (forma === 'linea' || forma === 'proporcion' && !['vac', 'ocu', 'aut', 'pct', 'bruto', 'muj'].includes(out.metrica)) return sparkline(out.serie.map(x => x.valor));
+    if (forma === 'proporcion' || forma === 'apilada') {
+      let partes;
+      if (forma === 'apilada') partes = out.filas.map(x => x.valor);
+      else { const v = totalDe(r); partes = out.metrica === 'bruto' ? [v.neto, v.imp] : out.metrica === 'muj' ? [v.muj, v.ocu - v.muj] : [v.ocu, v.vac]; }
+      const tot = partes.reduce((a, b) => a + b, 0) || 1; let x = 0;
+      return `<svg class="mini" viewBox="0 0 160 14" aria-hidden="true">${partes.map((p, i) => { const w = Math.max(0, 160 * p / tot - 2); const rr = `<rect class="g-seg-${i + 1}" x="${x}" y="2" width="${w}" height="10" rx="3"/>`; x += 160 * p / tot; return rr; }).join('')}</svg>`;
+    }
+    const top = out.filas.slice(0, 3), max = Math.max(...top.map(x => forma === 'puntos' && out.metrica === 'muj' ? x.v.muj / Math.max(1, x.v.ocu) : x.valor), 1e-9);
+    return `<svg class="mini" viewBox="0 0 160 40" aria-hidden="true">${top.map((x, i) => { const v = forma === 'puntos' && out.metrica === 'muj' ? x.v.muj / Math.max(1, x.v.ocu) : x.valor; return `<rect class="g-track" x="0" y="${i * 13 + 2}" width="160" height="9" rx="3"/><rect class="g-bar" x="0" y="${i * 13 + 2}" width="${Math.max(3, 160 * v / max)}" height="9" rx="3"/>`; }).join('')}</svg>`;
+  } catch (e) { return ''; }
 }
 
 /* ---------- Interpretación con IA (capacidad sample del visor): solo traduce la pregunta; el motor calcula ---------- */
@@ -1022,15 +1135,85 @@ function pintarTablero() {
   $('tablero-count').textContent = T.items.length ? String(T.items.length) : '';
   if (!T.listo) { el.innerHTML = `<p class="tablero__vacio">Cargando tu tablero…</p>`; return; }
   if (!T.items.length) { el.innerHTML = `<p class="tablero__vacio">Fija una respuesta con «Agregar a mi tablero» y aquí la verás actualizada cada quincena.${T.aviso ? ' ' + esc(T.aviso) : ''}</p>`; return; }
-  el.innerHTML = T.items.map(it => {
+  const n = T.items.length;
+  el.innerHTML = `<div class="tablero-grid">${T.items.map((it, i) => {
     const r = { ...it, tipo: 'consulta', f: { ...it.f } };
     let out; try { out = responder(r); } catch (e) { out = null; }
-    const cifra = out && out.cifra ? `${out.cifra[0]} ${out.cifra[1]}` : 'Sin datos';
-    let spark = '';
-    try { if (r.metrica !== 'contrato') spark = sparkline(serieTiempo({ ...r.f, periodo: undefined }, r.metrica === 'sueldo' ? 'bruto' : r.metrica).map(x => x.valor)); } catch (e) { spark = ''; }
-    return `<div class="fila fila--tablero"><button type="button" class="fila__abrir" data-preguntar="${esc(it.texto)}">${ICON.grafica}<span class="fila__body"><span class="fila__title">${esc(it.texto)}</span><span class="fila__sub">${esc(cifra)}</span></span>${spark}</button><button type="button" class="btn-icono" data-quitar="${esc(it.id)}" aria-label="Quitar «${esc(it.texto)}» de mi tablero">${ICON.cerrar}</button></div>`;
-  }).join('') + (T.aviso ? `<p class="tablero__vacio">${esc(T.aviso)}</p>` : '');
+    const cifra = out && out.cifra ? out.cifra : ['—', 'Sin datos'];
+    const ancho = it.tam === 'ancho';
+    return `<article class="tablero-card${ancho ? ' tablero-card--ancho' : ''}" data-id="${esc(it.id)}" aria-label="${esc(it.texto)}, posición ${i + 1} de ${n}">
+      <div class="tablero-card__top">
+        <button type="button" class="btn-icono tablero-card__asa" data-asa="${esc(it.id)}" aria-label="Arrastrar para mover «${esc(it.texto)}»" title="Arrastrar para mover">${ICON.asa}</button>
+        <button type="button" class="tablero-card__abrir" data-preguntar="${esc(it.texto)}"><span class="tablero-card__q">${esc(it.texto)}</span></button>
+      </div>
+      <p class="tablero-card__cifra"><b>${esc(cifra[0])}</b> <span>${esc(cifra[1])}</span></p>
+      ${out ? miniGrafica(out, r) : ''}
+      <div class="tablero-card__acciones">
+        <button type="button" class="btn-icono" data-mover="-1" data-id="${esc(it.id)}" aria-label="Subir «${esc(it.texto)}»" title="Subir"${i === 0 ? ' disabled' : ''}>${ICON.arriba}</button>
+        <button type="button" class="btn-icono" data-mover="1" data-id="${esc(it.id)}" aria-label="Bajar «${esc(it.texto)}»" title="Bajar"${i === n - 1 ? ' disabled' : ''}>${ICON.abajo}</button>
+        <button type="button" class="btn-icono" data-tam="${esc(it.id)}" aria-label="${ancho ? 'Mostrar a la mitad' : 'Mostrar a todo lo ancho'} «${esc(it.texto)}»" title="${ancho ? 'A la mitad' : 'A todo lo ancho'}">${ancho ? ICON.angosto : ICON.ancho}</button>
+        <button type="button" class="btn-icono" data-quitar="${esc(it.id)}" aria-label="Quitar «${esc(it.texto)}» de mi tablero" title="Quitar">${ICON.cerrar}</button>
+      </div>
+    </article>`;
+  }).join('')}</div>` + (T.aviso ? `<p class="tablero__vacio">${esc(T.aviso)}</p>` : '');
 }
+function anunciar(t) { const l = $('tablero-live'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); } }
+/* Guarda el orden y el tamaño: solo los documentos que cambiaron */
+async function guardarTablero(cambiados) {
+  if (!T.db || !T.uid) return;
+  const col = T.db.collection('data/users/' + T.uid);
+  for (const it of cambiados) {
+    if (String(it.id).startsWith('local-')) continue;
+    try { await col.doc(it.id).update({ orden: it.orden, tam: it.tam || 'mitad' }); } catch (e) { alerta('No se pudo guardar el orden', 'Intenta de nuevo en un momento.'); return; }
+  }
+}
+function reordenar(desde, hasta) {
+  if (desde === hasta || desde < 0 || hasta < 0 || hasta >= T.items.length) return;
+  const [it] = T.items.splice(desde, 1); T.items.splice(hasta, 0, it);
+  const cambiados = [];
+  T.items.forEach((x, i) => { if (x.orden !== i) { x.orden = i; cambiados.push(x); } });
+  pintarTablero();
+  anunciar(`«${it.texto}» quedó en la posición ${hasta + 1} de ${T.items.length}.`);
+  guardarTablero(cambiados);
+}
+function moverTarjeta(id, d) {
+  const i = T.items.findIndex(x => x.id === id); reordenar(i, i + d);
+  const b = raiz.querySelector(`[data-mover="${d}"][data-id="${CSS.escape(id)}"]`) || raiz.querySelector(`[data-mover="${-d}"][data-id="${CSS.escape(id)}"]`);
+  if (b) b.focus();
+}
+function cambiarTam(id) {
+  const it = T.items.find(x => x.id === id); if (!it) return;
+  it.tam = it.tam === 'ancho' ? 'mitad' : 'ancho';
+  pintarTablero(); anunciar(it.tam === 'ancho' ? 'Ahora ocupa todo lo ancho.' : 'Ahora ocupa la mitad.');
+  guardarTablero([it]);
+  const b = raiz.querySelector(`[data-tam="${CSS.escape(id)}"]`); if (b) b.focus();
+}
+/* Arrastrar y soltar con eventos de puntero (ratón y dedo) */
+let arrastre = null;
+document.addEventListener('pointerdown', e => {
+  const asa = e.target.closest('[data-asa]'); if (!asa || !raiz.contains(asa)) return;
+  const card = asa.closest('.tablero-card'); if (!card) return;
+  e.preventDefault();
+  arrastre = { id: asa.dataset.asa, desde: T.items.findIndex(x => x.id === asa.dataset.asa), card, destino: null };
+  card.classList.add('arrastrando'); asa.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if (!arrastre) return;
+  const bajo = document.elementFromPoint(e.clientX, e.clientY);
+  const c = bajo && bajo.closest('.tablero-card');
+  raiz.querySelectorAll('.tablero-card.destino').forEach(x => x.classList.remove('destino'));
+  if (c && c !== arrastre.card) { c.classList.add('destino'); arrastre.destino = T.items.findIndex(x => x.id === c.dataset.id); }
+  else arrastre.destino = null;
+});
+document.addEventListener('pointerup', () => {
+  if (!arrastre) return;
+  const a = arrastre; arrastre = null;
+  a.card.classList.remove('arrastrando');
+  raiz.querySelectorAll('.tablero-card.destino').forEach(x => x.classList.remove('destino'));
+  if (a.destino != null) reordenar(a.desde, a.destino);
+});
+document.addEventListener('pointercancel', () => { if (arrastre) { arrastre.card.classList.remove('arrastrando'); arrastre = null; } });
+
 async function tableroInit() {
   pintarTablero();
   let db = null, user = null;
@@ -1041,7 +1224,7 @@ async function tableroInit() {
   const col = db.collection('data/users/' + uid);
   const timer = setTimeout(() => { if (!T.listo) { T.listo = true; T.aviso = 'Tu tablero no responde todavía; puede estar desactualizado.'; pintarTablero(); } }, 10000);
   col.onSnapshot(snap => {
-    T.items = snap.docs.filter(d => d.exists && d.data().tipo === 'tablero').map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.creado || 0) - (b.creado || 0));
+    T.items = snap.docs.filter(d => d.exists && d.data().tipo === 'tablero').map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden ?? 1e9) - (b.orden ?? 1e9) || (a.creado || 0) - (b.creado || 0));
     if (!snap.metadata.fromCache) { clearTimeout(timer); T.aviso = ''; }
     T.listo = true; pintarTablero();
     const b = raiz.querySelector('[data-accion="fijar"]'); if (b && S.actual) marcarFijar(b);
@@ -1050,7 +1233,7 @@ async function tableroInit() {
 function marcarFijar(b) { const ya = enTablero(S.actual.texto); b.disabled = ya; b.textContent = ya ? 'En tu tablero' : 'Agregar a mi tablero'; }
 async function fijar() {
   const r = S.actual; if (!r || enTablero(r.texto)) return;
-  const item = { ...consultaGuardable(r), tipo: 'tablero', creado: Date.now() };
+  const item = { ...consultaGuardable(r), tipo: 'tablero', creado: Date.now(), orden: T.items.length, tam: 'mitad' };
   if (T.db && T.uid) {
     try { await T.db.collection('data/users/' + T.uid).add(item); alerta('Agregado a tu tablero', 'Lo verás en el inicio, actualizado cada quincena.'); }
     catch (e) { alerta('No se pudo guardar', e && e.code === 'quota_exceeded' ? 'Tu tablero está lleno; quita alguna respuesta.' : 'Intenta de nuevo en un momento.'); }
@@ -1076,7 +1259,7 @@ function pintarRespuesta() {
     </span></div>
     ${comparativo(r, out)}
     <p class="como"><span><b>Cómo se interpretó:</b> ${esc(r.texto)} → ${esc(METRICAS[r.metrica] ? METRICAS[r.metrica].l : '')}${r.f.perfil != null ? ', ' + esc(PERFILES[r.f.perfil].toLowerCase()) : ''}${r.f.base ? ', base' : ''}, ${esc(ambitoTexto(r.f))}, quincena ${r.f.periodo || ULTIMA}</span><span>${r.ia ? 'Interpretado con IA; las cifras se calculan con el censo, no las escribe la IA.' : 'Interpretado por reglas.'}</span><span>Fuente: censo de personal y nómina, corte 15 oct 2026.</span></p>
-    ${S.detalle ? tablaCompleta(out) : grafica(out)}
+    ${S.detalle ? tablaCompleta(out) : grafica(out, r)}
     <div class="acciones">
       <button type="button" class="btn btn--text" data-accion="detalle" aria-expanded="${S.detalle}">${S.detalle ? 'Ver gráfica' : total > 5 && out.metrica !== 'contrato' ? `Ver ${/^(unidades|quincenas)/.test(plural) ? 'las' : 'los'} ${nf(total)} ${plural}` : 'Ver tabla'}</button>
       ${S.detalle ? `<button type="button" class="btn btn--text" data-accion="csv">${ICON.descargar}Descargar CSV</button>` : ''}
@@ -1201,6 +1384,10 @@ function csv() {
   alerta('Descarga lista', `Se descargaron ${nf(out.filas.length)} filas.`);
 }
 document.addEventListener('click', e => {
+  const mv = e.target.closest('[data-mover]');
+  if (mv && raiz.contains(mv)) { moverTarjeta(mv.dataset.id, +mv.dataset.mover); return; }
+  const tm = e.target.closest('[data-tam]');
+  if (tm && raiz.contains(tm)) { cambiarTam(tm.dataset.tam); return; }
   const qx = e.target.closest('[data-quitar]');
   if (qx && raiz.contains(qx)) { quitar(qx.dataset.quitar); return; }
   const b = e.target.closest('[data-preguntar],[data-accion]');

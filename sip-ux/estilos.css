@@ -143,3 +143,43 @@ g:hover .g-bar { fill: var(--color-primary-700); }
 @media (max-width: 560px) { .spark { display: none; } }
 /* Las gráficas no heredan el trazo de los iconos */
 .sip .grafica svg, .sip svg.spark { stroke: none; stroke-width: 0; }
+
+/* ---------- Formas de gráfica según el dato ---------- */
+.g-seg-1 { fill: var(--color-primary-500); background: var(--color-primary-500); }
+.g-seg-2 { fill: var(--color-cornflower-600); background: var(--color-cornflower-600); }
+.g-seg-3 { fill: var(--color-saffron-500); background: var(--color-saffron-500); }
+.g-seg-4 { fill: var(--color-lavender-500); background: var(--color-lavender-500); }
+.g-seg-5 { fill: var(--color-teal-400); background: var(--color-teal-400); }
+.g-seg-6 { fill: var(--color-raspberry-400); background: var(--color-raspberry-400); }
+.g-leyenda { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 20px; margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--font-size-sm); line-height: 18px; color: var(--color-neutral-700); }
+.g-leyenda li { display: flex; align-items: center; gap: 8px; }
+.g-leyenda i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.g-leyenda b { margin-left: auto; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.g-leyenda small { min-width: 52px; text-align: right; font-size: var(--font-size-xs); color: var(--color-neutral-600); font-variant-numeric: tabular-nums; }
+.g-dot { fill: var(--color-primary-500); stroke: var(--color-surface); stroke-width: 2; }
+.g-stem { stroke: var(--color-neutral-200); stroke-width: 2; }
+.g-ref { stroke: var(--color-neutral-600); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.sip .grafica svg .g-dot { stroke: var(--color-surface); stroke-width: 2; }
+.sip .grafica svg .g-stem { stroke: var(--color-neutral-200); stroke-width: 2; }
+.sip .grafica svg .g-ref { stroke: var(--color-neutral-600); stroke-width: 1.5; }
+.sip .grafica svg .g-line { stroke: var(--color-primary-500); stroke-width: 2; }
+.sip .grafica svg .g-grid { stroke: var(--color-neutral-100); stroke-width: 1; }
+
+/* ---------- Mi tablero: rejilla acomodable ---------- */
+.tablero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); padding-top: var(--space-2); }
+@media (max-width: 720px) { .tablero-grid { grid-template-columns: minmax(0, 1fr); } }
+.tablero-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--color-neutral-100); border-radius: var(--radius-lg); background: var(--color-surface); min-width: 0; }
+.tablero-card--ancho { grid-column: 1 / -1; }
+.tablero-card.arrastrando { box-shadow: var(--shadow-selectable); opacity: .85; }
+.tablero-card.destino { outline: 2px dashed var(--color-primary-300); outline-offset: 2px; }
+.tablero-card__top { display: flex; align-items: flex-start; gap: var(--space-1); }
+.tablero-card__asa { cursor: grab; touch-action: none; }
+.tablero-card__asa:active { cursor: grabbing; }
+.tablero-card__abrir { flex: 1; min-width: 0; min-height: 40px; padding: 8px 4px; border: 0; background: transparent; text-align: left; font: var(--font-weight-regular) var(--font-size-sm)/20px var(--font-family); color: var(--color-neutral-700); cursor: pointer; }
+.tablero-card__abrir:hover .tablero-card__q { color: var(--color-primary-600); text-decoration: underline; }
+.tablero-card__abrir:focus-visible { outline: 2px solid var(--color-primary-300); outline-offset: -2px; border-radius: var(--radius-sm); }
+.tablero-card__cifra { margin: 0; font-size: var(--font-size-sm); color: var(--color-neutral-600); }
+.tablero-card__cifra b { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: var(--color-neutral-700); font-variant-numeric: tabular-nums; }
+.tablero-card__acciones { display: flex; justify-content: flex-end; gap: 2px; margin-top: auto; }
+.btn-icono:disabled { color: var(--color-neutral-300); cursor: default; background: transparent; }
+.sip svg.mini { display: block; width: 100%; max-width: 280px; height: auto; stroke: none; }
