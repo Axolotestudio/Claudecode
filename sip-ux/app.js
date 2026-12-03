@@ -420,7 +420,7 @@ const ICON = {
   cerrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 const SUGERIDAS = ['¿Qué unidades tienen más vacantes?', '¿Qué puestos ganan menos?', '¿Cuánto cuesta la nómina?', '¿Qué OOAD tienen mayor porcentaje de vacancia?'];
-const S = { actual: null, out: null, detalle: false, recientes: [] };
+const S = { actual: null, out: null, detalle: false, hilo: [], activo: null };
 
 function alerta(titulo, texto) {
   const el = document.createElement('div');
@@ -805,7 +805,7 @@ async function quitar(id) {
 /* Página completa: envoltorio común de todas las vistas de resultado */
 const puedeDescargar = typeof claude === 'undefined';
 function pagina(contenido, angosta) {
-  return `<div class="pagina${angosta ? ' pagina--angosta' : ''}"><div class="pagina__top"><button type="button" class="btn btn--text" data-accion="inicio">${ICON.atras}Inicio</button><div class="pagina__menu"><button type="button" class="btn btn--text" data-accion="hist" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-hist">${ICON.reloj}Consultas anteriores</button><ul class="menu" id="menu-hist" role="menu" aria-label="Consultas anteriores" hidden></ul></div></div>${contenido}</div>`;
+  return `<div class="pagina${angosta ? ' pagina--angosta' : ''}"><div class="pagina__top"><button type="button" class="btn btn--text" data-accion="inicio">${ICON.atras}Inicio</button></div>${contenido}</div>`;
 }
 function pintarRespuesta() {
   const r = S.actual, out = S.out = responder(r);
@@ -861,28 +861,54 @@ function pintarNolo(r) {
 }
 
 /* ---------- Búsqueda ---------- */
+/* ---------- Chat a la derecha: hilo de la conversación; cada respuesta se abre a página completa a la izquierda ---------- */
+let idHilo = 0;
+const aTexto = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+function pintarChat() {
+  const el = $('chat-hilo'); if (!el) return;
+  $('chat-count').textContent = S.hilo.length ? String(S.hilo.length) : '';
+  el.innerHTML = S.hilo.map(e => {
+    const activa = e.id === S.activo;
+    return `<div class="chat__par"><p class="chat__pregunta">${esc(e.texto)}</p><button type="button" class="chat__resp${activa ? ' chat__resp--activa' : ''}" data-chat="${esc(e.id)}"${activa ? ' aria-current="true"' : ''} aria-label="Ver la respuesta a: ${esc(e.texto)}">${e.estado === 'pensando' ? '<span class="chat__pensando">Interpretando…</span>' : `<b>${esc(e.cifra || '')}</b><span>${esc(e.frase || '')}</span>`}</button></div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
 function buscar(texto, opciones = {}) {
   texto = String(texto).trim();
   if (!texto) { q.focus(); abrirSug(); return; }
-  q.value = texto; syncBoton(); cerrarSug();
+  q.value = ''; syncBoton(); cerrarSug();
   S.ultimoTexto = texto; mostrarResultado();
+  let ent = opciones.entrada;
+  if (!ent) { ent = { id: 'c' + (++idHilo), texto, estado: 'pensando' }; S.hilo.push(ent); }
+  S.activo = ent.id; pintarChat();
+  const cerrar = (cifra, frase, tipo, consulta) => { Object.assign(ent, { estado: 'listo', cifra, frase, tipo: tipo || 'consulta', consulta: consulta || null }); pintarChat(); };
   if (location.hash !== '#respuesta') location.hash = 'respuesta';
   const r = opciones.consulta && opciones.consulta.metrica
     ? { ...opciones.consulta, tipo: 'consulta', texto, f: { ...opciones.consulta.f } }
     : interpretar(texto, { ooad: '', unidad: '' });
   S.detalle = false; S.persona = null;
   const turno = S.turno = (S.turno || 0) + 1;
-  const enfocar = () => { window.scrollTo(0, 0); const h = $('res-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } };
-  const anotar = (cifra, consulta) => registrarConsulta(texto, cifra, consulta);
-  if (r.tipo === 'persona') { pintarPersona(r); anotar('Búsqueda de persona', null); }
-  else if (r.tipo !== 'nolo') { S.actual = r; pintarRespuesta(); anotar(S.out && !S.out.vacio ? S.out.cifra.join(' ') : 'Sin datos', consultaGuardable(r)); }
+  const enfocar = () => { window.scrollTo(0, 0); q.focus({ preventScroll: true }); };
+  const anotar = (cifra, consulta) => { if (!opciones.entrada) registrarConsulta(texto, cifra, consulta); };
+  if (r.tipo === 'persona') { pintarPersona(r); anotar('Búsqueda de persona', null); cerrar('Persona', 'Búsqueda de persona', 'persona'); }
+  else if (r.tipo !== 'nolo') {
+    S.actual = r; pintarRespuesta();
+    const ok = S.out && !S.out.vacio;
+    anotar(ok ? S.out.cifra.join(' ') : 'Sin datos', consultaGuardable(r));
+    cerrar(ok ? S.out.cifra.join(' ') : 'Sin datos', ok ? aTexto(S.out.frase) : '', 'consulta', consultaGuardable(r));
+  }
+  else if (opciones.entrada && ent.tipo === 'nolo') { pintarNolo(r); cerrar('Sin respuesta', 'No entendí la pregunta', 'nolo'); }
   else {
     $('resultado').innerHTML = pagina(`<section class="card card--base" aria-busy="true">${cabeza(ICON.pregunta, 'Interpretando tu pregunta…', null, 'res-titulo')}<p class="tablero__vacio">La primera vez el visor te pedirá permiso para usar Claude.</p></section>`, true);
     enfocar();
     interpretarIA(texto).then(ia => {
       if (turno !== S.turno) return;
-      if (ia && ia.tipo === 'consulta') { S.actual = ia; pintarRespuesta(); anotar(S.out && !S.out.vacio ? S.out.cifra.join(' ') : 'Sin datos', consultaGuardable(ia)); }
-      else { pintarNolo(r); anotar('Sin respuesta', null); }
+      if (ia && ia.tipo === 'consulta') {
+        S.actual = ia; pintarRespuesta();
+        const ok = S.out && !S.out.vacio;
+        anotar(ok ? S.out.cifra.join(' ') : 'Sin datos', consultaGuardable(ia));
+        cerrar(ok ? S.out.cifra.join(' ') : 'Sin datos', ok ? aTexto(S.out.frase) : '', 'consulta', consultaGuardable(ia));
+      } else { pintarNolo(r); anotar('Sin respuesta', null); cerrar('Sin respuesta', 'No entendí la pregunta', 'nolo'); }
       enfocar();
     });
     return;
@@ -890,14 +916,15 @@ function buscar(texto, opciones = {}) {
   enfocar();
 }
 function mostrarResultado() {
-  raiz.classList.add('con-resultado'); $('resultado').hidden = false;
-  $('sip-titulo').innerHTML = '<a href="#inicio" data-accion="inicio">Plantilla y nómina</a>';
-  q.value = S.ultimoTexto || ''; syncBoton();
+  raiz.classList.add('con-resultado'); $('resultado').hidden = false; $('chat').hidden = false;
+  $('chat-entrada').appendChild($('form-busqueda')); q.placeholder = 'Escribe tu siguiente pregunta'; q.setAttribute('aria-label', 'Escribe tu siguiente pregunta');
+  syncBoton(); pintarChat();
 }
 function mostrarInicio() {
   S.turno = (S.turno || 0) + 1; pintarTablero();
-  raiz.classList.remove('con-resultado'); $('resultado').hidden = true;
-  q.value = ''; syncBoton(); $('sip-titulo').textContent = 'Plantilla y nómina'; window.scrollTo(0, 0);
+  raiz.classList.remove('con-resultado'); $('resultado').hidden = true; $('chat').hidden = true; menuHist(false);
+  $('buscador').insertBefore($('form-busqueda'), $('sip-titulo').nextSibling); q.placeholder = 'Pregunta, nombre o matrícula'; q.setAttribute('aria-label', 'Pregunta, nombre o matrícula');
+  q.value = ''; syncBoton(); window.scrollTo(0, 0);
 }
 /* El tache y «Inicio» borran la búsqueda; el botón «atrás» del navegador solo vuelve a la vista de inicio */
 function volverInicio() {
@@ -945,7 +972,10 @@ function syncBoton() {
   botonBarra.innerHTML = lleno ? ICON.cerrar : ICON.buscar;
 }
 botonBarra.addEventListener('mousedown', e => { if (botonBarra.type === 'button') e.preventDefault(); });
-botonBarra.addEventListener('click', () => { if (botonBarra.type === 'button') volverInicio(); });
+botonBarra.addEventListener('click', () => {
+  if (botonBarra.type !== 'button') return;
+  if (raiz.classList.contains('con-resultado')) { q.value = ''; syncBoton(); q.focus(); abrirSug(); } else volverInicio();
+});
 q.addEventListener('focus', abrirSug);
 q.addEventListener('input', () => { syncBoton(); abrirSug(); });
 q.addEventListener('keydown', e => {
@@ -970,7 +1000,9 @@ function csv() {
 }
 document.addEventListener('click', e => {
   const menuAbierto = $('menu-hist') && !$('menu-hist').hidden;
-  if (menuAbierto && !e.target.closest('.pagina__menu')) menuHist(false);
+  if (menuAbierto && !e.target.closest('.chat__menu')) menuHist(false);
+  const ch = e.target.closest('[data-chat]');
+  if (ch && raiz.contains(ch)) { const en = S.hilo.find(x => x.id === ch.dataset.chat); if (en) buscar(en.texto, { consulta: en.consulta, entrada: en }); return; }
   const hq = e.target.closest('[data-quitar-h]');
   if (hq && raiz.contains(hq)) { quitarConsulta(hq.dataset.quitarH); return; }
   const hs = e.target.closest('[data-hist]');
@@ -990,6 +1022,7 @@ document.addEventListener('click', e => {
   else if (a === 'csv') csv();
   else if (a === 'fijar') fijar();
   else if (a === 'hist') menuHist($('menu-hist').hidden);
+  else if (a === 'nueva') { S.hilo = []; S.activo = null; pintarChat(); volverInicio(); }
   else if (a === 'hist-todas') { menuHist(false); volverInicio(); setTimeout(() => { H.todas = true; pintarHistorial(); const h = $('hist-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ block: 'start' }); h.focus(); } }, 50); }
   else if (a === 'hist-mas') { H.todas = !H.todas; pintarHistorial(); const x = raiz.querySelector('[data-accion="hist-mas"]'); if (x) x.focus(); }
   else if (a === 'hist-borrar') { H.confirmando = true; pintarHistorial(); const x = raiz.querySelector('[data-accion="hist-cancelar"]'); if (x) x.focus(); }

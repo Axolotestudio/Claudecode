@@ -479,6 +479,45 @@ button.menu__op:focus-visible { outline: 2px solid var(--color-primary-300); out
   .pagina__menu .menu { left: 0; right: 0; width: auto; }
 }
 
+/* ---------- Chat a la derecha, respuesta a página completa a la izquierda ---------- */
+.sip.con-resultado { max-width: 1760px; }
+.sip.con-resultado .sip-buscador { padding: 0; gap: 0; min-height: 0; }
+.sip.con-resultado .sip-titulo { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sip-cuerpo { display: block; }
+.sip.con-resultado .sip-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--space-5); align-items: start; margin-top: var(--space-3); }
+.sip.con-resultado .resultado { margin-top: 0; }
+.chat { display: flex; flex-direction: column; background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: visible;
+  position: sticky; top: calc(var(--sdn-header-gob-height) + var(--sdn-user-bar-height) + var(--space-4));
+  height: calc(100vh - var(--sdn-header-gob-height) - var(--sdn-user-bar-height) - var(--space-6) - var(--space-4)); min-height: 420px; }
+.chat[hidden] { display: none; }
+.chat__head { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px 16px 8px; border-bottom: 1px solid var(--color-neutral-100); margin: 0 0 0; }
+.chat__head .card__count { margin-left: auto; }
+.chat__menu { position: relative; }
+.chat__menu .menu { left: auto; right: 0; width: min(360px, calc(100vw - 32px)); }
+.chat__hilo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-4); padding: 16px; }
+.chat__par { display: flex; flex-direction: column; gap: var(--space-2); }
+.chat__pregunta { align-self: flex-end; max-width: 88%; margin: 0; padding: 8px 12px; border-radius: var(--radius-lg) var(--radius-lg) var(--space-1) var(--radius-lg); background: var(--color-primary-50); font-size: var(--font-size-sm); line-height: 20px; color: var(--color-neutral-700); overflow-wrap: anywhere; }
+.chat__resp { align-self: flex-start; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 12px; border: 1px solid var(--color-neutral-100); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--space-1); background: var(--color-surface); text-align: left; font-family: var(--font-family); color: var(--color-neutral-700); cursor: pointer; }
+.chat__resp:hover { border-color: var(--color-primary-500); }
+.chat__resp:focus-visible { outline: 2px solid var(--color-primary-300); outline-offset: 2px; }
+.chat__resp--activa { border-color: var(--color-primary-500); background: var(--color-neutral-50); }
+.chat__resp b { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); line-height: 22px; font-variant-numeric: tabular-nums; }
+.chat__resp span { font-size: var(--font-size-sm); line-height: 18px; color: var(--color-neutral-600); overflow-wrap: anywhere; }
+.chat__pensando { font-style: normal; }
+.chat__entrada { padding: 8px 16px 16px; border-top: 1px solid var(--color-neutral-100); }
+.chat__entrada .search { width: 100%; max-width: none; }
+.chat__entrada .search .menu { top: auto; bottom: calc(100% + var(--space-1)); }
+.pagina__grid { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); }
+@media (max-width: 1280px) {
+  .pagina__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "lateral" "tabla"; }
+  .pagina__lateral { position: static; }
+}
+@media (max-width: 900px) {
+  .sip.con-resultado .sip-cuerpo { grid-template-columns: minmax(0, 1fr); }
+  .chat { position: static; height: auto; min-height: 0; }
+  .chat__hilo { max-height: 360px; }
+}
+
   </style>
 </head>
 <body>
@@ -510,7 +549,7 @@ button.menu__op:focus-visible { outline: 2px solid var(--color-primary-300); out
 <div class="sip" id="sip">
   <div class="sip-alertas" id="alertas" aria-live="polite"></div>
 
-  <section class="sip-buscador" aria-labelledby="sip-titulo">
+  <section class="sip-buscador" id="buscador" aria-labelledby="sip-titulo">
     <h1 class="sip-titulo" id="sip-titulo">Plantilla y nómina</h1>
     <form class="search" id="form-busqueda" role="search" autocomplete="off">
       <input class="search__input" id="q" type="search" aria-label="Pregunta, nombre o matrícula" placeholder="Pregunta, nombre o matrícula"
@@ -543,7 +582,22 @@ button.menu__op:focus-visible { outline: 2px solid var(--color-primary-300); out
     </article>
   </section>
 
-  <section class="resultado" id="resultado" hidden aria-labelledby="res-titulo"></section>
+  <div class="sip-cuerpo">
+    <section class="resultado" id="resultado" hidden aria-label="Respuesta"></section>
+    <aside class="chat" id="chat" hidden aria-label="Conversación">
+      <div class="chat__head">
+        <span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+        <h2 class="card__head-title">Conversación</h2><span class="card__count" id="chat-count"></span>
+        <div class="chat__menu">
+          <button type="button" class="btn-icono" data-accion="hist" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-hist" aria-label="Consultas anteriores" title="Consultas anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+          <ul class="menu" id="menu-hist" role="menu" aria-label="Consultas anteriores" hidden></ul>
+        </div>
+        <button type="button" class="btn-icono" data-accion="nueva" aria-label="Nueva conversación" title="Nueva conversación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div class="chat__hilo" id="chat-hilo" role="log" aria-live="polite" aria-label="Preguntas de esta conversación"></div>
+      <div class="chat__entrada" id="chat-entrada"></div>
+    </aside>
+  </div>
 </div>
 <script>
 /* SIP Personal v3 — buscador del directivo. Datos generados al vuelo; ninguna cifra ni persona es real. */
@@ -968,7 +1022,7 @@ const ICON = {
   cerrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 const SUGERIDAS = ['¿Qué unidades tienen más vacantes?', '¿Qué puestos ganan menos?', '¿Cuánto cuesta la nómina?', '¿Qué OOAD tienen mayor porcentaje de vacancia?'];
-const S = { actual: null, out: null, detalle: false, recientes: [] };
+const S = { actual: null, out: null, detalle: false, hilo: [], activo: null };
 
 function alerta(titulo, texto) {
   const el = document.createElement('div');
@@ -1353,7 +1407,7 @@ async function quitar(id) {
 /* Página completa: envoltorio común de todas las vistas de resultado */
 const puedeDescargar = typeof claude === 'undefined';
 function pagina(contenido, angosta) {
-  return `<div class="pagina${angosta ? ' pagina--angosta' : ''}"><div class="pagina__top"><button type="button" class="btn btn--text" data-accion="inicio">${ICON.atras}Inicio</button><div class="pagina__menu"><button type="button" class="btn btn--text" data-accion="hist" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-hist">${ICON.reloj}Consultas anteriores</button><ul class="menu" id="menu-hist" role="menu" aria-label="Consultas anteriores" hidden></ul></div></div>${contenido}</div>`;
+  return `<div class="pagina${angosta ? ' pagina--angosta' : ''}"><div class="pagina__top"><button type="button" class="btn btn--text" data-accion="inicio">${ICON.atras}Inicio</button></div>${contenido}</div>`;
 }
 function pintarRespuesta() {
   const r = S.actual, out = S.out = responder(r);
@@ -1409,28 +1463,54 @@ function pintarNolo(r) {
 }
 
 /* ---------- Búsqueda ---------- */
+/* ---------- Chat a la derecha: hilo de la conversación; cada respuesta se abre a página completa a la izquierda ---------- */
+let idHilo = 0;
+const aTexto = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+function pintarChat() {
+  const el = $('chat-hilo'); if (!el) return;
+  $('chat-count').textContent = S.hilo.length ? String(S.hilo.length) : '';
+  el.innerHTML = S.hilo.map(e => {
+    const activa = e.id === S.activo;
+    return `<div class="chat__par"><p class="chat__pregunta">${esc(e.texto)}</p><button type="button" class="chat__resp${activa ? ' chat__resp--activa' : ''}" data-chat="${esc(e.id)}"${activa ? ' aria-current="true"' : ''} aria-label="Ver la respuesta a: ${esc(e.texto)}">${e.estado === 'pensando' ? '<span class="chat__pensando">Interpretando…</span>' : `<b>${esc(e.cifra || '')}</b><span>${esc(e.frase || '')}</span>`}</button></div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
 function buscar(texto, opciones = {}) {
   texto = String(texto).trim();
   if (!texto) { q.focus(); abrirSug(); return; }
-  q.value = texto; syncBoton(); cerrarSug();
+  q.value = ''; syncBoton(); cerrarSug();
   S.ultimoTexto = texto; mostrarResultado();
+  let ent = opciones.entrada;
+  if (!ent) { ent = { id: 'c' + (++idHilo), texto, estado: 'pensando' }; S.hilo.push(ent); }
+  S.activo = ent.id; pintarChat();
+  const cerrar = (cifra, frase, tipo, consulta) => { Object.assign(ent, { estado: 'listo', cifra, frase, tipo: tipo || 'consulta', consulta: consulta || null }); pintarChat(); };
   if (location.hash !== '#respuesta') location.hash = 'respuesta';
   const r = opciones.consulta && opciones.consulta.metrica
     ? { ...opciones.consulta, tipo: 'consulta', texto, f: { ...opciones.consulta.f } }
     : interpretar(texto, { ooad: '', unidad: '' });
   S.detalle = false; S.persona = null;
   const turno = S.turno = (S.turno || 0) + 1;
-  const enfocar = () => { window.scrollTo(0, 0); const h = $('res-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } };
-  const anotar = (cifra, consulta) => registrarConsulta(texto, cifra, consulta);
-  if (r.tipo === 'persona') { pintarPersona(r); anotar('Búsqueda de persona', null); }
-  else if (r.tipo !== 'nolo') { S.actual = r; pintarRespuesta(); anotar(S.out && !S.out.vacio ? S.out.cifra.join(' ') : 'Sin datos', consultaGuardable(r)); }
+  const enfocar = () => { window.scrollTo(0, 0); q.focus({ preventScroll: true }); };
+  const anotar = (cifra, consulta) => { if (!opciones.entrada) registrarConsulta(texto, cifra, consulta); };
+  if (r.tipo === 'persona') { pintarPersona(r); anotar('Búsqueda de persona', null); cerrar('Persona', 'Búsqueda de persona', 'persona'); }
+  else if (r.tipo !== 'nolo') {
+    S.actual = r; pintarRespuesta();
+    const ok = S.out && !S.out.vacio;
+    anotar(ok ? S.out.cifra.join(' ') : 'Sin datos', consultaGuardable(r));
+    cerrar(ok ? S.out.cifra.join(' ') : 'Sin datos', ok ? aTexto(S.out.frase) : '', 'consulta', consultaGuardable(r));
+  }
+  else if (opciones.entrada && ent.tipo === 'nolo') { pintarNolo(r); cerrar('Sin respuesta', 'No entendí la pregunta', 'nolo'); }
   else {
     $('resultado').innerHTML = pagina(`<section class="card card--base" aria-busy="true">${cabeza(ICON.pregunta, 'Interpretando tu pregunta…', null, 'res-titulo')}<p class="tablero__vacio">La primera vez el visor te pedirá permiso para usar Claude.</p></section>`, true);
     enfocar();
     interpretarIA(texto).then(ia => {
       if (turno !== S.turno) return;
-      if (ia && ia.tipo === 'consulta') { S.actual = ia; pintarRespuesta(); anotar(S.out && !S.out.vacio ? S.out.cifra.join(' ') : 'Sin datos', consultaGuardable(ia)); }
-      else { pintarNolo(r); anotar('Sin respuesta', null); }
+      if (ia && ia.tipo === 'consulta') {
+        S.actual = ia; pintarRespuesta();
+        const ok = S.out && !S.out.vacio;
+        anotar(ok ? S.out.cifra.join(' ') : 'Sin datos', consultaGuardable(ia));
+        cerrar(ok ? S.out.cifra.join(' ') : 'Sin datos', ok ? aTexto(S.out.frase) : '', 'consulta', consultaGuardable(ia));
+      } else { pintarNolo(r); anotar('Sin respuesta', null); cerrar('Sin respuesta', 'No entendí la pregunta', 'nolo'); }
       enfocar();
     });
     return;
@@ -1438,14 +1518,15 @@ function buscar(texto, opciones = {}) {
   enfocar();
 }
 function mostrarResultado() {
-  raiz.classList.add('con-resultado'); $('resultado').hidden = false;
-  $('sip-titulo').innerHTML = '<a href="#inicio" data-accion="inicio">Plantilla y nómina</a>';
-  q.value = S.ultimoTexto || ''; syncBoton();
+  raiz.classList.add('con-resultado'); $('resultado').hidden = false; $('chat').hidden = false;
+  $('chat-entrada').appendChild($('form-busqueda')); q.placeholder = 'Escribe tu siguiente pregunta'; q.setAttribute('aria-label', 'Escribe tu siguiente pregunta');
+  syncBoton(); pintarChat();
 }
 function mostrarInicio() {
   S.turno = (S.turno || 0) + 1; pintarTablero();
-  raiz.classList.remove('con-resultado'); $('resultado').hidden = true;
-  q.value = ''; syncBoton(); $('sip-titulo').textContent = 'Plantilla y nómina'; window.scrollTo(0, 0);
+  raiz.classList.remove('con-resultado'); $('resultado').hidden = true; $('chat').hidden = true; menuHist(false);
+  $('buscador').insertBefore($('form-busqueda'), $('sip-titulo').nextSibling); q.placeholder = 'Pregunta, nombre o matrícula'; q.setAttribute('aria-label', 'Pregunta, nombre o matrícula');
+  q.value = ''; syncBoton(); window.scrollTo(0, 0);
 }
 /* El tache y «Inicio» borran la búsqueda; el botón «atrás» del navegador solo vuelve a la vista de inicio */
 function volverInicio() {
@@ -1493,7 +1574,10 @@ function syncBoton() {
   botonBarra.innerHTML = lleno ? ICON.cerrar : ICON.buscar;
 }
 botonBarra.addEventListener('mousedown', e => { if (botonBarra.type === 'button') e.preventDefault(); });
-botonBarra.addEventListener('click', () => { if (botonBarra.type === 'button') volverInicio(); });
+botonBarra.addEventListener('click', () => {
+  if (botonBarra.type !== 'button') return;
+  if (raiz.classList.contains('con-resultado')) { q.value = ''; syncBoton(); q.focus(); abrirSug(); } else volverInicio();
+});
 q.addEventListener('focus', abrirSug);
 q.addEventListener('input', () => { syncBoton(); abrirSug(); });
 q.addEventListener('keydown', e => {
@@ -1518,7 +1602,9 @@ function csv() {
 }
 document.addEventListener('click', e => {
   const menuAbierto = $('menu-hist') && !$('menu-hist').hidden;
-  if (menuAbierto && !e.target.closest('.pagina__menu')) menuHist(false);
+  if (menuAbierto && !e.target.closest('.chat__menu')) menuHist(false);
+  const ch = e.target.closest('[data-chat]');
+  if (ch && raiz.contains(ch)) { const en = S.hilo.find(x => x.id === ch.dataset.chat); if (en) buscar(en.texto, { consulta: en.consulta, entrada: en }); return; }
   const hq = e.target.closest('[data-quitar-h]');
   if (hq && raiz.contains(hq)) { quitarConsulta(hq.dataset.quitarH); return; }
   const hs = e.target.closest('[data-hist]');
@@ -1538,6 +1624,7 @@ document.addEventListener('click', e => {
   else if (a === 'csv') csv();
   else if (a === 'fijar') fijar();
   else if (a === 'hist') menuHist($('menu-hist').hidden);
+  else if (a === 'nueva') { S.hilo = []; S.activo = null; pintarChat(); volverInicio(); }
   else if (a === 'hist-todas') { menuHist(false); volverInicio(); setTimeout(() => { H.todas = true; pintarHistorial(); const h = $('hist-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ block: 'start' }); h.focus(); } }, 50); }
   else if (a === 'hist-mas') { H.todas = !H.todas; pintarHistorial(); const x = raiz.querySelector('[data-accion="hist-mas"]'); if (x) x.focus(); }
   else if (a === 'hist-borrar') { H.confirmando = true; pintarHistorial(); const x = raiz.querySelector('[data-accion="hist-cancelar"]'); if (x) x.focus(); }
