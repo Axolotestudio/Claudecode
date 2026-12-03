@@ -421,7 +421,6 @@ const ICON = {
 };
 const SUGERIDAS = ['¿Qué unidades tienen más vacantes?', '¿Qué puestos ganan menos?', '¿Cuánto cuesta la nómina?', '¿Qué OOAD tienen mayor porcentaje de vacancia?'];
 const S = { actual: null, out: null, detalle: false, recientes: [] };
-try { S.recientes = JSON.parse(localStorage.getItem('sip-recientes') || '[]'); } catch (e) { S.recientes = []; }
 
 function alerta(titulo, texto) {
   const el = document.createElement('div');
@@ -708,18 +707,82 @@ document.addEventListener('pointerup', () => {
 });
 document.addEventListener('pointercancel', () => { if (arrastre) { arrastre.card.classList.remove('arrastrando'); arrastre = null; } });
 
+/* ---------- Historial: cada pregunta queda para volver a ella (privado por persona; sin sesión, solo en este navegador) ---------- */
+const H = { items: [], todas: false, confirmando: false };
+const MAX_HIST = 50;
+const hashTxt = t => { let h = 5381; for (const c of norm(t)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return 'h_' + h.toString(36); };
+function hace(f) {
+  const m = Math.round((Date.now() - f) / 60000);
+  if (m < 1) return 'hace un momento';
+  if (m < 60) return `hace ${m} min`;
+  const h = Math.round(m / 60); if (h < 24) return `hace ${h} ${h === 1 ? 'hora' : 'horas'}`;
+  const d = Math.round(h / 24); if (d === 1) return 'ayer'; if (d < 7) return `hace ${d} días`;
+  return new Date(f).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+}
+const guardarLocal = () => { try { localStorage.setItem('sip-historial', JSON.stringify(H.items)); } catch (e) { /* sin almacenamiento */ } };
+async function registrarConsulta(texto, cifra, consulta) {
+  const id = hashTxt(texto), prev = H.items.find(x => x.id === id);
+  const it = { id, tipo: 'historial', texto, cifra, fecha: Date.now(), veces: (prev && prev.veces || 0) + 1, consulta: consulta || null };
+  H.items = [it, ...H.items.filter(x => x.id !== id)];
+  const sobran = H.items.slice(MAX_HIST); H.items = H.items.slice(0, MAX_HIST);
+  pintarHistorial();
+  if (T.db && T.uid) {
+    const col = T.db.collection('data/users/' + T.uid), { id: _omit, ...cuerpo } = it;
+    try { await col.doc(id).set(cuerpo); for (const x of sobran) await col.doc(x.id).delete(); } catch (e) { /* el historial es una comodidad: no interrumpe la consulta */ }
+  } else guardarLocal();
+}
+async function quitarConsulta(id) {
+  const it = H.items.find(x => x.id === id); H.items = H.items.filter(x => x.id !== id); pintarHistorial();
+  if (it) anunciar(`«${it.texto}» se quitó de tus consultas anteriores.`);
+  if (T.db && T.uid) { try { await T.db.collection('data/users/' + T.uid).doc(id).delete(); } catch (e) { alerta('No se pudo quitar', 'Intenta de nuevo en un momento.'); } } else guardarLocal();
+}
+async function borrarHistorial() {
+  const ids = H.items.map(x => x.id); H.items = []; H.confirmando = false; H.todas = false; pintarHistorial();
+  anunciar('Se borraron tus consultas anteriores.');
+  if (T.db && T.uid) { const col = T.db.collection('data/users/' + T.uid); try { for (const id of ids) await col.doc(id).delete(); } catch (e) { alerta('No se pudo borrar todo', 'Intenta de nuevo en un momento.'); } } else guardarLocal();
+}
+const filaHist = it => `<div class="fila fila--tablero"><button type="button" class="fila__abrir" data-hist="${esc(it.id)}" aria-label="Volver a: ${esc(it.texto)}, ${esc(hace(it.fecha))}, ${esc(it.cifra)}">${ICON.reloj}<span class="fila__body"><span class="fila__title">${esc(it.texto)}</span><span class="fila__sub">${esc(hace(it.fecha))} · ${esc(it.cifra)}</span></span></button><button type="button" class="btn-icono" data-quitar-h="${esc(it.id)}" aria-label="Quitar «${esc(it.texto)}» de mis consultas anteriores" title="Quitar">${ICON.cerrar}</button></div>`;
+function pintarHistorial() {
+  const el = $('historial'); if (!el) return;
+  const n = H.items.length;
+  $('historial-count').textContent = n ? String(n) : '';
+  const ac = $('hist-acciones');
+  if (!n) { el.innerHTML = `<p class="tablero__vacio">Tus preguntas quedarán aquí para volver a ellas cuando quieras.${T.db ? '' : ' Sin sesión en claude.ai solo se guardan en este navegador.'}</p>`; ac.innerHTML = ''; return; }
+  el.innerHTML = `<div class="filas">${(H.todas ? H.items : H.items.slice(0, 5)).map(filaHist).join('')}</div>`;
+  ac.innerHTML = H.confirmando
+    ? `<span class="hist-confirma" role="alert">¿Borrar las ${n} consultas?</span><button type="button" class="btn btn--outlined" data-accion="hist-borrar-si">Sí, borrar</button><button type="button" class="btn btn--text" data-accion="hist-cancelar">Cancelar</button>`
+    : `${n > 5 ? `<button type="button" class="btn btn--text" data-accion="hist-mas" aria-expanded="${H.todas}">${H.todas ? 'Ver menos' : `Ver las ${n}`}</button>` : ''}<button type="button" class="btn btn--text" data-accion="hist-borrar">Borrar historial</button>`;
+}
+function historialInit() {
+  try { const a = JSON.parse(localStorage.getItem('sip-historial') || '[]'); if (Array.isArray(a)) H.items = a.slice(0, MAX_HIST); } catch (e) { H.items = []; }
+  pintarHistorial();
+}
+/* Menú «Consultas anteriores» dentro de la página de respuesta */
+function menuHist(abrir) {
+  const m = $('menu-hist'), b = raiz.querySelector('[data-accion="hist"]'); if (!m || !b) return;
+  if (abrir) {
+    m.innerHTML = H.items.length
+      ? H.items.slice(0, 10).map(it => `<li role="none"><button type="button" role="menuitem" class="menu__op" data-hist="${esc(it.id)}"><span>${esc(it.texto)}<small>${esc(hace(it.fecha))} · ${esc(it.cifra)}</small></span></button></li>`).join('') + (H.items.length > 10 ? `<li role="none"><button type="button" role="menuitem" class="menu__op" data-accion="hist-todas"><span>Ver todas en el inicio</span></button></li>` : '')
+      : `<li role="none" class="menu__vacio">Aún no hay consultas anteriores.</li>`;
+  }
+  m.hidden = !abrir; b.setAttribute('aria-expanded', String(abrir));
+  if (abrir) { const p = m.querySelector('button'); if (p) p.focus(); }
+}
+
 async function tableroInit() {
   pintarTablero();
   let db = null, user = null;
   try { [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); } catch (e) { db = null; }
   const uid = user ? await user.id().catch(() => null) : null;
-  if (!db || !uid) { T.listo = true; T.aviso = 'Sin sesión en claude.ai lo que fijes se pierde al cerrar.'; pintarTablero(); return; }
+  if (!db || !uid) { T.listo = true; T.aviso = 'Sin sesión en claude.ai lo que fijes se pierde al cerrar.'; pintarTablero(); pintarHistorial(); return; }
   T.db = db; T.uid = uid;
   const col = db.collection('data/users/' + uid);
   const timer = setTimeout(() => { if (!T.listo) { T.listo = true; T.aviso = 'Tu tablero no responde todavía; puede estar desactualizado.'; pintarTablero(); } }, 10000);
   col.onSnapshot(snap => {
     T.items = snap.docs.filter(d => d.exists && d.data().tipo === 'tablero').map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden ?? 1e9) - (b.orden ?? 1e9) || (a.creado || 0) - (b.creado || 0));
     if (!snap.metadata.fromCache) { clearTimeout(timer); T.aviso = ''; }
+    H.items = snap.docs.filter(d => d.exists && d.data().tipo === 'historial').map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.fecha || 0) - (a.fecha || 0)).slice(0, MAX_HIST);
+    pintarHistorial();
     T.listo = true; pintarTablero();
     const b = raiz.querySelector('[data-accion="fijar"]'); if (b && S.actual) marcarFijar(b);
   }, () => { clearTimeout(timer); T.listo = true; T.aviso = 'No se pudo leer tu tablero.'; pintarTablero(); });
@@ -742,7 +805,7 @@ async function quitar(id) {
 /* Página completa: envoltorio común de todas las vistas de resultado */
 const puedeDescargar = typeof claude === 'undefined';
 function pagina(contenido, angosta) {
-  return `<div class="pagina${angosta ? ' pagina--angosta' : ''}"><div class="pagina__top"><button type="button" class="btn btn--text" data-accion="inicio">${ICON.atras}Inicio</button></div>${contenido}</div>`;
+  return `<div class="pagina${angosta ? ' pagina--angosta' : ''}"><div class="pagina__top"><button type="button" class="btn btn--text" data-accion="inicio">${ICON.atras}Inicio</button><div class="pagina__menu"><button type="button" class="btn btn--text" data-accion="hist" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-hist">${ICON.reloj}Consultas anteriores</button><ul class="menu" id="menu-hist" role="menu" aria-label="Consultas anteriores" hidden></ul></div></div>${contenido}</div>`;
 }
 function pintarRespuesta() {
   const r = S.actual, out = S.out = responder(r);
@@ -798,27 +861,28 @@ function pintarNolo(r) {
 }
 
 /* ---------- Búsqueda ---------- */
-function buscar(texto) {
+function buscar(texto, opciones = {}) {
   texto = String(texto).trim();
   if (!texto) { q.focus(); abrirSug(); return; }
   q.value = texto; syncBoton(); cerrarSug();
-  S.recientes = [texto, ...S.recientes.filter(x => x !== texto)].slice(0, 5);
-  try { localStorage.setItem('sip-recientes', JSON.stringify(S.recientes)); } catch (e) { /* sin almacenamiento */ }
   S.ultimoTexto = texto; mostrarResultado();
   if (location.hash !== '#respuesta') location.hash = 'respuesta';
-  const r = interpretar(texto, { ooad: '', unidad: '' });
+  const r = opciones.consulta && opciones.consulta.metrica
+    ? { ...opciones.consulta, tipo: 'consulta', texto, f: { ...opciones.consulta.f } }
+    : interpretar(texto, { ooad: '', unidad: '' });
   S.detalle = false; S.persona = null;
   const turno = S.turno = (S.turno || 0) + 1;
   const enfocar = () => { window.scrollTo(0, 0); const h = $('res-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } };
-  if (r.tipo === 'persona') pintarPersona(r);
-  else if (r.tipo !== 'nolo') { S.actual = r; pintarRespuesta(); }
+  const anotar = (cifra, consulta) => registrarConsulta(texto, cifra, consulta);
+  if (r.tipo === 'persona') { pintarPersona(r); anotar('Búsqueda de persona', null); }
+  else if (r.tipo !== 'nolo') { S.actual = r; pintarRespuesta(); anotar(S.out && !S.out.vacio ? S.out.cifra.join(' ') : 'Sin datos', consultaGuardable(r)); }
   else {
     $('resultado').innerHTML = pagina(`<section class="card card--base" aria-busy="true">${cabeza(ICON.pregunta, 'Interpretando tu pregunta…', null, 'res-titulo')}<p class="tablero__vacio">La primera vez el visor te pedirá permiso para usar Claude.</p></section>`, true);
     enfocar();
     interpretarIA(texto).then(ia => {
       if (turno !== S.turno) return;
-      if (ia && ia.tipo === 'consulta') { S.actual = ia; pintarRespuesta(); }
-      else pintarNolo(r);
+      if (ia && ia.tipo === 'consulta') { S.actual = ia; pintarRespuesta(); anotar(S.out && !S.out.vacio ? S.out.cifra.join(' ') : 'Sin datos', consultaGuardable(ia)); }
+      else { pintarNolo(r); anotar('Sin respuesta', null); }
       enfocar();
     });
     return;
@@ -853,7 +917,7 @@ const BANCO = [...SUGERIDAS, '¿Qué unidades tienen menos vacantes?', '¿Cuánt
 function cerrarSug() { $('sugerencias').hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); activa = -1; }
 function abrirSug() {
   const t = norm(q.value);
-  if (!t) sugs = (S.recientes.length ? S.recientes.map(x => ({ t: x, h: esc(x), i: ICON.reloj })) : SUGERIDAS.map(x => ({ t: x, h: esc(x), i: ICON.buscar })));
+  if (!t) sugs = (H.items.length ? H.items.slice(0, 5).map(x => ({ t: x.texto, h: esc(x.texto), i: ICON.reloj, c: x.consulta })) : SUGERIDAS.map(x => ({ t: x, h: esc(x), i: ICON.buscar })));
   else {
     const pregs = BANCO.filter(s => norm(s).includes(t)).slice(0, 4).map(s => ({ t: s, h: esc(s), i: ICON.buscar }));
     const lugares = OOADS.filter(o => norm(o.nombre).includes(t)).slice(0, 2).map(o => ({ t: `¿Cuántas vacantes hay en ${o.nombre}?`, h: esc(`Vacantes en ${o.nombre}`), i: ICON.lugar }));
@@ -872,6 +936,7 @@ function moverSug(d) {
   q.setAttribute('aria-activedescendant', 'sug-' + activa);
 }
 /* Botón de la barra: lupa con la caja vacía, tache para limpiar cuando hay texto */
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu-hist') && !$('menu-hist').hidden) { menuHist(false); const b = raiz.querySelector('[data-accion="hist"]'); if (b) b.focus(); } });
 const botonBarra = document.querySelector('.search__btn');
 function syncBoton() {
   const lleno = !!q.value;
@@ -887,10 +952,10 @@ q.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') { e.preventDefault(); moverSug(1); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); moverSug(-1); }
   else if (e.key === 'Escape' && !$('sugerencias').hidden) { e.preventDefault(); cerrarSug(); }
-  else if (e.key === 'Enter' && activa >= 0 && !$('sugerencias').hidden) { e.preventDefault(); buscar(sugs[activa].t); }
+  else if (e.key === 'Enter' && activa >= 0 && !$('sugerencias').hidden) { e.preventDefault(); buscar(sugs[activa].t, { consulta: sugs[activa].c }); }
 });
 q.addEventListener('blur', () => setTimeout(cerrarSug, 150));
-$('sugerencias').addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); buscar(sugs[+li.dataset.i].t); } });
+$('sugerencias').addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); const sg = sugs[+li.dataset.i]; buscar(sg.t, { consulta: sg.c }); } });
 $('form-busqueda').addEventListener('submit', e => { e.preventDefault(); buscar(q.value); });
 
 function csv() {
@@ -904,6 +969,12 @@ function csv() {
   alerta('Descarga lista', `Se descargaron ${nf(out.filas.length)} filas.`);
 }
 document.addEventListener('click', e => {
+  const menuAbierto = $('menu-hist') && !$('menu-hist').hidden;
+  if (menuAbierto && !e.target.closest('.pagina__menu')) menuHist(false);
+  const hq = e.target.closest('[data-quitar-h]');
+  if (hq && raiz.contains(hq)) { quitarConsulta(hq.dataset.quitarH); return; }
+  const hs = e.target.closest('[data-hist]');
+  if (hs && raiz.contains(hs)) { const it = H.items.find(x => x.id === hs.dataset.hist); menuHist(false); if (it) buscar(it.texto, { consulta: it.consulta }); return; }
   const mv = e.target.closest('[data-mover]');
   if (mv && raiz.contains(mv)) { moverTarjeta(mv.dataset.id, +mv.dataset.mover); return; }
   const tm = e.target.closest('[data-tam]');
@@ -918,6 +989,12 @@ document.addEventListener('click', e => {
   else if (a === 'detalle') { S.detalle = !S.detalle; pintarRespuesta(); const d = raiz.querySelector('[data-accion="detalle"]'); if (d) d.focus(); }
   else if (a === 'csv') csv();
   else if (a === 'fijar') fijar();
+  else if (a === 'hist') menuHist($('menu-hist').hidden);
+  else if (a === 'hist-todas') { menuHist(false); volverInicio(); setTimeout(() => { H.todas = true; pintarHistorial(); const h = $('hist-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ block: 'start' }); h.focus(); } }, 50); }
+  else if (a === 'hist-mas') { H.todas = !H.todas; pintarHistorial(); const x = raiz.querySelector('[data-accion="hist-mas"]'); if (x) x.focus(); }
+  else if (a === 'hist-borrar') { H.confirmando = true; pintarHistorial(); const x = raiz.querySelector('[data-accion="hist-cancelar"]'); if (x) x.focus(); }
+  else if (a === 'hist-cancelar') { H.confirmando = false; pintarHistorial(); const x = raiz.querySelector('[data-accion="hist-borrar"]'); if (x) x.focus(); }
+  else if (a === 'hist-borrar-si') borrarHistorial();
   else if (a === 'copiar') {
     const t = `${S.out.cifra[0]} ${S.out.cifra[1]}. ${S.out.frase.replace(/<[^>]+>/g, '')} ${S.actual.texto} · Fuente: censo de personal, corte 15 oct 2026.`;
     const ok = () => alerta('Resumen copiado', 'Ya puedes pegarlo en un correo o documento.');
@@ -926,5 +1003,6 @@ document.addEventListener('click', e => {
   else if (a === 'sueldo') { const abierto = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!abierto)); b.textContent = abierto ? 'Mostrar sueldo' : 'Ocultar sueldo'; $('sueldo').hidden = abierto; }
 });
 alertasCargo();
+historialInit();
 tableroInit();
 })();

@@ -203,3 +203,19 @@ g:hover .g-bar { fill: var(--color-primary-700); }
 .pagina .acciones { margin-left: 0; }
 .table small { display: block; margin-top: 2px; font-size: var(--font-size-xs); line-height: 12px; color: var(--color-neutral-600); }
 @media (max-width: 560px) { .pagina__main .grafica svg { min-width: 520px; } }
+
+/* ---------- Historial de consultas ---------- */
+.hist-confirma { align-self: center; padding: 0 8px; font-size: var(--font-size-sm); line-height: 18px; color: var(--color-error-700); }
+.pagina__top { position: relative; flex-wrap: wrap; gap: var(--space-2); }
+.pagina__menu { position: relative; }
+.pagina__menu .menu { width: min(460px, calc(100vw - 32px)); left: 0; right: auto; }
+button.menu__op { width: 100%; border: 0; background: transparent; font-family: var(--font-family); text-align: left; color: var(--color-neutral-700); cursor: pointer; }
+button.menu__op:focus-visible { outline: 2px solid var(--color-primary-300); outline-offset: -2px; }
+.menu__op span { display: flex; flex-direction: column; }
+.menu__op small { font-size: var(--font-size-xs); line-height: 16px; color: var(--color-neutral-600); }
+.menu__vacio { padding: 8px; font-size: var(--font-size-sm); color: var(--color-neutral-600); list-style: none; }
+.fila--tablero .fila__abrir .fila__sub { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .pagina__menu { position: static; }
+  .pagina__menu .menu { left: 0; right: 0; width: auto; }
+}

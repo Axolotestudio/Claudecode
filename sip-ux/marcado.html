@@ -23,6 +23,11 @@
       <div id="tablero"></div>
       <p class="sr-only" id="tablero-live" aria-live="polite"></p>
     </article>
+    <article class="card card--base" aria-labelledby="hist-titulo">
+      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><h2 class="card__head-title" id="hist-titulo">Mis consultas anteriores</h2><span class="card__count" id="historial-count"></span></div>
+      <div id="historial"></div>
+      <div class="acciones" id="hist-acciones"></div>
+    </article>
     <article class="card card--base" aria-labelledby="frec-titulo">
       <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01"/></svg></span><h2 class="card__head-title" id="frec-titulo">Preguntas frecuentes de su cargo</h2></div>
       <div class="filas" id="frec"></div>
