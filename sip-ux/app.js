@@ -638,11 +638,14 @@ const nombreUnico = base => { base = (base || 'Dashboard nuevo').trim().slice(0,
 const ESTADOS = { cargando: ['Cargando…', 'badge--yellow'], guardando: ['Guardando…', 'badge--yellow'], guardado: ['Guardado automáticamente', 'badge--green'], local: ['Solo en este navegador', 'badge--yellow'], error: ['No se pudo guardar', 'badge--red'] };
 function actualizarEstado() { const b = $('d-estado'); if (!b) return; const [t, c] = ESTADOS[D.estado] || ESTADOS.cargando; b.textContent = t; b.className = 'badge ' + c; }
 const guardarLocalDS = () => { try { localStorage.setItem('sip-dashboards', JSON.stringify(DS.items)); } catch (e) { /* sin almacenamiento */ } };
-const cuerpoItem = it => ({ tipo: 'dashboard', nombre: it.nombre, fecha: it.fecha || Date.now(), usado: it.usado || Date.now(), widgets: it.widgets || [], descripcion: it.descripcion || '' });
+const cuerpoItem = it => ({ tipo: 'dashboard', nombre: it.nombre, fecha: it.fecha || Date.now(), usado: it.usado || Date.now(), widgets: it.widgets || [], descripcion: it.descripcion || '', hilo: it.hilo || [] });
 async function guardarItem(it) {
   if (T.db && T.uid) { await T.db.collection('data/users/' + T.uid).doc(it.id).set(cuerpoItem(it)); } else guardarLocalDS();
 }
-function sincronizarItem() { const it = itemActual(); if (it) { it.nombre = D.nombre; it.widgets = crudos(D.widgets); it.fecha = Date.now(); } }
+const MAX_HILO = 30;
+const crudoHilo = () => S.hilo.filter(e => e.estado === 'listo' && e.tipo === 'consulta' && e.consulta).slice(-MAX_HILO).map(e => ({ texto: e.texto, cifra: e.cifra || '', frase: e.frase || '', consulta: e.consulta, fijada: !!e.fijada }));
+const cargarHilo = it => { S.hilo = (it.hilo || []).map(e => ({ ...e, id: 'c' + (++idHilo), estado: 'listo', tipo: 'consulta' })); S.activo = null; };
+function sincronizarItem() { const it = itemActual(); if (it) { it.nombre = D.nombre; it.widgets = crudos(D.widgets); it.hilo = crudoHilo(); it.fecha = Date.now(); } }
 function marcarCambio() { sincronizarItem(); D.estado = T.db && T.uid ? 'guardando' : 'local'; actualizarEstado(); clearTimeout(tGuardar); tGuardar = setTimeout(() => { tGuardar = null; guardarAuto(); }, 600); }
 async function guardarAuto() {
   const it = itemActual(); if (!it) return;
@@ -651,7 +654,7 @@ async function guardarAuto() {
   actualizarEstado();
 }
 async function volcar() { if (tGuardar) { clearTimeout(tGuardar); tGuardar = null; await guardarAuto(); } }
-function cargarD(it) { D.id = it.id; D.nombre = it.nombre; D.widgets = (it.widgets || []).map(w => nuevoW(w.texto, w.consulta, w.tam, w.tabla)); D.estado = T.db && T.uid ? 'guardado' : 'local'; }
+function cargarD(it) { cargarHilo(it); D.id = it.id; D.nombre = it.nombre; D.widgets = (it.widgets || []).map(w => nuevoW(w.texto, w.consulta, w.tam, w.tabla)); D.estado = T.db && T.uid ? 'guardado' : 'local'; }
 function elegirInicial() {
   const orden = [...DS.items].sort(porUso);
   if (orden[0]) cargarD(orden[0]);
@@ -663,14 +666,14 @@ function pintarTodoDash() { const d = $('d-desc'), ic = itemActual(); if (d) { d
 async function abrirDash(id) {
   menuDash(false); if (id === D.id) return;
   const it = DS.items.find(x => x.id === id); if (!it) return;
-  await volcar(); cargarD(it); it.usado = Date.now(); limpiarRespuesta();
+  sincronizarItem(); await volcar(); cargarD(it); it.usado = Date.now(); limpiarRespuesta();
   try { if (T.db && T.uid) await T.db.collection('data/users/' + T.uid).doc(it.id).update({ usado: it.usado }); else guardarLocalDS(); } catch (e) { /* el orden de uso no es crítico */ }
   pintarTodoDash(); anunciar(`Abrí tu dashboard «${it.nombre}».`);
 }
 async function nuevoDash(nombre, descripcion) {
   menuDash(false);
   if (DS.items.length >= MAX_DASH) { alerta('Llegaste al límite', `Puedes tener hasta ${MAX_DASH} dashboards; borra alguno para crear otro.`); return null; }
-  await volcar();
+  sincronizarItem(); await volcar();
   const it = { id: nuevoId(), nombre: nombreUnico(nombre), descripcion: (descripcion || '').trim().slice(0, 140), widgets: [], fecha: Date.now(), usado: Date.now() };
   DS.items.unshift(it); cargarD(it); limpiarRespuesta(); pintarTodoDash();
   try { await guardarItem(it); D.estado = T.db && T.uid ? 'guardado' : 'local'; } catch (e) { D.estado = 'error'; }
@@ -946,11 +949,12 @@ function comandoDash(texto) {
 }
 async function ejecutarComando(texto, cmd) {
   const ent = { id: 'c' + (++idHilo), texto, estado: 'listo', cifra: 'Dashboard', frase: '', tipo: 'accion' };
-  S.hilo.push(ent); S.activo = ent.id;
+  if (cmd.tipo !== 'abrir') { S.hilo.push(ent); S.activo = ent.id; }
   if (cmd.tipo === 'abrir') {
     const k = norm(cmd.nombre), it = [...DS.items].sort(porUso).find(x => norm(x.nombre).includes(k) || k.includes(norm(x.nombre)));
     if (it) { await abrirDash(it.id); ent.frase = `Abrí «${it.nombre}».`; }
     else ent.frase = `No encontré un dashboard con «${cmd.nombre}». Tus dashboards: ${DS.items.map(x => '«' + x.nombre + '»').join(', ')}.`;
+    S.hilo.push(ent); S.activo = ent.id;
   } else {
     modalNuevo(cmd.nombre);
     ent.frase = 'Para crearlo, ponle nombre y dime de qué tratará en la ventana que se abrió.';
@@ -1038,7 +1042,7 @@ function buscar(texto, opciones = {}) {
   let ent = opciones.entrada;
   if (!ent) { ent = { id: 'c' + (++idHilo), texto, estado: 'pensando' }; S.hilo.push(ent); }
   S.activo = ent.id; pintarChat();
-  const cerrar = (cifra, frase, tipo, consulta) => { Object.assign(ent, { estado: 'listo', cifra, frase, tipo: tipo || 'consulta', consulta: consulta || null }); pintarChat(); };
+  const cerrar = (cifra, frase, tipo, consulta) => { Object.assign(ent, { estado: 'listo', cifra, frase, tipo: tipo || 'consulta', consulta: consulta || null }); pintarChat(); if (D.id) marcarCambio(); };
   const r = opciones.consulta && opciones.consulta.metrica
     ? { ...opciones.consulta, tipo: 'consulta', texto, f: { ...opciones.consulta.f } }
     : interpretar(texto, { ooad: '', unidad: '' });
@@ -1167,7 +1171,7 @@ document.addEventListener('click', e => {
   else if (a === 'd-menu') menuDash($('menu-dash').hidden);
   else if (a === 'd-nuevo') modalNuevo('');
   else if (a === 'hist') menuHist($('menu-hist').hidden);
-  else if (a === 'nueva') { S.hilo = []; S.activo = null; S.actual = null; S.out = null; $('resultado').innerHTML = ''; $('resultado').hidden = true; pintarChat(); q.focus(); }
+  else if (a === 'nueva') { S.hilo = []; if (D.id) marcarCambio(); S.activo = null; S.actual = null; S.out = null; $('resultado').innerHTML = ''; $('resultado').hidden = true; pintarChat(); q.focus(); }
   else if (a === 'hist-borrar') { H.confirmando = true; menuHist(true); const x = raiz.querySelector('[data-accion="hist-cancelar"]'); if (x) x.focus(); }
   else if (a === 'hist-cancelar') { H.confirmando = false; menuHist(true); }
   else if (a === 'hist-borrar-si') { borrarHistorial(); menuHist(true); }
