@@ -51,3 +51,11 @@ Revisión de escritorio de SIP Web v2.0 (`frontend/index.html` + backend). Sin p
 - **Sueldos individuales con ámbito libre**: cualquier usuario ve el sueldo de cualquier matrícula. Recomiendo limitarlo por rol o registrar cada consulta.
 - **Periodo quincenal**: supuse que `2026019` es la quincena 19; confirmar.
 - **Validación con usuarios**: 5 directivos, tarea «encuentra dónde te faltan enfermeras y cuánto cuesta cubrirlo»; medir si llegan sin teclear la segunda pregunta.
+
+
+## Integración con la otra versión de SIP (lienzo de dashboards)
+- **Viabilidad:** viable. Las dos coinciden en chat a la derecha, widgets que se arrastran y comparación con la quincena anterior. El trabajo difícil es el backend (contrato en `contrato-widget.md`) y migrar la interfaz a Cartillas.
+- **Decisiones del usuario:** la directora también usa el lienzo; se queda Cartillas + shell IMSS.
+- **Modelo integrado:** el lienzo es un dashboard con una «Respuesta actual» y widgets fijados. Cada pregunta nueva reemplaza solo la respuesta actual; «Fijar en el dashboard» la conserva. «Mi tablero» pasó a «Mis dashboards».
+- **Lo que no se adopta de la otra versión:** arrancar en blanco, devolver 5 gráficas por pregunta, la línea suavizada y las barras sin valor ni destacado. Se adopta: guardar, descargar y «Ver tabla» por widget.
+- **Riesgos abiertos:** unidad, quincena anterior, alertas y rol no existen en el backend; los sueldos individuales siguen visibles para cualquier perfil.

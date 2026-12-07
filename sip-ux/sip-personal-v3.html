@@ -518,6 +518,68 @@ button.menu__op:focus-visible { outline: 2px solid var(--color-primary-300); out
   .chat__hilo { max-height: 360px; }
 }
 
+/* ---------- Lienzo de dashboard (encabezado, widgets) ---------- */
+.badge { display: inline-flex; align-items: center; height: 22px; padding: 2px 8px; border-radius: var(--radius-pill); font: var(--font-weight-medium) var(--font-size-xs)/14px var(--font-family); }
+.badge--yellow { background: var(--color-pollen-200); color: var(--color-pollen-800); }
+.badge--green { background: var(--color-sage-100); color: var(--color-sage-700); }
+.btn--filled { background: var(--color-primary-500); color: var(--color-surface); }
+.btn--filled:hover, .btn--filled:active { background: var(--color-primary-700); }
+.btn--filled:focus-visible { outline-color: transparent; box-shadow: inset 0 0 0 2px var(--color-primary-300); }
+.btn--filled:disabled, .btn--outlined:disabled { cursor: not-allowed; }
+.btn--filled:disabled { background: var(--color-neutral-100); color: var(--color-neutral-400); }
+.lienzo__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.lienzo__titulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.lienzo__sep { color: var(--color-neutral-600); }
+.lienzo__nombre { min-width: 0; width: min(380px, 70vw); height: 40px; padding: 6px 8px; border: 2px solid transparent; border-radius: var(--radius-sm); background: transparent; font: var(--font-weight-semibold) var(--font-size-xl)/26px var(--font-family); color: var(--color-neutral-700); }
+.lienzo__nombre:hover { border-color: var(--color-neutral-100); }
+.lienzo__nombre:focus-visible { outline: 2px solid transparent; border-color: var(--color-primary-500); background: var(--color-surface); }
+.lienzo__nombre::placeholder { color: var(--color-neutral-400); }
+.lienzo__acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.lienzo__confirma { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: 8px 12px; border: 1px solid var(--color-warning-800); border-radius: var(--radius-lg); background: var(--color-warning-50); font-size: var(--font-size-sm); line-height: 18px; color: var(--color-neutral-700); }
+.pagina__contenido--angosta { max-width: 760px; margin: 0 auto; width: 100%; }
+.pagina { gap: var(--space-4); }
+.widgets { display: flex; flex-direction: column; gap: var(--space-3); }
+.widgets:empty { display: none; }
+.widgets__titulo { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); line-height: 24px; }
+.widgets__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+@media (max-width: 1280px) { .widgets__grid { grid-template-columns: minmax(0, 1fr); } }
+.widget { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: 16px; border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-sm); }
+.widget--ancho { grid-column: 1 / -1; }
+.widget.arrastrando { box-shadow: var(--shadow-selectable); opacity: .85; }
+.widget.destino { outline: 2px dashed var(--color-primary-300); outline-offset: 2px; }
+.widget__cab { position: relative; display: flex; align-items: center; gap: var(--space-1); padding-bottom: 8px; border-bottom: 1px solid var(--color-neutral-100); }
+.widget__asa { cursor: grab; touch-action: none; }
+.widget__asa:active { cursor: grabbing; }
+.widget__titulo { flex: 1; min-width: 0; margin: 0; font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); line-height: 22px; }
+.widget__abrir { display: block; width: 100%; padding: 8px 4px; border: 0; background: transparent; text-align: left; font: inherit; color: var(--color-neutral-700); cursor: pointer; overflow-wrap: anywhere; }
+.widget__abrir:hover { color: var(--color-primary-600); text-decoration: underline; }
+.widget__abrir:focus-visible { outline: 2px solid var(--color-primary-300); outline-offset: -2px; border-radius: var(--radius-sm); }
+.widget__cab .btn { padding: 8px 12px; }
+.widget__cifra { margin: 0; font-size: var(--font-size-sm); color: var(--color-neutral-600); }
+.widget__cifra b { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); color: var(--color-neutral-700); font-variant-numeric: tabular-nums; }
+.widget__vacio { margin: 0; font-size: var(--font-size-sm); color: var(--color-neutral-600); }
+.widget__mas { position: relative; }
+.widget__mas > summary { list-style: none; cursor: pointer; }
+.widget__mas > summary::-webkit-details-marker { display: none; }
+.widget__menu { position: absolute; z-index: 30; right: 0; top: calc(100% + 4px); display: flex; flex-direction: column; min-width: 180px; padding: var(--space-2); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-2xl); }
+.widget__op { display: flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 8px; border: 0; border-radius: var(--radius-sm); background: transparent; font: var(--font-weight-regular) var(--font-size-sm)/18px var(--font-family); color: var(--color-neutral-700); text-align: left; cursor: pointer; }
+.widget__op svg { width: 20px; height: 20px; flex: none; }
+.widget__op:hover { background: var(--color-neutral-50); }
+.widget__op:disabled { color: var(--color-neutral-400); cursor: not-allowed; background: transparent; }
+.widget__op:focus-visible { outline: 2px solid var(--color-primary-300); outline-offset: -2px; }
+.como summary { cursor: pointer; width: max-content; color: var(--color-primary-600); font-size: var(--font-size-xs); line-height: 18px; }
+.como p { margin: var(--space-1) 0 0; }
+.widget .como { border-top: 0; padding-top: 0; }
+.chat__fijada { font-size: var(--font-size-xs); line-height: 16px; color: var(--color-primary-600); }
+.sip .widgets svg:not(.mini) { fill: none; }
+.fila__abrir > svg { width: 24px; height: 24px; flex: none; color: var(--color-neutral-600); }
+.fila__abrir .fila__body { flex: 1; min-width: 0; }
+@media (max-width: 560px) {
+  .widget__cab { flex-wrap: wrap; }
+  .widget__titulo { flex-basis: 100%; order: -1; }
+  .lienzo__acciones .btn { flex: 1 1 auto; }
+}
+
   </style>
 </head>
 <body>
@@ -548,6 +610,7 @@ button.menu__op:focus-visible { outline: 2px solid var(--color-primary-300); out
     <main class="sdn-main" id="contenido">
 <div class="sip" id="sip">
   <div class="sip-alertas" id="alertas" aria-live="polite"></div>
+  <p class="sr-only" id="anuncios" aria-live="polite"></p>
 
   <section class="sip-buscador" id="buscador" aria-labelledby="sip-titulo">
     <h1 class="sip-titulo" id="sip-titulo">Plantilla y nómina</h1>
@@ -566,10 +629,9 @@ button.menu__op:focus-visible { outline: 2px solid var(--color-primary-300); out
       <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><h2 class="card__head-title" id="cargo-titulo">Qué atender hoy</h2><span class="card__count" id="cargo-cambios"></span></div>
       <div class="alertas" id="alertas-cargo"></div>
     </article>
-    <article class="card card--base" aria-labelledby="tablero-titulo">
-      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><h2 class="card__head-title" id="tablero-titulo">Mi tablero</h2><span class="card__count" id="tablero-count"></span></div>
-      <div id="tablero"></div>
-      <p class="sr-only" id="tablero-live" aria-live="polite"></p>
+    <article class="card card--base" aria-labelledby="dash-titulo">
+      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><h2 class="card__head-title" id="dash-titulo">Mis dashboards</h2><span class="card__count" id="dash-count"></span></div>
+      <div id="dashboards"></div>
     </article>
     <article class="card card--base" aria-labelledby="hist-titulo">
       <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><h2 class="card__head-title" id="hist-titulo">Mis consultas anteriores</h2><span class="card__count" id="historial-count"></span></div>
@@ -998,7 +1060,7 @@ function alertasCargo() {
     { q: '¿Cuánto cuesta la nómina?', tono: bruto > brutoAnt ? 'bad' : 'ok', etq: bruto > brutoAnt ? 'Subió' : 'Bajó', num: mdp(bruto), desc: `Nómina bruta, quincena ${p}`, sub: `${bruto >= brutoAnt ? '+' : '−'}${mdp(Math.abs(bruto - brutoAnt))} frente a la quincena ${p - 1}. Ver desglose →` }
   ];
   $('alertas-cargo').innerHTML = alertas.map(a => `<button type="button" class="alerta" data-preguntar="${esc(a.q)}"><span class="pill ${a.tono}">${a.etq}</span><b>${esc(a.num)}</b><span>${esc(a.desc)}</span><small>${esc(a.sub)}</small></button>`).join('');
-  $('cargo-cambios').textContent = `${alertas.filter(a => a.tono === 'bad').length} cambios`;
+  { const n = alertas.filter(a => a.tono === 'bad').length; $('cargo-cambios').textContent = `${n} ${n === 1 ? 'cambio' : 'cambios'}`; }
   $('frec').innerHTML = ['¿Qué OOAD tienen mayor porcentaje de vacancia?', '¿Cuántas vacantes de enfermería hay por OOAD?', '¿Cómo ha cambiado la vacancia en el año?'].map(t => `<button type="button" class="fila" data-preguntar="${esc(t)}">${ICON.buscar}<span class="fila__body"><span class="fila__title">${esc(t)}</span><span class="fila__sub">${esc(tipoDe(t))}</span></span>${ICON.chevron}</button>`).join('');
 }
 const $ = id => document.getElementById(id);
@@ -1018,6 +1080,8 @@ const ICON = {
   ancho: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>',
   angosto: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h6M21 12h-6M6 9l3 3-3 3M18 9l-3 3 3 3"/></svg>',
   atras: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  mas: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>',
+  tablero: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
   chevron: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   cerrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
@@ -1221,93 +1285,195 @@ Pregunta: ${JSON.stringify(texto)}`;
   return r;
 }
 
-/* ---------- Mi tablero: respuestas fijadas por la directora (db privado por persona) ---------- */
-const T = { db: null, uid: null, items: [], listo: false, aviso: '' };
+/* ---------- Dashboard: lienzo con la respuesta actual y widgets fijados (privado por persona) ---------- */
+const T = { db: null, uid: null, listo: false, aviso: '' };
 const consultaGuardable = r => ({ texto: r.texto, ia: !!r.ia, metrica: r.metrica, dim: r.dim || null, orden: r.orden || null, n: r.n || null, f: { ooad: r.f.ooad || '', unidad: r.f.unidad || '', perfil: r.f.perfil == null ? null : r.f.perfil, periodo: r.f.periodo || ULTIMA, base: !!r.f.base } });
-const enTablero = texto => T.items.some(x => norm(x.texto) === norm(texto));
-function pintarTablero() {
-  const el = $('tablero'); if (!el) return;
-  $('tablero-count').textContent = T.items.length ? String(T.items.length) : '';
-  if (!T.listo) { el.innerHTML = `<p class="tablero__vacio">Cargando tu tablero…</p>`; return; }
-  if (!T.items.length) { el.innerHTML = `<p class="tablero__vacio">Fija una respuesta con «Agregar a mi tablero» y aquí la verás actualizada cada quincena.${T.aviso ? ' ' + esc(T.aviso) : ''}</p>`; return; }
-  const n = T.items.length;
-  el.innerHTML = `<div class="tablero-grid">${T.items.map((it, i) => {
-    const r = { ...it, tipo: 'consulta', f: { ...it.f } };
-    let out; try { out = responder(r); } catch (e) { out = null; }
-    const cifra = out && out.cifra ? out.cifra : ['—', 'Sin datos'];
-    const ancho = it.tam === 'ancho';
-    return `<article class="tablero-card${ancho ? ' tablero-card--ancho' : ''}" data-id="${esc(it.id)}" aria-label="${esc(it.texto)}, posición ${i + 1} de ${n}">
-      <div class="tablero-card__top">
-        <button type="button" class="btn-icono tablero-card__asa" data-asa="${esc(it.id)}" aria-label="Arrastrar para mover «${esc(it.texto)}»" title="Arrastrar para mover">${ICON.asa}</button>
-        <button type="button" class="tablero-card__abrir" data-preguntar="${esc(it.texto)}"><span class="tablero-card__q">${esc(it.texto)}</span></button>
-      </div>
-      <p class="tablero-card__cifra"><b>${esc(cifra[0])}</b> <span>${esc(cifra[1])}</span></p>
-      ${out ? miniGrafica(out, r) : ''}
-      <div class="tablero-card__acciones">
-        <button type="button" class="btn-icono" data-mover="-1" data-id="${esc(it.id)}" aria-label="Subir «${esc(it.texto)}»" title="Subir"${i === 0 ? ' disabled' : ''}>${ICON.arriba}</button>
-        <button type="button" class="btn-icono" data-mover="1" data-id="${esc(it.id)}" aria-label="Bajar «${esc(it.texto)}»" title="Bajar"${i === n - 1 ? ' disabled' : ''}>${ICON.abajo}</button>
-        <button type="button" class="btn-icono" data-tam="${esc(it.id)}" aria-label="${ancho ? 'Mostrar a la mitad' : 'Mostrar a todo lo ancho'} «${esc(it.texto)}»" title="${ancho ? 'A la mitad' : 'A todo lo ancho'}">${ancho ? ICON.angosto : ICON.ancho}</button>
-        <button type="button" class="btn-icono" data-quitar="${esc(it.id)}" aria-label="Quitar «${esc(it.texto)}» de mi tablero" title="Quitar">${ICON.cerrar}</button>
-      </div>
-    </article>`;
-  }).join('')}</div>` + (T.aviso ? `<p class="tablero__vacio">${esc(T.aviso)}</p>` : '');
+const D = { id: null, nombre: '', widgets: [], guardado: false, confirmando: false };
+const DS = { items: [], borrando: null };
+let idW = 0, DL = null;
+const enDashboard = texto => D.widgets.some(x => norm(x.texto) === norm(texto));
+const sucio = () => D.widgets.length > 0 && !D.guardado;
+const nombreAuto = t => { const n = String(t).replace(/[¿?¡!]/g, '').trim(); return n.charAt(0).toUpperCase() + n.slice(1, 48); };
+function anunciar(t) { const l = $('anuncios'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); } }
+const nuevoW = (texto, consulta, tam, tabla) => ({ id: 'w' + (++idW), texto, consulta, tam: tam || 'mitad', tabla: !!tabla });
+
+function actualizarCab() {
+  const b = $('d-estado'); if (b) { b.textContent = D.guardado ? 'Guardado' : 'Sin guardar'; b.className = 'badge ' + (D.guardado ? 'badge--green' : 'badge--yellow'); }
+  const g = $('d-guardar'); if (g) g.disabled = D.guardado || !D.widgets.length;
 }
-function anunciar(t) { const l = $('tablero-live'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); } }
-/* Guarda el orden y el tamaño: solo los documentos que cambiaron */
-async function guardarTablero(cambiados) {
-  if (!T.db || !T.uid) return;
-  const col = T.db.collection('data/users/' + T.uid);
-  for (const it of cambiados) {
-    if (String(it.id).startsWith('local-')) continue;
-    try { await col.doc(it.id).update({ orden: it.orden, tam: it.tam || 'mitad' }); } catch (e) { alerta('No se pudo guardar el orden', 'Intenta de nuevo en un momento.'); return; }
-  }
+function marcarCambio() { D.guardado = false; actualizarCab(); }
+function cabLienzo() {
+  return `<div class="lienzo__cab">
+    <div class="lienzo__titulo">
+      <button type="button" class="btn btn--text" data-accion="inicio">${ICON.atras}Inicio</button>
+      <span class="lienzo__sep" aria-hidden="true">›</span>
+      <label class="sr-only" for="d-nombre">Nombre del dashboard</label>
+      <input id="d-nombre" class="lienzo__nombre" value="${esc(D.nombre)}" maxlength="60" placeholder="Nuevo dashboard" autocomplete="off">
+      <span id="d-estado" class="badge ${D.guardado ? 'badge--green' : 'badge--yellow'}">${D.guardado ? 'Guardado' : 'Sin guardar'}</span>
+    </div>
+    <div class="lienzo__acciones">
+      <button type="button" class="btn btn--outlined" data-accion="d-csv">Descargar CSV</button>
+      <button type="button" class="btn btn--outlined" data-accion="d-nuevo">+ Nuevo dashboard</button>
+      <button type="button" class="btn btn--filled" id="d-guardar" data-accion="d-guardar"${D.guardado || !D.widgets.length ? ' disabled' : ''}>Guardar</button>
+    </div>
+    ${D.confirmando ? `<div class="lienzo__confirma" role="alert"><span>Tienes cambios sin guardar en «${esc(D.nombre || 'este dashboard')}».</span><button type="button" class="btn btn--outlined" data-accion="d-descartar">Descartar y empezar otro</button><button type="button" class="btn btn--text" data-accion="d-cancelar">Seguir aquí</button></div>` : ''}
+  </div>`;
 }
-function reordenar(desde, hasta) {
-  if (desde === hasta || desde < 0 || hasta < 0 || hasta >= T.items.length) return;
-  const [it] = T.items.splice(desde, 1); T.items.splice(hasta, 0, it);
-  const cambiados = [];
-  T.items.forEach((x, i) => { if (x.orden !== i) { x.orden = i; cambiados.push(x); } });
-  pintarTablero();
-  anunciar(`«${it.texto}» quedó en la posición ${hasta + 1} de ${T.items.length}.`);
-  guardarTablero(cambiados);
+function outDe(w) {
+  const r = { ...w.consulta, tipo: 'consulta', texto: w.texto, f: { ...w.consulta.f } };
+  try { return { r, out: responder(r) }; } catch (e) { return null; }
 }
-function moverTarjeta(id, d) {
-  const i = T.items.findIndex(x => x.id === id); reordenar(i, i + d);
-  const b = raiz.querySelector(`[data-mover="${d}"][data-id="${CSS.escape(id)}"]`) || raiz.querySelector(`[data-mover="${-d}"][data-id="${CSS.escape(id)}"]`);
-  if (b) b.focus();
+function widgetHTML(w, i, n) {
+  const x = outDe(w), ancho = w.tam === 'ancho', t = esc(w.texto);
+  let cifra = '', cuerpo = '<p class="widget__vacio">No hay datos para esta consulta.</p>';
+  if (x && !x.out.vacio) { cifra = `<p class="widget__cifra"><b>${esc(x.out.cifra[0])}</b> <span>${esc(x.out.cifra[1])}</span></p>`; cuerpo = w.tabla ? tablaCompleta(x.out) : grafica(x.out, x.r); }
+  return `<article class="widget${ancho ? ' widget--ancho' : ''}" data-id="${esc(w.id)}" aria-label="${t}, posición ${i + 1} de ${n}">
+    <div class="widget__cab">
+      <button type="button" class="btn-icono widget__asa" data-asa="${esc(w.id)}" aria-label="Arrastrar para mover «${t}»" title="Arrastrar para mover">${ICON.asa}</button>
+      <h3 class="widget__titulo"><button type="button" class="widget__abrir" data-w-abrir="${esc(w.id)}">${t}</button></h3>
+      <button type="button" class="btn btn--text" data-w-tabla="${esc(w.id)}" aria-pressed="${!!w.tabla}">${w.tabla ? 'Ver gráfica' : 'Ver tabla'}</button>
+      <button type="button" class="btn-icono" data-w-csv="${esc(w.id)}" aria-label="Descargar «${t}» en CSV" title="Descargar CSV">${ICON.descargar}</button>
+      <details class="widget__mas"><summary class="btn-icono" aria-label="Más acciones de «${t}»" title="Más acciones">${ICON.mas}</summary>
+        <div class="widget__menu">
+          <button type="button" class="widget__op" data-w-mover="-1" data-id="${esc(w.id)}"${i === 0 ? ' disabled' : ''}>${ICON.arriba}Subir</button>
+          <button type="button" class="widget__op" data-w-mover="1" data-id="${esc(w.id)}"${i === n - 1 ? ' disabled' : ''}>${ICON.abajo}Bajar</button>
+          <button type="button" class="widget__op" data-w-tam="${esc(w.id)}">${ancho ? ICON.angosto + 'A la mitad' : ICON.ancho + 'A todo lo ancho'}</button>
+        </div></details>
+      <button type="button" class="btn-icono" data-w-quitar="${esc(w.id)}" aria-label="Quitar «${t}» del dashboard" title="Quitar">${ICON.cerrar}</button>
+    </div>
+    ${cifra}${cuerpo}
+    <details class="como"><summary>Cómo se calculó</summary><p>${x ? esc(ambitoLinea(x.r.f)) : ''}. ${x && x.r.ia ? 'Interpretado con IA; las cifras las calcula el sistema con el censo.' : 'Interpretado por reglas.'} Fuente: censo de personal y nómina, corte 15 oct 2026.</p></details>
+  </article>`;
 }
-function cambiarTam(id) {
-  const it = T.items.find(x => x.id === id); if (!it) return;
-  it.tam = it.tam === 'ancho' ? 'mitad' : 'ancho';
-  pintarTablero(); anunciar(it.tam === 'ancho' ? 'Ahora ocupa todo lo ancho.' : 'Ahora ocupa la mitad.');
-  guardarTablero([it]);
-  const b = raiz.querySelector(`[data-tam="${CSS.escape(id)}"]`); if (b) b.focus();
+function htmlWidgets() {
+  const n = D.widgets.length; if (!n) return '';
+  return `<h2 class="widgets__titulo" id="w-titulo">Fijadas en este dashboard <span class="card__count">${n}</span></h2><div class="widgets__grid">${D.widgets.map((w, i) => widgetHTML(w, i, n)).join('')}</div>`;
 }
+function pintarWidgets() { const el = $('widgets'); if (el) el.innerHTML = htmlWidgets(); actualizarCab(); pintarDashboards(); }
+function marcarFijar() { const b = raiz.querySelector('[data-accion="fijar"]'); if (!b || !S.actual) return; const ya = enDashboard(S.actual.texto); b.disabled = ya; b.textContent = ya ? 'En el dashboard' : 'Fijar en el dashboard'; }
+function fijarWidget() {
+  const r = S.actual; if (!r || enDashboard(r.texto)) return;
+  if (!D.nombre) D.nombre = nombreAuto(r.texto);
+  D.widgets.push(nuevoW(r.texto, consultaGuardable(r)));
+  const ent = S.hilo.find(e => norm(e.texto) === norm(r.texto)); if (ent) { ent.fijada = true; pintarChat(); }
+  const nom = $('d-nombre'); if (nom) nom.value = D.nombre;
+  marcarCambio(); pintarWidgets(); marcarFijar();
+  anunciar(`«${r.texto}» quedó fijada en el dashboard.`);
+  alerta('Fijada en el dashboard', 'Guarda el dashboard para encontrarlo en el inicio.');
+}
+const idxW = id => D.widgets.findIndex(x => x.id === id);
+function reordenarW(desde, hasta) {
+  if (desde === hasta || desde < 0 || hasta < 0 || hasta >= D.widgets.length) return;
+  const [w] = D.widgets.splice(desde, 1); D.widgets.splice(hasta, 0, w);
+  marcarCambio(); pintarWidgets(); anunciar(`«${w.texto}» quedó en la posición ${hasta + 1} de ${D.widgets.length}.`);
+}
+function moverW(id, d) { const i = idxW(id); reordenarW(i, i + d); const b = raiz.querySelector(`[data-asa="${CSS.escape(id)}"]`); if (b) b.focus(); }
+function tamW(id) { const w = D.widgets[idxW(id)]; if (!w) return; w.tam = w.tam === 'ancho' ? 'mitad' : 'ancho'; marcarCambio(); pintarWidgets(); anunciar(w.tam === 'ancho' ? 'Ahora ocupa todo lo ancho.' : 'Ahora ocupa la mitad.'); const b = raiz.querySelector(`[data-asa="${CSS.escape(id)}"]`); if (b) b.focus(); }
+function tablaW(id) { const w = D.widgets[idxW(id)]; if (!w) return; w.tabla = !w.tabla; marcarCambio(); pintarWidgets(); const b = raiz.querySelector(`[data-w-tabla="${CSS.escape(id)}"]`); if (b) b.focus(); }
+function quitarW(id) { const i = idxW(id); if (i < 0) return; const [w] = D.widgets.splice(i, 1); marcarCambio(); pintarWidgets(); marcarFijar(); anunciar(`«${w.texto}» se quitó del dashboard.`); }
 /* Arrastrar y soltar con eventos de puntero (ratón y dedo) */
 let arrastre = null;
 document.addEventListener('pointerdown', e => {
   const asa = e.target.closest('[data-asa]'); if (!asa || !raiz.contains(asa)) return;
-  const card = asa.closest('.tablero-card'); if (!card) return;
+  const card = asa.closest('.widget'); if (!card) return;
   e.preventDefault();
-  arrastre = { id: asa.dataset.asa, desde: T.items.findIndex(x => x.id === asa.dataset.asa), card, destino: null };
+  arrastre = { desde: idxW(asa.dataset.asa), card, destino: null };
   card.classList.add('arrastrando'); asa.setPointerCapture(e.pointerId);
 });
 document.addEventListener('pointermove', e => {
   if (!arrastre) return;
-  const bajo = document.elementFromPoint(e.clientX, e.clientY);
-  const c = bajo && bajo.closest('.tablero-card');
-  raiz.querySelectorAll('.tablero-card.destino').forEach(x => x.classList.remove('destino'));
-  if (c && c !== arrastre.card) { c.classList.add('destino'); arrastre.destino = T.items.findIndex(x => x.id === c.dataset.id); }
-  else arrastre.destino = null;
+  const c = (document.elementFromPoint(e.clientX, e.clientY) || document.body).closest('.widget');
+  raiz.querySelectorAll('.widget.destino').forEach(x => x.classList.remove('destino'));
+  if (c && c !== arrastre.card) { c.classList.add('destino'); arrastre.destino = idxW(c.dataset.id); } else arrastre.destino = null;
 });
 document.addEventListener('pointerup', () => {
   if (!arrastre) return;
-  const a = arrastre; arrastre = null;
-  a.card.classList.remove('arrastrando');
-  raiz.querySelectorAll('.tablero-card.destino').forEach(x => x.classList.remove('destino'));
-  if (a.destino != null) reordenar(a.desde, a.destino);
+  const a = arrastre; arrastre = null; a.card.classList.remove('arrastrando');
+  raiz.querySelectorAll('.widget.destino').forEach(x => x.classList.remove('destino'));
+  if (a.destino != null) reordenarW(a.desde, a.destino);
 });
 document.addEventListener('pointercancel', () => { if (arrastre) { arrastre.card.classList.remove('arrastrando'); arrastre = null; } });
+
+/* Descargas: CSV de una consulta o de todo el dashboard (en producción, .xlsx desde el backend) */
+const limpioCsv = h => String(h).replace(/<small>.*?<\/small>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+function seccionCsv(titulo, out) {
+  const fila = l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+  return [fila([titulo]), fila(out.columnas.map(c => c[0])), ...out.filas.map(x => fila(out.columnas.map(c => limpioCsv(c[1](x)))))].join('\n');
+}
+async function descargar(nombre, texto, filas) {
+  const data = '﻿' + texto;
+  if (DL) {
+    try { await DL.save({ filename: nombre, data }); alerta('Descarga lista', `Se guardaron ${nf(filas)} filas en ${nombre}.`); }
+    catch (e) { if (!e || e.code !== 'declined') alerta('No se pudo descargar', 'Intenta de nuevo en un momento.'); }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv;charset=utf-8' })); a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove(); alerta('Descarga lista', `Se descargaron ${nf(filas)} filas.`);
+}
+const nombreArchivo = t => 'sip-' + norm(t).replace(/\s+/g, '-').slice(0, 40) + '.csv';
+function csvW(id) { const w = D.widgets[idxW(id)], x = w && outDe(w); if (x && !x.out.vacio) descargar(nombreArchivo(w.texto), seccionCsv(w.texto, x.out), x.out.filas.length); }
+function csvActual() { if (S.out && !S.out.vacio) descargar(nombreArchivo(S.actual.texto), seccionCsv(S.actual.texto, S.out), S.out.filas.length); }
+function csvDashboard() {
+  const partes = []; let n = 0;
+  if (S.actual && S.out && !S.out.vacio) { partes.push(seccionCsv(S.actual.texto, S.out)); n += S.out.filas.length; }
+  D.widgets.forEach(w => { const x = outDe(w); if (x && !x.out.vacio) { partes.push(seccionCsv(w.texto, x.out)); n += x.out.filas.length; } });
+  if (!partes.length) { alerta('Nada que descargar', 'Haz una pregunta o fija una respuesta primero.'); return; }
+  descargar(nombreArchivo(D.nombre || 'dashboard'), partes.join('\n\n'), n);
+}
+
+/* Guardar, abrir y borrar dashboards */
+const guardarLocalDS = () => { try { localStorage.setItem('sip-dashboards', JSON.stringify(DS.items.filter(x => !x.legacy))); } catch (e) { /* sin almacenamiento */ } };
+async function guardarDashboard() {
+  if (!D.widgets.length) return;
+  D.nombre = (D.nombre || '').trim() || 'Dashboard sin nombre';
+  const cuerpo = { tipo: 'dashboard', nombre: D.nombre, fecha: Date.now(), widgets: D.widgets.map(w => ({ texto: w.texto, consulta: w.consulta, tam: w.tam || 'mitad', tabla: !!w.tabla })) };
+  if (T.db && T.uid) {
+    try {
+      const col = T.db.collection('data/users/' + T.uid);
+      if (D.id && !String(D.id).startsWith('local-')) await col.doc(D.id).set(cuerpo); else { const ref = await col.add(cuerpo); D.id = ref.id; }
+    } catch (e) { alerta('No se pudo guardar', e && e.code === 'quota_exceeded' ? 'Tienes demasiados dashboards; borra alguno.' : 'Intenta de nuevo en un momento.'); return; }
+  } else {
+    D.id = D.id || 'local-' + Date.now();
+    DS.items = [{ id: D.id, ...cuerpo }, ...DS.items.filter(x => x.id !== D.id)]; guardarLocalDS();
+  }
+  D.guardado = true; actualizarCab(); pintarDashboards(); anunciar(`Dashboard «${D.nombre}» guardado.`);
+  alerta('Dashboard guardado', 'Lo encontrarás en el inicio, en «Mis dashboards».');
+}
+function mostrarLienzo(texto) {
+  S.actual = null; S.out = null; S.persona = null; S.ultimoTexto = texto; D.confirmando = false;
+  mostrarResultado(); if (location.hash !== '#respuesta') location.hash = 'respuesta';
+  $('resultado').innerHTML = pagina(`<section class="card card--base"><p class="tablero__vacio">${D.widgets.length ? `Este dashboard tiene ${D.widgets.length} ${D.widgets.length === 1 ? 'respuesta fijada' : 'respuestas fijadas'}.` : 'Este dashboard aún no tiene respuestas fijadas.'} Pregunta en la conversación para sumar otra.</p></section>`, true);
+  window.scrollTo(0, 0); q.focus({ preventScroll: true });
+}
+function abrirDashboard(id) {
+  const it = DS.items.find(x => x.id === id); if (!it) return;
+  if (sucio()) { alerta('Tienes cambios sin guardar', `Guarda «${D.nombre || 'el dashboard actual'}» o empieza uno nuevo antes de abrir otro.`); return; }
+  Object.assign(D, { id: it.legacy ? null : it.id, nombre: it.nombre, widgets: it.widgets.map(w => nuevoW(w.texto, w.consulta, w.tam, w.tabla)), guardado: !it.legacy });
+  mostrarLienzo(it.nombre);
+}
+function continuarBorrador() { mostrarLienzo(D.nombre || 'Dashboard'); }
+function reiniciarD() { Object.assign(D, { id: null, nombre: '', widgets: [], guardado: false, confirmando: false }); S.actual = null; S.out = null; }
+function nuevoDashboard() { if (sucio()) { D.confirmando = true; const cab = raiz.querySelector('.lienzo__cab'); if (cab) cab.outerHTML = cabLienzo(); const d = raiz.querySelector('[data-accion="d-descartar"]'); if (d) d.focus(); return; } reiniciarD(); S.ultimoTexto = ''; $('resultado').innerHTML = ''; volverInicio(); }
+async function borrarDashboard(id) {
+  const it = DS.items.find(x => x.id === id); DS.items = DS.items.filter(x => x.id !== id); DS.borrando = null;
+  if (D.id === id) D.id = null, D.guardado = false;
+  pintarDashboards(); if (it) anunciar(`Se borró el dashboard «${it.nombre}».`);
+  if (T.db && T.uid) {
+    const col = T.db.collection('data/users/' + T.uid);
+    try { if (it && it.legacy) { for (const d of it.legacyIds || []) await col.doc(d).delete(); } else await col.doc(id).delete(); } catch (e) { alerta('No se pudo borrar', 'Intenta de nuevo en un momento.'); }
+  } else guardarLocalDS();
+}
+function pintarDashboards() {
+  const el = $('dashboards'); if (!el) return;
+  const items = DS.items, borrador = sucio();
+  $('dash-count').textContent = (items.length + (borrador ? 1 : 0)) ? String(items.length + (borrador ? 1 : 0)) : '';
+  if (!T.listo) { el.innerHTML = `<p class="tablero__vacio">Cargando tus dashboards…</p>`; return; }
+  if (!items.length && !borrador) { el.innerHTML = `<p class="tablero__vacio">Haz una pregunta, fija las respuestas que quieras conservar y guarda el dashboard.${T.aviso ? ' ' + esc(T.aviso) : ''}</p>`; return; }
+  const fila = it => it.id === DS.borrando
+    ? `<div class="fila fila--tablero"><span class="hist-confirma" role="alert">¿Borrar «${esc(it.nombre)}»?</span><button type="button" class="btn btn--outlined" data-d-borrar-si="${esc(it.id)}">Sí, borrar</button><button type="button" class="btn btn--text" data-d-borrar-no="1">Cancelar</button></div>`
+    : `<div class="fila fila--tablero"><button type="button" class="fila__abrir" data-d-abrir="${esc(it.id)}">${ICON.tablero}<span class="fila__body"><span class="fila__title">${esc(it.nombre)}</span><span class="fila__sub">${it.widgets.length} ${it.widgets.length === 1 ? 'respuesta' : 'respuestas'}${it.legacy ? ' · tablero anterior' : ' · ' + esc(hace(it.fecha))}</span></span>${ICON.chevron}</button><button type="button" class="btn-icono" data-d-borrar="${esc(it.id)}" aria-label="Borrar el dashboard «${esc(it.nombre)}»" title="Borrar">${ICON.cerrar}</button></div>`;
+  el.innerHTML = `<div class="filas">${borrador ? `<div class="fila fila--tablero"><button type="button" class="fila__abrir" data-accion="d-continuar">${ICON.tablero}<span class="fila__body"><span class="fila__title">${esc(D.nombre || 'Dashboard en curso')}</span><span class="fila__sub">${D.widgets.length} ${D.widgets.length === 1 ? 'respuesta' : 'respuestas'} · sin guardar · continuar</span></span>${ICON.chevron}</button></div>` : ''}${items.map(fila).join('')}</div>${T.aviso ? `<p class="tablero__vacio">${esc(T.aviso)}</p>` : ''}`;
+}
 
 /* ---------- Historial: cada pregunta queda para volver a ella (privado por persona; sin sesión, solo en este navegador) ---------- */
 const H = { items: [], todas: false, confirmando: false };
@@ -1371,48 +1537,42 @@ function menuHist(abrir) {
   if (abrir) { const p = m.querySelector('button'); if (p) p.focus(); }
 }
 
-async function tableroInit() {
-  pintarTablero();
+function legacyADashboard(docs) {
+  const its = docs.filter(d => d.exists && d.data().tipo === 'tablero').map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden ?? 1e9) - (b.orden ?? 1e9));
+  if (!its.length) return null;
+  return { id: 'legacy-tablero', legacy: true, legacyIds: its.map(x => x.id), nombre: 'Mi tablero', fecha: its[0].creado || Date.now(), widgets: its.map(x => ({ texto: x.texto, consulta: { texto: x.texto, ia: !!x.ia, metrica: x.metrica, dim: x.dim, orden: x.orden, n: x.n, f: x.f }, tam: x.tam })) };
+}
+async function dashboardsInit() {
+  try { DL = await claude.use('downloads'); } catch (e) { DL = null; }
+  try { const a = JSON.parse(localStorage.getItem('sip-dashboards') || '[]'); if (Array.isArray(a)) DS.items = a; } catch (e) { DS.items = []; }
+  pintarDashboards();
   let db = null, user = null;
   try { [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); } catch (e) { db = null; }
   const uid = user ? await user.id().catch(() => null) : null;
-  if (!db || !uid) { T.listo = true; T.aviso = 'Sin sesión en claude.ai lo que fijes se pierde al cerrar.'; pintarTablero(); pintarHistorial(); return; }
-  T.db = db; T.uid = uid;
+  if (!db || !uid) { T.listo = true; T.aviso = 'Sin sesión en claude.ai lo que guardes solo vive en este navegador.'; pintarDashboards(); pintarHistorial(); return; }
+  T.db = db; T.uid = uid; DS.items = [];
   const col = db.collection('data/users/' + uid);
-  const timer = setTimeout(() => { if (!T.listo) { T.listo = true; T.aviso = 'Tu tablero no responde todavía; puede estar desactualizado.'; pintarTablero(); } }, 10000);
+  const timer = setTimeout(() => { if (!T.listo) { T.listo = true; T.aviso = 'Tus dashboards no responden todavía; pueden estar desactualizados.'; pintarDashboards(); } }, 10000);
   col.onSnapshot(snap => {
-    T.items = snap.docs.filter(d => d.exists && d.data().tipo === 'tablero').map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden ?? 1e9) - (b.orden ?? 1e9) || (a.creado || 0) - (b.creado || 0));
+    const dash = snap.docs.filter(d => d.exists && d.data().tipo === 'dashboard').map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
+    const leg = legacyADashboard(snap.docs);
+    DS.items = leg ? [...dash, leg] : dash;
     if (!snap.metadata.fromCache) { clearTimeout(timer); T.aviso = ''; }
     H.items = snap.docs.filter(d => d.exists && d.data().tipo === 'historial').map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.fecha || 0) - (a.fecha || 0)).slice(0, MAX_HIST);
-    pintarHistorial();
-    T.listo = true; pintarTablero();
-    const b = raiz.querySelector('[data-accion="fijar"]'); if (b && S.actual) marcarFijar(b);
-  }, () => { clearTimeout(timer); T.listo = true; T.aviso = 'No se pudo leer tu tablero.'; pintarTablero(); });
-}
-function marcarFijar(b) { const ya = enTablero(S.actual.texto); b.disabled = ya; b.textContent = ya ? 'En tu tablero' : 'Agregar a mi tablero'; }
-async function fijar() {
-  const r = S.actual; if (!r || enTablero(r.texto)) return;
-  const item = { ...consultaGuardable(r), tipo: 'tablero', creado: Date.now(), orden: T.items.length, tam: 'mitad' };
-  if (T.db && T.uid) {
-    try { await T.db.collection('data/users/' + T.uid).add(item); alerta('Agregado a tu tablero', 'Lo verás en el inicio, actualizado cada quincena.'); }
-    catch (e) { alerta('No se pudo guardar', e && e.code === 'quota_exceeded' ? 'Tu tablero está lleno; quita alguna respuesta.' : 'Intenta de nuevo en un momento.'); }
-  } else { T.items.push({ id: 'local-' + Date.now(), ...item }); pintarTablero(); alerta('Agregado a tu tablero', 'Sin sesión, se pierde al cerrar.'); }
-  const b = raiz.querySelector('[data-accion="fijar"]'); if (b) marcarFijar(b);
-}
-async function quitar(id) {
-  if (T.db && T.uid && !id.startsWith('local-')) { try { await T.db.collection('data/users/' + T.uid).doc(id).delete(); } catch (e) { alerta('No se pudo quitar', 'Intenta de nuevo en un momento.'); } }
-  else { T.items = T.items.filter(x => x.id !== id); pintarTablero(); }
+    pintarHistorial(); T.listo = true; pintarDashboards();
+  }, () => { clearTimeout(timer); T.listo = true; T.aviso = 'No se pudieron leer tus dashboards.'; pintarDashboards(); });
 }
 
-/* Página completa: envoltorio común de todas las vistas de resultado */
-const puedeDescargar = typeof claude === 'undefined';
+/* Página completa: lienzo de dashboard (encabezado + contenido + widgets fijados) */
 function pagina(contenido, angosta) {
-  return `<div class="pagina${angosta ? ' pagina--angosta' : ''}"><div class="pagina__top"><button type="button" class="btn btn--text" data-accion="inicio">${ICON.atras}Inicio</button></div>${contenido}</div>`;
+  return `<div class="pagina">${cabLienzo()}<div class="${angosta ? 'pagina__contenido--angosta' : ''}">${contenido}</div><section class="widgets" id="widgets" aria-labelledby="w-titulo">${htmlWidgets()}</section></div>`;
 }
 function pintarRespuesta() {
   const r = S.actual, out = S.out = responder(r);
+  if (!D.nombre) D.nombre = nombreAuto(r.texto);
   if (out.vacio) { $('resultado').innerHTML = pagina(`<section class="card card--base">${cabeza(ICON.grafica, 'No hay datos para esa búsqueda', null, 'res-titulo')}</section>${otras(SUGERIDAS, 'Prueba con')}`, true); return; }
   const total = out.filas.length, plural = out.serie ? 'quincenas' : out.metrica === 'contrato' ? 'tipos de contratación' : DIMS[out.dimTabla][1];
+  const ya = enDashboard(r.texto);
   $('resultado').innerHTML = pagina(`
   <div class="pagina__grid">
     <section class="card card--base pagina__main" aria-labelledby="res-titulo">
@@ -1423,19 +1583,16 @@ function pintarRespuesta() {
         <span class="fila__sub">${esc(ambitoLinea(r.f))}</span>
       </span></div>
       ${comparativo(r, out)}
-      ${grafica(out, r)}
+      ${S.detalle ? tablaCompleta(out) : grafica(out, r)}
       <p class="como"><span><b>Cómo se interpretó:</b> ${esc(r.texto)} → ${esc(METRICAS[r.metrica] ? METRICAS[r.metrica].l : '')}${r.f.perfil != null ? ', ' + esc(PERFILES[r.f.perfil].toLowerCase()) : ''}${r.f.base ? ', base' : ''}, ${esc(ambitoTexto(r.f))}, quincena ${r.f.periodo || ULTIMA}</span><span>${r.ia ? 'Interpretado con IA; las cifras se calculan con el censo, no las escribe la IA.' : 'Interpretado por reglas.'}</span><span>Fuente: censo de personal y nómina, corte 15 oct 2026.</span></p>
       <div class="acciones">
+        <button type="button" class="btn btn--text" data-accion="detalle" aria-pressed="${!!S.detalle}">${S.detalle ? 'Ver gráfica' : 'Ver tabla'}</button>
+        <button type="button" class="btn btn--text" data-accion="csv">${ICON.descargar}Descargar CSV</button>
         <button type="button" class="btn btn--outlined" data-accion="copiar">Copiar resumen</button>
-        <button type="button" class="btn btn--outlined" data-accion="fijar"${enTablero(r.texto) ? ' disabled' : ''}>${enTablero(r.texto) ? 'En tu tablero' : 'Agregar a mi tablero'}</button>
+        <button type="button" class="btn btn--filled" data-accion="fijar"${ya ? ' disabled' : ''}>${ya ? 'En el dashboard' : 'Fijar en el dashboard'}</button>
       </div>
     </section>
     <aside class="pagina__lateral" aria-label="Otras preguntas">${otras(relacionadas(r, out))}</aside>
-    <section class="card card--base pagina__tabla" aria-labelledby="det-titulo">
-      ${cabeza(ICON.grafica, esc(out.titulo), `${nf(total)} filas`, 'det-titulo')}
-      ${tablaCompleta(out)}
-      ${puedeDescargar ? `<div class="acciones"><button type="button" class="btn btn--text" data-accion="csv">${ICON.descargar}Descargar CSV</button></div>` : ''}
-    </section>
   </div>`);
 }
 
@@ -1471,7 +1628,7 @@ function pintarChat() {
   $('chat-count').textContent = S.hilo.length ? String(S.hilo.length) : '';
   el.innerHTML = S.hilo.map(e => {
     const activa = e.id === S.activo;
-    return `<div class="chat__par"><p class="chat__pregunta">${esc(e.texto)}</p><button type="button" class="chat__resp${activa ? ' chat__resp--activa' : ''}" data-chat="${esc(e.id)}"${activa ? ' aria-current="true"' : ''} aria-label="Ver la respuesta a: ${esc(e.texto)}">${e.estado === 'pensando' ? '<span class="chat__pensando">Interpretando…</span>' : `<b>${esc(e.cifra || '')}</b><span>${esc(e.frase || '')}</span>`}</button></div>`;
+    return `<div class="chat__par"><p class="chat__pregunta">${esc(e.texto)}</p><button type="button" class="chat__resp${activa ? ' chat__resp--activa' : ''}" data-chat="${esc(e.id)}"${activa ? ' aria-current="true"' : ''} aria-label="Ver la respuesta a: ${esc(e.texto)}">${e.estado === 'pensando' ? '<span class="chat__pensando">Interpretando…</span>' : `<b>${esc(e.cifra || '')}</b><span>${esc(e.frase || '')}</span>${e.fijada ? '<small class="chat__fijada">Fijada en el dashboard</small>' : ''}`}</button></div>`;
   }).join('');
   el.scrollTop = el.scrollHeight;
 }
@@ -1523,7 +1680,7 @@ function mostrarResultado() {
   syncBoton(); pintarChat();
 }
 function mostrarInicio() {
-  S.turno = (S.turno || 0) + 1; pintarTablero();
+  S.turno = (S.turno || 0) + 1; pintarDashboards();
   raiz.classList.remove('con-resultado'); $('resultado').hidden = true; $('chat').hidden = true; menuHist(false);
   $('buscador').insertBefore($('form-busqueda'), $('sip-titulo').nextSibling); q.placeholder = 'Pregunta, nombre o matrícula'; q.setAttribute('aria-label', 'Pregunta, nombre o matrícula');
   q.value = ''; syncBoton(); window.scrollTo(0, 0);
@@ -1590,16 +1747,6 @@ q.addEventListener('blur', () => setTimeout(cerrarSug, 150));
 $('sugerencias').addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); const sg = sugs[+li.dataset.i]; buscar(sg.t, { consulta: sg.c }); } });
 $('form-busqueda').addEventListener('submit', e => { e.preventDefault(); buscar(q.value); });
 
-function csv() {
-  const out = S.out;
-  const limpio = h => String(h).replace(/<small>.*?<\/small>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
-  const lineas = [out.columnas.map(c => c[0]), ...out.filas.map(x => out.columnas.map(c => limpio(c[1](x))))].map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['﻿' + lineas.join('\n')], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'sip-' + norm(S.actual.texto).replace(/\s+/g, '-').slice(0, 40) + '.csv';
-  document.body.appendChild(a); a.click(); a.remove();
-  alerta('Descarga lista', `Se descargaron ${nf(out.filas.length)} filas.`);
-}
 document.addEventListener('click', e => {
   const menuAbierto = $('menu-hist') && !$('menu-hist').hidden;
   if (menuAbierto && !e.target.closest('.chat__menu')) menuHist(false);
@@ -1609,20 +1756,39 @@ document.addEventListener('click', e => {
   if (hq && raiz.contains(hq)) { quitarConsulta(hq.dataset.quitarH); return; }
   const hs = e.target.closest('[data-hist]');
   if (hs && raiz.contains(hs)) { const it = H.items.find(x => x.id === hs.dataset.hist); menuHist(false); if (it) buscar(it.texto, { consulta: it.consulta }); return; }
-  const mv = e.target.closest('[data-mover]');
-  if (mv && raiz.contains(mv)) { moverTarjeta(mv.dataset.id, +mv.dataset.mover); return; }
-  const tm = e.target.closest('[data-tam]');
-  if (tm && raiz.contains(tm)) { cambiarTam(tm.dataset.tam); return; }
-  const qx = e.target.closest('[data-quitar]');
-  if (qx && raiz.contains(qx)) { quitar(qx.dataset.quitar); return; }
+  const wm = e.target.closest('[data-w-mover]');
+  if (wm && raiz.contains(wm)) { moverW(wm.dataset.id, +wm.dataset.wMover); return; }
+  const wt = e.target.closest('[data-w-tam]');
+  if (wt && raiz.contains(wt)) { tamW(wt.dataset.wTam); return; }
+  const wb = e.target.closest('[data-w-tabla]');
+  if (wb && raiz.contains(wb)) { tablaW(wb.dataset.wTabla); return; }
+  const wc = e.target.closest('[data-w-csv]');
+  if (wc && raiz.contains(wc)) { csvW(wc.dataset.wCsv); return; }
+  const wq = e.target.closest('[data-w-quitar]');
+  if (wq && raiz.contains(wq)) { quitarW(wq.dataset.wQuitar); return; }
+  const wa = e.target.closest('[data-w-abrir]');
+  if (wa && raiz.contains(wa)) { const w = D.widgets[idxW(wa.dataset.wAbrir)]; if (w) buscar(w.texto, { consulta: w.consulta }); return; }
+  const da = e.target.closest('[data-d-abrir]');
+  if (da && raiz.contains(da)) { abrirDashboard(da.dataset.dAbrir); return; }
+  const db1 = e.target.closest('[data-d-borrar]');
+  if (db1 && raiz.contains(db1)) { DS.borrando = db1.dataset.dBorrar; pintarDashboards(); const x = raiz.querySelector('[data-d-borrar-no]'); if (x) x.focus(); return; }
+  const db2 = e.target.closest('[data-d-borrar-si]');
+  if (db2 && raiz.contains(db2)) { borrarDashboard(db2.dataset.dBorrarSi); return; }
+  if (e.target.closest('[data-d-borrar-no]')) { DS.borrando = null; pintarDashboards(); return; }
   const b = e.target.closest('[data-preguntar],[data-accion]');
   if (!b || !raiz.contains(b)) return;
   if (b.dataset.preguntar) { buscar(b.dataset.preguntar); return; }
   const a = b.dataset.accion;
   if (a === 'inicio') { e.preventDefault(); volverInicio(); }
   else if (a === 'detalle') { S.detalle = !S.detalle; pintarRespuesta(); const d = raiz.querySelector('[data-accion="detalle"]'); if (d) d.focus(); }
-  else if (a === 'csv') csv();
-  else if (a === 'fijar') fijar();
+  else if (a === 'csv') csvActual();
+  else if (a === 'd-csv') csvDashboard();
+  else if (a === 'd-guardar') guardarDashboard();
+  else if (a === 'd-nuevo') nuevoDashboard();
+  else if (a === 'd-cancelar') { D.confirmando = false; const cab = raiz.querySelector('.lienzo__cab'); if (cab) cab.outerHTML = cabLienzo(); const x = raiz.querySelector('[data-accion="d-nuevo"]'); if (x) x.focus(); }
+  else if (a === 'd-descartar') { reiniciarD(); S.ultimoTexto = ''; $('resultado').innerHTML = ''; volverInicio(); }
+  else if (a === 'd-continuar') continuarBorrador();
+  else if (a === 'fijar') fijarWidget();
   else if (a === 'hist') menuHist($('menu-hist').hidden);
   else if (a === 'nueva') { S.hilo = []; S.activo = null; pintarChat(); volverInicio(); }
   else if (a === 'hist-todas') { menuHist(false); volverInicio(); setTimeout(() => { H.todas = true; pintarHistorial(); const h = $('hist-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ block: 'start' }); h.focus(); } }, 50); }
@@ -1637,9 +1803,10 @@ document.addEventListener('click', e => {
   }
   else if (a === 'sueldo') { const abierto = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!abierto)); b.textContent = abierto ? 'Mostrar sueldo' : 'Ocultar sueldo'; $('sueldo').hidden = abierto; }
 });
+document.addEventListener('input', e => { if (e.target.id === 'd-nombre') { D.nombre = e.target.value; marcarCambio(); } });
 alertasCargo();
 historialInit();
-tableroInit();
+dashboardsInit();
 })();
 </script>
 

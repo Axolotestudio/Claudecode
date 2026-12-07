@@ -1,5 +1,6 @@
 <div class="sip" id="sip">
   <div class="sip-alertas" id="alertas" aria-live="polite"></div>
+  <p class="sr-only" id="anuncios" aria-live="polite"></p>
 
   <section class="sip-buscador" id="buscador" aria-labelledby="sip-titulo">
     <h1 class="sip-titulo" id="sip-titulo">Plantilla y nómina</h1>
@@ -18,10 +19,9 @@
       <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><h2 class="card__head-title" id="cargo-titulo">Qué atender hoy</h2><span class="card__count" id="cargo-cambios"></span></div>
       <div class="alertas" id="alertas-cargo"></div>
     </article>
-    <article class="card card--base" aria-labelledby="tablero-titulo">
-      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><h2 class="card__head-title" id="tablero-titulo">Mi tablero</h2><span class="card__count" id="tablero-count"></span></div>
-      <div id="tablero"></div>
-      <p class="sr-only" id="tablero-live" aria-live="polite"></p>
+    <article class="card card--base" aria-labelledby="dash-titulo">
+      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><h2 class="card__head-title" id="dash-titulo">Mis dashboards</h2><span class="card__count" id="dash-count"></span></div>
+      <div id="dashboards"></div>
     </article>
     <article class="card card--base" aria-labelledby="hist-titulo">
       <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><h2 class="card__head-title" id="hist-titulo">Mis consultas anteriores</h2><span class="card__count" id="historial-count"></span></div>
