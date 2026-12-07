@@ -342,3 +342,26 @@ button.menu__op:focus-visible { outline: 2px solid var(--color-primary-300); out
   .sip-cuerpo { grid-template-columns: minmax(0, 1fr); }
   .sip .chat { position: static; height: auto; min-height: 0; }
 }
+
+/* ---------- Varios dashboards en la misma pantalla ---------- */
+.lienzo__sel { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.lienzo__nombre { min-width: 0; width: min(420px, 62vw); height: 40px; padding: 6px 8px; border: 2px solid transparent; border-radius: var(--radius-sm); background: transparent; font: var(--font-weight-semibold) var(--font-size-xl)/26px var(--font-family); color: var(--color-neutral-700); }
+.lienzo__nombre:hover { border-color: var(--color-neutral-100); }
+.lienzo__nombre:focus-visible { outline: 2px solid transparent; border-color: var(--color-primary-500); background: var(--color-surface); }
+.dash__menu { position: relative; }
+.dash__menu .menu { left: 0; right: auto; width: min(400px, calc(100vw - 32px)); max-height: 60vh; overflow-y: auto; }
+.dash__fila { display: flex; align-items: center; gap: var(--space-1); list-style: none; }
+.dash__fila .menu__op { flex: 1; min-width: 0; }
+.dash__fila .menu__op[aria-checked="true"] { background: var(--color-primary-50); }
+.fijar-en .select { max-width: 220px; }
+.acciones { align-items: center; }
+.lienzo__sel { position: relative; }
+@media (max-width: 560px) {
+  .dash__menu { position: static; }
+  .dash__menu .menu { left: 0; right: 0; width: auto; }
+}
+/* Campo desplegable (Cartillas, formularios p. 19): caja de 40, borde 2 neutral-100, radio 6 */
+.select { height: 40px; max-width: 100%; padding: 6px 12px; border: 2px solid var(--color-neutral-100); border-radius: var(--radius-sm); background: var(--color-surface); font: var(--font-weight-regular) var(--font-size-sm)/18px var(--font-family); color: var(--color-neutral-700); cursor: pointer; }
+.select:hover { border-color: var(--color-neutral-200); }
+.select:focus-visible { outline: 2px solid var(--color-primary-300); outline-offset: 2px; }
+.lienzo__nombre { width: auto; max-width: min(420px, 62vw); }

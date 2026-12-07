@@ -59,3 +59,11 @@ Revisión de escritorio de SIP Web v2.0 (`frontend/index.html` + backend). Sin p
 - **Modelo integrado (una sola pantalla):** no hay «inicio» y «dashboard» separados. A la izquierda va el dashboard personal con «Qué atender hoy», la respuesta a la última pregunta (si hay) y las respuestas fijadas; a la derecha, la conversación siempre visible, con preguntas frecuentes mientras está vacía. Preguntar pone la respuesta arriba del dashboard; «Fijar en mi dashboard» la conserva. El dashboard se guarda solo; se quitaron «Guardar», «+ Nuevo dashboard», «Mis dashboards» y el botón «Inicio» porque el ir y venir entre pantallas confundía.
 - **Lo que no se adopta de la otra versión:** arrancar en blanco, devolver 5 gráficas por pregunta, la línea suavizada y las barras sin valor ni destacado. Se adopta: guardar, descargar y «Ver tabla» por widget.
 - **Riesgos abiertos:** unidad, quincena anterior, alertas y rol no existen en el backend; los sueldos individuales siguen visibles para cualquier perfil.
+
+### Varios dashboards en la misma pantalla
+- El nombre del dashboard (editable) lleva una flecha con la lista de dashboards guardados, ordenada por el último usado, y «+ Nuevo dashboard» al final. Cambiar de dashboard no cambia de pantalla: solo cambia el contenido de la izquierda. «Qué atender hoy» queda fijo arriba en todos.
+- Todo se guarda solo; al entrar se abre el último usado. Tope de 20 dashboards por persona.
+- «Fijar» pregunta en qué dashboard cuando hay más de uno (el actual preseleccionado).
+- En la conversación: «abre mi dashboard de nómina» y «crea un dashboard de enfermería».
+- Un dashboard guarda la consulta y no las cifras: al abrirlo se recalcula con el corte vigente. Congelar una versión («así estaba en octubre») queda fuera.
+- Los dashboards y el tablero de tarjetas de versiones anteriores se importan solos la primera vez que se abre con sesión.

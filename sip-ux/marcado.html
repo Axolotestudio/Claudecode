@@ -5,7 +5,15 @@
   <div class="sip-cuerpo">
     <main class="lienzo" id="lienzo" aria-labelledby="sip-titulo">
       <div class="lienzo__cab">
-        <h1 class="lienzo__h1" id="sip-titulo">Plantilla y nómina</h1>
+        <h1 class="sr-only" id="sip-titulo">Plantilla y nómina</h1>
+        <div class="lienzo__sel">
+          <label class="sr-only" for="d-nombre">Nombre del dashboard</label>
+          <input id="d-nombre" class="lienzo__nombre" value="Mi dashboard" maxlength="60" autocomplete="off">
+          <div class="dash__menu">
+            <button type="button" class="btn-icono" data-accion="d-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-dash" aria-label="Cambiar de dashboard" title="Cambiar de dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <ul class="menu" id="menu-dash" role="menu" aria-label="Mis dashboards" hidden></ul>
+          </div>
+        </div>
         <span id="d-estado" class="badge badge--yellow">Cargando…</span>
         <div class="lienzo__acciones"><button type="button" class="btn btn--outlined" data-accion="d-csv">Descargar CSV</button></div>
       </div>
