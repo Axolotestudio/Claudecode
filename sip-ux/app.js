@@ -662,7 +662,7 @@ function elegirInicial() {
 }
 const anchoNombre = n => { n.style.width = Math.max(8, n.value.length + 2) + 'ch'; };
 function limpiarRespuesta() { S.actual = null; S.out = null; S.activo = null; const r = $('resultado'); if (r) { r.innerHTML = ''; r.hidden = true; } pintarChat(); }
-function pintarTodoDash() { const d = $('d-desc'), ic = itemActual(); if (d) { d.textContent = (ic && ic.descripcion) || ''; d.hidden = !d.textContent; } const n = $('d-nombre'); if (n) { n.value = D.nombre; anchoNombre(n); } pintarWidgets(); marcarFijar(); const b = raiz.querySelector('[data-accion="d-menu"]'); if (b) b.setAttribute('aria-label', `Cambiar de dashboard (${DS.items.length})`); }
+function pintarTodoDash() { const d = $('d-desc'), ic = itemActual(); if (d) { d.textContent = (ic && ic.descripcion) || ''; d.hidden = !d.textContent; } const n = $('d-nombre'); if (n) { n.value = D.nombre; anchoNombre(n); } pintarWidgets(); marcarFijar(); pintarChat(); const b = raiz.querySelector('[data-accion="d-menu"]'); if (b) b.setAttribute('aria-label', `Cambiar de dashboard (${DS.items.length})`); }
 async function abrirDash(id) {
   menuDash(false); if (id === D.id) return;
   const it = DS.items.find(x => x.id === id); if (!it) return;
