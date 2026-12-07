@@ -638,7 +638,7 @@ const nombreUnico = base => { base = (base || 'Dashboard nuevo').trim().slice(0,
 const ESTADOS = { cargando: ['Cargando…', 'badge--yellow'], guardando: ['Guardando…', 'badge--yellow'], guardado: ['Guardado automáticamente', 'badge--green'], local: ['Solo en este navegador', 'badge--yellow'], error: ['No se pudo guardar', 'badge--red'] };
 function actualizarEstado() { const b = $('d-estado'); if (!b) return; const [t, c] = ESTADOS[D.estado] || ESTADOS.cargando; b.textContent = t; b.className = 'badge ' + c; }
 const guardarLocalDS = () => { try { localStorage.setItem('sip-dashboards', JSON.stringify(DS.items)); } catch (e) { /* sin almacenamiento */ } };
-const cuerpoItem = it => ({ tipo: 'dashboard', nombre: it.nombre, fecha: it.fecha || Date.now(), usado: it.usado || Date.now(), widgets: it.widgets || [] });
+const cuerpoItem = it => ({ tipo: 'dashboard', nombre: it.nombre, fecha: it.fecha || Date.now(), usado: it.usado || Date.now(), widgets: it.widgets || [], descripcion: it.descripcion || '' });
 async function guardarItem(it) {
   if (T.db && T.uid) { await T.db.collection('data/users/' + T.uid).doc(it.id).set(cuerpoItem(it)); } else guardarLocalDS();
 }
@@ -658,23 +658,24 @@ function elegirInicial() {
   else { const it = { id: nuevoId(), nombre: 'Mi dashboard', widgets: [], fecha: Date.now(), usado: Date.now() }; DS.items.push(it); cargarD(it); }
 }
 const anchoNombre = n => { n.style.width = Math.max(8, n.value.length + 2) + 'ch'; };
-function pintarTodoDash() { const n = $('d-nombre'); if (n) { n.value = D.nombre; anchoNombre(n); } pintarWidgets(); marcarFijar(); const b = raiz.querySelector('[data-accion="d-menu"]'); if (b) b.setAttribute('aria-label', `Cambiar de dashboard (${DS.items.length})`); }
+function limpiarRespuesta() { S.actual = null; S.out = null; S.activo = null; const r = $('resultado'); if (r) { r.innerHTML = ''; r.hidden = true; } pintarChat(); }
+function pintarTodoDash() { const d = $('d-desc'), ic = itemActual(); if (d) { d.textContent = (ic && ic.descripcion) || ''; d.hidden = !d.textContent; } const n = $('d-nombre'); if (n) { n.value = D.nombre; anchoNombre(n); } pintarWidgets(); marcarFijar(); const b = raiz.querySelector('[data-accion="d-menu"]'); if (b) b.setAttribute('aria-label', `Cambiar de dashboard (${DS.items.length})`); }
 async function abrirDash(id) {
   menuDash(false); if (id === D.id) return;
   const it = DS.items.find(x => x.id === id); if (!it) return;
-  await volcar(); cargarD(it); it.usado = Date.now();
+  await volcar(); cargarD(it); it.usado = Date.now(); limpiarRespuesta();
   try { if (T.db && T.uid) await T.db.collection('data/users/' + T.uid).doc(it.id).update({ usado: it.usado }); else guardarLocalDS(); } catch (e) { /* el orden de uso no es crítico */ }
   pintarTodoDash(); anunciar(`Abrí tu dashboard «${it.nombre}».`);
 }
-async function nuevoDash(nombre) {
+async function nuevoDash(nombre, descripcion) {
   menuDash(false);
   if (DS.items.length >= MAX_DASH) { alerta('Llegaste al límite', `Puedes tener hasta ${MAX_DASH} dashboards; borra alguno para crear otro.`); return null; }
   await volcar();
-  const it = { id: nuevoId(), nombre: nombreUnico(nombre), widgets: [], fecha: Date.now(), usado: Date.now() };
-  DS.items.unshift(it); cargarD(it); pintarTodoDash();
+  const it = { id: nuevoId(), nombre: nombreUnico(nombre), descripcion: (descripcion || '').trim().slice(0, 140), widgets: [], fecha: Date.now(), usado: Date.now() };
+  DS.items.unshift(it); cargarD(it); limpiarRespuesta(); pintarTodoDash();
   try { await guardarItem(it); D.estado = T.db && T.uid ? 'guardado' : 'local'; } catch (e) { D.estado = 'error'; }
   actualizarEstado(); anunciar(`Creé el dashboard «${it.nombre}».`);
-  if (!nombre) { const n = $('d-nombre'); if (n) { n.focus(); n.select(); } }
+  q.focus();
   return it;
 }
 async function borrarDash(id) {
@@ -684,6 +685,35 @@ async function borrarDash(id) {
   if (D.id === id) { elegirInicial(); pintarTodoDash(); }
   anunciar(`Se borró el dashboard «${it.nombre}».`); menuDash(true);
 }
+function modalNuevo(nombre) {
+  menuDash(false);
+  if (DS.items.length >= MAX_DASH) { alerta('Llegaste al límite', `Puedes tener hasta ${MAX_DASH} dashboards; borra alguno para crear otro.`); return; }
+  const previo = document.activeElement, v = document.createElement('div');
+  v.className = 'velo'; v.id = 'modal-nuevo';
+  v.innerHTML = `<form class="modal" role="dialog" aria-modal="true" aria-labelledby="mn-titulo" autocomplete="off" novalidate>
+    <h2 class="modal__titulo" id="mn-titulo">Nuevo dashboard</h2>
+    <div class="campo"><label for="mn-nombre">Nombre</label><input id="mn-nombre" maxlength="60" required value="${esc(nombre || '')}" placeholder="Ej. Vacantes de enfermería"><span class="campo__ayuda" id="mn-error" role="alert"></span></div>
+    <div class="campo"><label for="mn-desc">¿De qué tratará? <span class="campo__op">Opcional</span></label><input id="mn-desc" maxlength="140" placeholder="Ej. Seguimiento semanal de plazas sin cubrir"></div>
+    <div class="modal__acciones"><button type="button" class="btn btn--text" data-mn="cancelar">Cancelar</button><button type="submit" class="btn btn--filled">Crear dashboard</button></div>
+  </form>`;
+  raiz.appendChild(v);
+  const cerrar = () => { v.remove(); document.removeEventListener('keydown', tecla, true); if (previo && previo.focus) previo.focus(); };
+  const tecla = e => {
+    if (e.key === 'Escape') { e.stopPropagation(); cerrar(); }
+    else if (e.key === 'Tab') { const f = [...v.querySelectorAll('input,button')], i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+  };
+  document.addEventListener('keydown', tecla, true);
+  v.addEventListener('click', e => { if (e.target === v || e.target.closest('[data-mn="cancelar"]')) cerrar(); });
+  v.querySelector('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const n = v.querySelector('#mn-nombre').value.trim();
+    if (!n) { v.querySelector('#mn-error').textContent = 'Escribe un nombre para el dashboard.'; v.querySelector('#mn-nombre').focus(); return; }
+    const d = v.querySelector('#mn-desc').value;
+    document.removeEventListener('keydown', tecla, true); v.remove();
+    await nuevoDash(n, d);
+  });
+  v.querySelector(nombre ? '#mn-desc' : '#mn-nombre').focus();
+}
 function menuDash(abrir) {
   const m = $('menu-dash'), b = raiz.querySelector('[data-accion="d-menu"]'); if (!m || !b) return;
   if (abrir) {
@@ -692,7 +722,7 @@ function menuDash(abrir) {
       const k = (it.widgets || []).length;
       return it.id === DS.borrando
         ? `<li role="none" class="menu__confirma"><span role="alert">¿Borrar «${esc(it.nombre)}»?</span><button type="button" role="menuitem" class="btn btn--outlined" data-d-borrar-si="${esc(it.id)}">Sí, borrar</button><button type="button" role="menuitem" class="btn btn--text" data-d-borrar-no="1">Cancelar</button></li>`
-        : `<li role="none" class="dash__fila"><button type="button" role="menuitemradio" aria-checked="${it.id === D.id}" class="menu__op" data-d-ir="${esc(it.id)}"><span>${esc(it.nombre)}<small>${k} ${k === 1 ? 'respuesta' : 'respuestas'}${it.id === D.id ? ' · abierto' : ''}</small></span></button><button type="button" role="menuitem" class="btn-icono" data-d-borrar="${esc(it.id)}" aria-label="Borrar el dashboard «${esc(it.nombre)}»" title="Borrar">${ICON.cerrar}</button></li>`;
+        : `<li role="none" class="dash__fila"><button type="button" role="menuitemradio" aria-checked="${it.id === D.id}" class="menu__op" data-d-ir="${esc(it.id)}"><span>${esc(it.nombre)}<small>${it.descripcion ? esc(it.descripcion) + ' · ' : ''}${k} ${k === 1 ? 'respuesta' : 'respuestas'}${it.id === D.id ? ' · abierto' : ''}</small></span></button><button type="button" role="menuitem" class="btn-icono" data-d-borrar="${esc(it.id)}" aria-label="Borrar el dashboard «${esc(it.nombre)}»" title="Borrar">${ICON.cerrar}</button></li>`;
     }).join('') + `<li role="none"><button type="button" role="menuitem" class="menu__op menu__op--pie" data-accion="d-nuevo"${n >= MAX_DASH ? ' disabled' : ''}><span>+ Nuevo dashboard${n >= MAX_DASH ? `<small>Límite de ${MAX_DASH} dashboards</small>` : ''}</span></button></li>`;
   }
   m.hidden = !abrir; b.setAttribute('aria-expanded', String(abrir));
@@ -922,8 +952,8 @@ async function ejecutarComando(texto, cmd) {
     if (it) { await abrirDash(it.id); ent.frase = `Abrí «${it.nombre}».`; }
     else ent.frase = `No encontré un dashboard con «${cmd.nombre}». Tus dashboards: ${DS.items.map(x => '«' + x.nombre + '»').join(', ')}.`;
   } else {
-    const it = await nuevoDash(cmd.nombre);
-    ent.frase = it ? `Creé «${it.nombre}» y ya está abierto.` : 'No pude crear el dashboard.';
+    modalNuevo(cmd.nombre);
+    ent.frase = 'Para crearlo, ponle nombre y dime de qué tratará en la ventana que se abrió.';
   }
   pintarChat();
 }
@@ -1135,7 +1165,7 @@ document.addEventListener('click', e => {
   else if (a === 'd-csv') csvDashboard();
   else if (a === 'fijar') fijarWidget();
   else if (a === 'd-menu') menuDash($('menu-dash').hidden);
-  else if (a === 'd-nuevo') nuevoDash('');
+  else if (a === 'd-nuevo') modalNuevo('');
   else if (a === 'hist') menuHist($('menu-hist').hidden);
   else if (a === 'nueva') { S.hilo = []; S.activo = null; S.actual = null; S.out = null; $('resultado').innerHTML = ''; $('resultado').hidden = true; pintarChat(); q.focus(); }
   else if (a === 'hist-borrar') { H.confirmando = true; menuHist(true); const x = raiz.querySelector('[data-accion="hist-cancelar"]'); if (x) x.focus(); }
