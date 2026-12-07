@@ -580,6 +580,28 @@ button.menu__op:focus-visible { outline: 2px solid var(--color-primary-300); out
   .lienzo__acciones .btn { flex: 1 1 auto; }
 }
 
+/* ---------- Una sola pantalla: dashboard a la izquierda, conversación siempre a la derecha ---------- */
+.sip { max-width: 1760px; padding-top: var(--space-4); }
+.sip-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--space-5); align-items: start; margin: 0; }
+.lienzo { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.lienzo__cab { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.lienzo__h1 { margin: 0; font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); line-height: 28px; color: var(--color-neutral-700); }
+.lienzo__acciones { margin-left: auto; display: flex; gap: var(--space-2); }
+.sip .resultado { margin-top: 0; }
+.sip .inicio-cargo { display: block; max-width: none; margin-top: 0; }
+.sip .chat { display: flex; }
+.badge--red { background: var(--color-error-100); color: var(--color-error-700); }
+.chat__vacio { display: flex; flex-direction: column; gap: var(--space-2); }
+.chat__vacio p { margin: 0; font-size: var(--font-size-sm); line-height: 20px; color: var(--color-neutral-700); }
+.chat__vacio-t { margin-top: var(--space-2) !important; font-weight: var(--font-weight-semibold); color: var(--color-neutral-600) !important; }
+.chat__sug { height: auto; min-height: 40px; padding: 8px 12px; text-align: left; white-space: normal; justify-content: flex-start; }
+.menu__op--pie { color: var(--color-primary-600); }
+.menu__confirma { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: 8px; list-style: none; font-size: var(--font-size-sm); color: var(--color-error-700); }
+@media (max-width: 900px) {
+  .sip-cuerpo { grid-template-columns: minmax(0, 1fr); }
+  .sip .chat { position: static; height: auto; min-height: 0; }
+}
+
   </style>
 </head>
 <body>
@@ -612,41 +634,27 @@ button.menu__op:focus-visible { outline: 2px solid var(--color-primary-300); out
   <div class="sip-alertas" id="alertas" aria-live="polite"></div>
   <p class="sr-only" id="anuncios" aria-live="polite"></p>
 
-  <section class="sip-buscador" id="buscador" aria-labelledby="sip-titulo">
-    <h1 class="sip-titulo" id="sip-titulo">Plantilla y nómina</h1>
-    <form class="search" id="form-busqueda" role="search" autocomplete="off">
-      <input class="search__input" id="q" type="search" aria-label="Pregunta, nombre o matrícula" placeholder="Pregunta, nombre o matrícula"
-        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias">
-      <button class="search__btn" type="submit" aria-label="Buscar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-      </button>
-      <ul class="menu" id="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
-    </form>
-  </section>
-
-  <section class="inicio-cargo" id="inicio-cargo" aria-label="Qué atender hoy">
-    <article class="card card--base" aria-labelledby="cargo-titulo">
-      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><h2 class="card__head-title" id="cargo-titulo">Qué atender hoy</h2><span class="card__count" id="cargo-cambios"></span></div>
-      <div class="alertas" id="alertas-cargo"></div>
-    </article>
-    <article class="card card--base" aria-labelledby="dash-titulo">
-      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><h2 class="card__head-title" id="dash-titulo">Mis dashboards</h2><span class="card__count" id="dash-count"></span></div>
-      <div id="dashboards"></div>
-    </article>
-    <article class="card card--base" aria-labelledby="hist-titulo">
-      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><h2 class="card__head-title" id="hist-titulo">Mis consultas anteriores</h2><span class="card__count" id="historial-count"></span></div>
-      <div id="historial"></div>
-      <div class="acciones" id="hist-acciones"></div>
-    </article>
-    <article class="card card--base" aria-labelledby="frec-titulo">
-      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01"/></svg></span><h2 class="card__head-title" id="frec-titulo">Preguntas frecuentes de su cargo</h2></div>
-      <div class="filas" id="frec"></div>
-    </article>
-  </section>
-
   <div class="sip-cuerpo">
-    <section class="resultado" id="resultado" hidden aria-label="Respuesta"></section>
-    <aside class="chat" id="chat" hidden aria-label="Conversación">
+    <main class="lienzo" id="lienzo" aria-labelledby="sip-titulo">
+      <div class="lienzo__cab">
+        <h1 class="lienzo__h1" id="sip-titulo">Plantilla y nómina</h1>
+        <span id="d-estado" class="badge badge--yellow">Cargando…</span>
+        <div class="lienzo__acciones"><button type="button" class="btn btn--outlined" data-accion="d-csv">Descargar CSV</button></div>
+      </div>
+
+      <section class="resultado" id="resultado" hidden aria-label="Respuesta"></section>
+
+      <section class="inicio-cargo" id="inicio-cargo" aria-labelledby="cargo-titulo">
+        <article class="card card--base">
+          <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><h2 class="card__head-title" id="cargo-titulo">Qué atender hoy</h2><span class="card__count" id="cargo-cambios"></span></div>
+          <div class="alertas" id="alertas-cargo"></div>
+        </article>
+      </section>
+
+      <section class="widgets" id="widgets" aria-labelledby="w-titulo"></section>
+    </main>
+
+    <aside class="chat" id="chat" aria-label="Conversación">
       <div class="chat__head">
         <span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
         <h2 class="card__head-title">Conversación</h2><span class="card__count" id="chat-count"></span>
@@ -657,7 +665,16 @@ button.menu__op:focus-visible { outline: 2px solid var(--color-primary-300); out
         <button type="button" class="btn-icono" data-accion="nueva" aria-label="Nueva conversación" title="Nueva conversación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
       <div class="chat__hilo" id="chat-hilo" role="log" aria-live="polite" aria-label="Preguntas de esta conversación"></div>
-      <div class="chat__entrada" id="chat-entrada"></div>
+      <div class="chat__entrada" id="chat-entrada">
+        <form class="search" id="form-busqueda" role="search" autocomplete="off">
+          <input class="search__input" id="q" type="search" aria-label="Escribe tu pregunta, un nombre o una matrícula" placeholder="Pregunta, nombre o matrícula"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias">
+          <button class="search__btn" type="submit" aria-label="Buscar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+          </button>
+          <ul class="menu" id="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
+        </form>
+      </div>
     </aside>
   </div>
 </div>
@@ -1061,7 +1078,6 @@ function alertasCargo() {
   ];
   $('alertas-cargo').innerHTML = alertas.map(a => `<button type="button" class="alerta" data-preguntar="${esc(a.q)}"><span class="pill ${a.tono}">${a.etq}</span><b>${esc(a.num)}</b><span>${esc(a.desc)}</span><small>${esc(a.sub)}</small></button>`).join('');
   { const n = alertas.filter(a => a.tono === 'bad').length; $('cargo-cambios').textContent = `${n} ${n === 1 ? 'cambio' : 'cambios'}`; }
-  $('frec').innerHTML = ['¿Qué OOAD tienen mayor porcentaje de vacancia?', '¿Cuántas vacantes de enfermería hay por OOAD?', '¿Cómo ha cambiado la vacancia en el año?'].map(t => `<button type="button" class="fila" data-preguntar="${esc(t)}">${ICON.buscar}<span class="fila__body"><span class="fila__title">${esc(t)}</span><span class="fila__sub">${esc(tipoDe(t))}</span></span>${ICON.chevron}</button>`).join('');
 }
 const $ = id => document.getElementById(id);
 const raiz = $('sip'), q = $('q');
@@ -1288,36 +1304,23 @@ Pregunta: ${JSON.stringify(texto)}`;
 /* ---------- Dashboard: lienzo con la respuesta actual y widgets fijados (privado por persona) ---------- */
 const T = { db: null, uid: null, listo: false, aviso: '' };
 const consultaGuardable = r => ({ texto: r.texto, ia: !!r.ia, metrica: r.metrica, dim: r.dim || null, orden: r.orden || null, n: r.n || null, f: { ooad: r.f.ooad || '', unidad: r.f.unidad || '', perfil: r.f.perfil == null ? null : r.f.perfil, periodo: r.f.periodo || ULTIMA, base: !!r.f.base } });
-const D = { id: null, nombre: '', widgets: [], guardado: false, confirmando: false };
-const DS = { items: [], borrando: null };
-let idW = 0, DL = null;
+const D = { widgets: [], estado: 'cargando', cargado: false };
+const DOC_ID = 'mi-dashboard';
+let idW = 0, DL = null, tGuardar = null;
 const enDashboard = texto => D.widgets.some(x => norm(x.texto) === norm(texto));
-const sucio = () => D.widgets.length > 0 && !D.guardado;
-const nombreAuto = t => { const n = String(t).replace(/[¿?¡!]/g, '').trim(); return n.charAt(0).toUpperCase() + n.slice(1, 48); };
 function anunciar(t) { const l = $('anuncios'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); } }
 const nuevoW = (texto, consulta, tam, tabla) => ({ id: 'w' + (++idW), texto, consulta, tam: tam || 'mitad', tabla: !!tabla });
-
-function actualizarCab() {
-  const b = $('d-estado'); if (b) { b.textContent = D.guardado ? 'Guardado' : 'Sin guardar'; b.className = 'badge ' + (D.guardado ? 'badge--green' : 'badge--yellow'); }
-  const g = $('d-guardar'); if (g) g.disabled = D.guardado || !D.widgets.length;
-}
-function marcarCambio() { D.guardado = false; actualizarCab(); }
-function cabLienzo() {
-  return `<div class="lienzo__cab">
-    <div class="lienzo__titulo">
-      <button type="button" class="btn btn--text" data-accion="inicio">${ICON.atras}Inicio</button>
-      <span class="lienzo__sep" aria-hidden="true">›</span>
-      <label class="sr-only" for="d-nombre">Nombre del dashboard</label>
-      <input id="d-nombre" class="lienzo__nombre" value="${esc(D.nombre)}" maxlength="60" placeholder="Nuevo dashboard" autocomplete="off">
-      <span id="d-estado" class="badge ${D.guardado ? 'badge--green' : 'badge--yellow'}">${D.guardado ? 'Guardado' : 'Sin guardar'}</span>
-    </div>
-    <div class="lienzo__acciones">
-      <button type="button" class="btn btn--outlined" data-accion="d-csv">Descargar CSV</button>
-      <button type="button" class="btn btn--outlined" data-accion="d-nuevo">+ Nuevo dashboard</button>
-      <button type="button" class="btn btn--filled" id="d-guardar" data-accion="d-guardar"${D.guardado || !D.widgets.length ? ' disabled' : ''}>Guardar</button>
-    </div>
-    ${D.confirmando ? `<div class="lienzo__confirma" role="alert"><span>Tienes cambios sin guardar en «${esc(D.nombre || 'este dashboard')}».</span><button type="button" class="btn btn--outlined" data-accion="d-descartar">Descartar y empezar otro</button><button type="button" class="btn btn--text" data-accion="d-cancelar">Seguir aquí</button></div>` : ''}
-  </div>`;
+const ESTADOS = { cargando: ['Cargando…', 'badge--yellow'], guardando: ['Guardando…', 'badge--yellow'], guardado: ['Guardado automáticamente', 'badge--green'], local: ['Solo en este navegador', 'badge--yellow'], error: ['No se pudo guardar', 'badge--red'] };
+function actualizarEstado() { const b = $('d-estado'); if (!b) return; const [t, c] = ESTADOS[D.estado] || ESTADOS.cargando; b.textContent = t; b.className = 'badge ' + c; }
+function marcarCambio() { D.estado = T.db && T.uid ? 'guardando' : 'local'; actualizarEstado(); clearTimeout(tGuardar); tGuardar = setTimeout(guardarAuto, 600); }
+const cuerpoDashboard = () => ({ tipo: 'dashboard', nombre: 'Mi dashboard', fecha: Date.now(), widgets: D.widgets.map(w => ({ texto: w.texto, consulta: w.consulta, tam: w.tam || 'mitad', tabla: !!w.tabla })) });
+async function guardarAuto() {
+  const cuerpo = cuerpoDashboard();
+  if (T.db && T.uid) {
+    try { await T.db.collection('data/users/' + T.uid).doc(DOC_ID).set(cuerpo); D.estado = 'guardado'; }
+    catch (e) { D.estado = 'error'; alerta('No se pudo guardar tu dashboard', 'Se intentará de nuevo con el siguiente cambio.'); }
+  } else { try { localStorage.setItem('sip-dashboard', JSON.stringify(cuerpo)); } catch (e) { /* sin almacenamiento */ } D.estado = 'local'; }
+  actualizarEstado();
 }
 function outDe(w) {
   const r = { ...w.consulta, tipo: 'consulta', texto: w.texto, f: { ...w.consulta.f } };
@@ -1339,27 +1342,25 @@ function widgetHTML(w, i, n) {
           <button type="button" class="widget__op" data-w-mover="1" data-id="${esc(w.id)}"${i === n - 1 ? ' disabled' : ''}>${ICON.abajo}Bajar</button>
           <button type="button" class="widget__op" data-w-tam="${esc(w.id)}">${ancho ? ICON.angosto + 'A la mitad' : ICON.ancho + 'A todo lo ancho'}</button>
         </div></details>
-      <button type="button" class="btn-icono" data-w-quitar="${esc(w.id)}" aria-label="Quitar «${t}» del dashboard" title="Quitar">${ICON.cerrar}</button>
+      <button type="button" class="btn-icono" data-w-quitar="${esc(w.id)}" aria-label="Quitar «${t}» de mi dashboard" title="Quitar">${ICON.cerrar}</button>
     </div>
     ${cifra}${cuerpo}
     <details class="como"><summary>Cómo se calculó</summary><p>${x ? esc(ambitoLinea(x.r.f)) : ''}. ${x && x.r.ia ? 'Interpretado con IA; las cifras las calcula el sistema con el censo.' : 'Interpretado por reglas.'} Fuente: censo de personal y nómina, corte 15 oct 2026.</p></details>
   </article>`;
 }
 function htmlWidgets() {
-  const n = D.widgets.length; if (!n) return '';
-  return `<h2 class="widgets__titulo" id="w-titulo">Fijadas en este dashboard <span class="card__count">${n}</span></h2><div class="widgets__grid">${D.widgets.map((w, i) => widgetHTML(w, i, n)).join('')}</div>`;
+  const n = D.widgets.length;
+  if (!n) return `<h2 class="widgets__titulo" id="w-titulo">Mi dashboard</h2><article class="card card--base"><p class="tablero__vacio">Aquí se acomodan las respuestas que fijes. Pregunta en la conversación y usa «Fijar en mi dashboard».</p></article>`;
+  return `<h2 class="widgets__titulo" id="w-titulo">Mi dashboard <span class="card__count">${n}</span></h2><div class="widgets__grid">${D.widgets.map((w, i) => widgetHTML(w, i, n)).join('')}</div>`;
 }
-function pintarWidgets() { const el = $('widgets'); if (el) el.innerHTML = htmlWidgets(); actualizarCab(); pintarDashboards(); }
-function marcarFijar() { const b = raiz.querySelector('[data-accion="fijar"]'); if (!b || !S.actual) return; const ya = enDashboard(S.actual.texto); b.disabled = ya; b.textContent = ya ? 'En el dashboard' : 'Fijar en el dashboard'; }
+function pintarWidgets() { const el = $('widgets'); if (el) el.innerHTML = htmlWidgets(); actualizarEstado(); }
+function marcarFijar() { const b = raiz.querySelector('[data-accion="fijar"]'); if (!b || !S.actual) return; const ya = enDashboard(S.actual.texto); b.disabled = ya; b.textContent = ya ? 'En mi dashboard' : 'Fijar en mi dashboard'; }
 function fijarWidget() {
   const r = S.actual; if (!r || enDashboard(r.texto)) return;
-  if (!D.nombre) D.nombre = nombreAuto(r.texto);
   D.widgets.push(nuevoW(r.texto, consultaGuardable(r)));
   const ent = S.hilo.find(e => norm(e.texto) === norm(r.texto)); if (ent) { ent.fijada = true; pintarChat(); }
-  const nom = $('d-nombre'); if (nom) nom.value = D.nombre;
   marcarCambio(); pintarWidgets(); marcarFijar();
-  anunciar(`«${r.texto}» quedó fijada en el dashboard.`);
-  alerta('Fijada en el dashboard', 'Guarda el dashboard para encontrarlo en el inicio.');
+  anunciar(`«${r.texto}» quedó fijada en tu dashboard.`);
 }
 const idxW = id => D.widgets.findIndex(x => x.id === id);
 function reordenarW(desde, hasta) {
@@ -1370,7 +1371,7 @@ function reordenarW(desde, hasta) {
 function moverW(id, d) { const i = idxW(id); reordenarW(i, i + d); const b = raiz.querySelector(`[data-asa="${CSS.escape(id)}"]`); if (b) b.focus(); }
 function tamW(id) { const w = D.widgets[idxW(id)]; if (!w) return; w.tam = w.tam === 'ancho' ? 'mitad' : 'ancho'; marcarCambio(); pintarWidgets(); anunciar(w.tam === 'ancho' ? 'Ahora ocupa todo lo ancho.' : 'Ahora ocupa la mitad.'); const b = raiz.querySelector(`[data-asa="${CSS.escape(id)}"]`); if (b) b.focus(); }
 function tablaW(id) { const w = D.widgets[idxW(id)]; if (!w) return; w.tabla = !w.tabla; marcarCambio(); pintarWidgets(); const b = raiz.querySelector(`[data-w-tabla="${CSS.escape(id)}"]`); if (b) b.focus(); }
-function quitarW(id) { const i = idxW(id); if (i < 0) return; const [w] = D.widgets.splice(i, 1); marcarCambio(); pintarWidgets(); marcarFijar(); anunciar(`«${w.texto}» se quitó del dashboard.`); }
+function quitarW(id) { const i = idxW(id); if (i < 0) return; const [w] = D.widgets.splice(i, 1); marcarCambio(); pintarWidgets(); marcarFijar(); anunciar(`«${w.texto}» se quitó de tu dashboard.`); }
 /* Arrastrar y soltar con eventos de puntero (ratón y dedo) */
 let arrastre = null;
 document.addEventListener('pointerdown', e => {
@@ -1418,63 +1419,10 @@ function csvDashboard() {
   if (S.actual && S.out && !S.out.vacio) { partes.push(seccionCsv(S.actual.texto, S.out)); n += S.out.filas.length; }
   D.widgets.forEach(w => { const x = outDe(w); if (x && !x.out.vacio) { partes.push(seccionCsv(w.texto, x.out)); n += x.out.filas.length; } });
   if (!partes.length) { alerta('Nada que descargar', 'Haz una pregunta o fija una respuesta primero.'); return; }
-  descargar(nombreArchivo(D.nombre || 'dashboard'), partes.join('\n\n'), n);
+  descargar(nombreArchivo('mi dashboard'), partes.join('\n\n'), n);
 }
 
 /* Guardar, abrir y borrar dashboards */
-const guardarLocalDS = () => { try { localStorage.setItem('sip-dashboards', JSON.stringify(DS.items.filter(x => !x.legacy))); } catch (e) { /* sin almacenamiento */ } };
-async function guardarDashboard() {
-  if (!D.widgets.length) return;
-  D.nombre = (D.nombre || '').trim() || 'Dashboard sin nombre';
-  const cuerpo = { tipo: 'dashboard', nombre: D.nombre, fecha: Date.now(), widgets: D.widgets.map(w => ({ texto: w.texto, consulta: w.consulta, tam: w.tam || 'mitad', tabla: !!w.tabla })) };
-  if (T.db && T.uid) {
-    try {
-      const col = T.db.collection('data/users/' + T.uid);
-      if (D.id && !String(D.id).startsWith('local-')) await col.doc(D.id).set(cuerpo); else { const ref = await col.add(cuerpo); D.id = ref.id; }
-    } catch (e) { alerta('No se pudo guardar', e && e.code === 'quota_exceeded' ? 'Tienes demasiados dashboards; borra alguno.' : 'Intenta de nuevo en un momento.'); return; }
-  } else {
-    D.id = D.id || 'local-' + Date.now();
-    DS.items = [{ id: D.id, ...cuerpo }, ...DS.items.filter(x => x.id !== D.id)]; guardarLocalDS();
-  }
-  D.guardado = true; actualizarCab(); pintarDashboards(); anunciar(`Dashboard «${D.nombre}» guardado.`);
-  alerta('Dashboard guardado', 'Lo encontrarás en el inicio, en «Mis dashboards».');
-}
-function mostrarLienzo(texto) {
-  S.actual = null; S.out = null; S.persona = null; S.ultimoTexto = texto; D.confirmando = false;
-  mostrarResultado(); if (location.hash !== '#respuesta') location.hash = 'respuesta';
-  $('resultado').innerHTML = pagina(`<section class="card card--base"><p class="tablero__vacio">${D.widgets.length ? `Este dashboard tiene ${D.widgets.length} ${D.widgets.length === 1 ? 'respuesta fijada' : 'respuestas fijadas'}.` : 'Este dashboard aún no tiene respuestas fijadas.'} Pregunta en la conversación para sumar otra.</p></section>`, true);
-  window.scrollTo(0, 0); q.focus({ preventScroll: true });
-}
-function abrirDashboard(id) {
-  const it = DS.items.find(x => x.id === id); if (!it) return;
-  if (sucio()) { alerta('Tienes cambios sin guardar', `Guarda «${D.nombre || 'el dashboard actual'}» o empieza uno nuevo antes de abrir otro.`); return; }
-  Object.assign(D, { id: it.legacy ? null : it.id, nombre: it.nombre, widgets: it.widgets.map(w => nuevoW(w.texto, w.consulta, w.tam, w.tabla)), guardado: !it.legacy });
-  mostrarLienzo(it.nombre);
-}
-function continuarBorrador() { mostrarLienzo(D.nombre || 'Dashboard'); }
-function reiniciarD() { Object.assign(D, { id: null, nombre: '', widgets: [], guardado: false, confirmando: false }); S.actual = null; S.out = null; }
-function nuevoDashboard() { if (sucio()) { D.confirmando = true; const cab = raiz.querySelector('.lienzo__cab'); if (cab) cab.outerHTML = cabLienzo(); const d = raiz.querySelector('[data-accion="d-descartar"]'); if (d) d.focus(); return; } reiniciarD(); S.ultimoTexto = ''; $('resultado').innerHTML = ''; volverInicio(); }
-async function borrarDashboard(id) {
-  const it = DS.items.find(x => x.id === id); DS.items = DS.items.filter(x => x.id !== id); DS.borrando = null;
-  if (D.id === id) D.id = null, D.guardado = false;
-  pintarDashboards(); if (it) anunciar(`Se borró el dashboard «${it.nombre}».`);
-  if (T.db && T.uid) {
-    const col = T.db.collection('data/users/' + T.uid);
-    try { if (it && it.legacy) { for (const d of it.legacyIds || []) await col.doc(d).delete(); } else await col.doc(id).delete(); } catch (e) { alerta('No se pudo borrar', 'Intenta de nuevo en un momento.'); }
-  } else guardarLocalDS();
-}
-function pintarDashboards() {
-  const el = $('dashboards'); if (!el) return;
-  const items = DS.items, borrador = sucio();
-  $('dash-count').textContent = (items.length + (borrador ? 1 : 0)) ? String(items.length + (borrador ? 1 : 0)) : '';
-  if (!T.listo) { el.innerHTML = `<p class="tablero__vacio">Cargando tus dashboards…</p>`; return; }
-  if (!items.length && !borrador) { el.innerHTML = `<p class="tablero__vacio">Haz una pregunta, fija las respuestas que quieras conservar y guarda el dashboard.${T.aviso ? ' ' + esc(T.aviso) : ''}</p>`; return; }
-  const fila = it => it.id === DS.borrando
-    ? `<div class="fila fila--tablero"><span class="hist-confirma" role="alert">¿Borrar «${esc(it.nombre)}»?</span><button type="button" class="btn btn--outlined" data-d-borrar-si="${esc(it.id)}">Sí, borrar</button><button type="button" class="btn btn--text" data-d-borrar-no="1">Cancelar</button></div>`
-    : `<div class="fila fila--tablero"><button type="button" class="fila__abrir" data-d-abrir="${esc(it.id)}">${ICON.tablero}<span class="fila__body"><span class="fila__title">${esc(it.nombre)}</span><span class="fila__sub">${it.widgets.length} ${it.widgets.length === 1 ? 'respuesta' : 'respuestas'}${it.legacy ? ' · tablero anterior' : ' · ' + esc(hace(it.fecha))}</span></span>${ICON.chevron}</button><button type="button" class="btn-icono" data-d-borrar="${esc(it.id)}" aria-label="Borrar el dashboard «${esc(it.nombre)}»" title="Borrar">${ICON.cerrar}</button></div>`;
-  el.innerHTML = `<div class="filas">${borrador ? `<div class="fila fila--tablero"><button type="button" class="fila__abrir" data-accion="d-continuar">${ICON.tablero}<span class="fila__body"><span class="fila__title">${esc(D.nombre || 'Dashboard en curso')}</span><span class="fila__sub">${D.widgets.length} ${D.widgets.length === 1 ? 'respuesta' : 'respuestas'} · sin guardar · continuar</span></span>${ICON.chevron}</button></div>` : ''}${items.map(fila).join('')}</div>${T.aviso ? `<p class="tablero__vacio">${esc(T.aviso)}</p>` : ''}`;
-}
-
 /* ---------- Historial: cada pregunta queda para volver a ella (privado por persona; sin sesión, solo en este navegador) ---------- */
 const H = { items: [], todas: false, confirmando: false };
 const MAX_HIST = 50;
@@ -1509,18 +1457,7 @@ async function borrarHistorial() {
   anunciar('Se borraron tus consultas anteriores.');
   if (T.db && T.uid) { const col = T.db.collection('data/users/' + T.uid); try { for (const id of ids) await col.doc(id).delete(); } catch (e) { alerta('No se pudo borrar todo', 'Intenta de nuevo en un momento.'); } } else guardarLocal();
 }
-const filaHist = it => `<div class="fila fila--tablero"><button type="button" class="fila__abrir" data-hist="${esc(it.id)}" aria-label="Volver a: ${esc(it.texto)}, ${esc(hace(it.fecha))}, ${esc(it.cifra)}">${ICON.reloj}<span class="fila__body"><span class="fila__title">${esc(it.texto)}</span><span class="fila__sub">${esc(hace(it.fecha))} · ${esc(it.cifra)}</span></span></button><button type="button" class="btn-icono" data-quitar-h="${esc(it.id)}" aria-label="Quitar «${esc(it.texto)}» de mis consultas anteriores" title="Quitar">${ICON.cerrar}</button></div>`;
-function pintarHistorial() {
-  const el = $('historial'); if (!el) return;
-  const n = H.items.length;
-  $('historial-count').textContent = n ? String(n) : '';
-  const ac = $('hist-acciones');
-  if (!n) { el.innerHTML = `<p class="tablero__vacio">Tus preguntas quedarán aquí para volver a ellas cuando quieras.${T.db ? '' : ' Sin sesión en claude.ai solo se guardan en este navegador.'}</p>`; ac.innerHTML = ''; return; }
-  el.innerHTML = `<div class="filas">${(H.todas ? H.items : H.items.slice(0, 5)).map(filaHist).join('')}</div>`;
-  ac.innerHTML = H.confirmando
-    ? `<span class="hist-confirma" role="alert">¿Borrar las ${n} consultas?</span><button type="button" class="btn btn--outlined" data-accion="hist-borrar-si">Sí, borrar</button><button type="button" class="btn btn--text" data-accion="hist-cancelar">Cancelar</button>`
-    : `${n > 5 ? `<button type="button" class="btn btn--text" data-accion="hist-mas" aria-expanded="${H.todas}">${H.todas ? 'Ver menos' : `Ver las ${n}`}</button>` : ''}<button type="button" class="btn btn--text" data-accion="hist-borrar">Borrar historial</button>`;
-}
+function pintarHistorial() { const m = $('menu-hist'); if (m && !m.hidden) menuHist(true); }
 function historialInit() {
   try { const a = JSON.parse(localStorage.getItem('sip-historial') || '[]'); if (Array.isArray(a)) H.items = a.slice(0, MAX_HIST); } catch (e) { H.items = []; }
   pintarHistorial();
@@ -1529,47 +1466,58 @@ function historialInit() {
 function menuHist(abrir) {
   const m = $('menu-hist'), b = raiz.querySelector('[data-accion="hist"]'); if (!m || !b) return;
   if (abrir) {
-    m.innerHTML = H.items.length
-      ? H.items.slice(0, 10).map(it => `<li role="none"><button type="button" role="menuitem" class="menu__op" data-hist="${esc(it.id)}"><span>${esc(it.texto)}<small>${esc(hace(it.fecha))} · ${esc(it.cifra)}</small></span></button></li>`).join('') + (H.items.length > 10 ? `<li role="none"><button type="button" role="menuitem" class="menu__op" data-accion="hist-todas"><span>Ver todas en el inicio</span></button></li>` : '')
+    const n = H.items.length;
+    m.innerHTML = n
+      ? H.items.slice(0, 20).map(it => `<li role="none"><button type="button" role="menuitem" class="menu__op" data-hist="${esc(it.id)}"><span>${esc(it.texto)}<small>${esc(hace(it.fecha))} · ${esc(it.cifra)}</small></span></button></li>`).join('')
+        + (H.confirmando
+          ? `<li role="none" class="menu__confirma"><span role="alert">¿Borrar las ${n} consultas?</span><button type="button" role="menuitem" class="btn btn--outlined" data-accion="hist-borrar-si">Sí, borrar</button><button type="button" role="menuitem" class="btn btn--text" data-accion="hist-cancelar">Cancelar</button></li>`
+          : `<li role="none"><button type="button" role="menuitem" class="menu__op menu__op--pie" data-accion="hist-borrar"><span>Borrar historial</span></button></li>`)
       : `<li role="none" class="menu__vacio">Aún no hay consultas anteriores.</li>`;
   }
   m.hidden = !abrir; b.setAttribute('aria-expanded', String(abrir));
   if (abrir) { const p = m.querySelector('button'); if (p) p.focus(); }
 }
 
-function legacyADashboard(docs) {
-  const its = docs.filter(d => d.exists && d.data().tipo === 'tablero').map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.orden ?? 1e9) - (b.orden ?? 1e9));
-  if (!its.length) return null;
-  return { id: 'legacy-tablero', legacy: true, legacyIds: its.map(x => x.id), nombre: 'Mi tablero', fecha: its[0].creado || Date.now(), widgets: its.map(x => ({ texto: x.texto, consulta: { texto: x.texto, ia: !!x.ia, metrica: x.metrica, dim: x.dim, orden: x.orden, n: x.n, f: x.f }, tam: x.tam })) };
-}
+const mezclar = (...listas) => { const vistas = new Set(), out = []; listas.flat().forEach(w => { const k = norm(w.texto); if (!vistas.has(k)) { vistas.add(k); out.push(w); } }); return out; };
 async function dashboardsInit() {
   try { DL = await claude.use('downloads'); } catch (e) { DL = null; }
-  try { const a = JSON.parse(localStorage.getItem('sip-dashboards') || '[]'); if (Array.isArray(a)) DS.items = a; } catch (e) { DS.items = []; }
-  pintarDashboards();
+  try { const a = JSON.parse(localStorage.getItem('sip-dashboard') || 'null'); if (a && Array.isArray(a.widgets)) D.widgets = a.widgets.map(w => nuevoW(w.texto, w.consulta, w.tam, w.tabla)); } catch (e) { /* sin almacenamiento */ }
+  D.estado = 'local'; pintarWidgets();
   let db = null, user = null;
   try { [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); } catch (e) { db = null; }
   const uid = user ? await user.id().catch(() => null) : null;
-  if (!db || !uid) { T.listo = true; T.aviso = 'Sin sesión en claude.ai lo que guardes solo vive en este navegador.'; pintarDashboards(); pintarHistorial(); return; }
-  T.db = db; T.uid = uid; DS.items = [];
+  if (!db || !uid) { T.listo = true; D.estado = 'local'; D.cargado = true; actualizarEstado(); return; }
+  T.db = db; T.uid = uid; D.estado = 'cargando'; actualizarEstado();
   const col = db.collection('data/users/' + uid);
-  const timer = setTimeout(() => { if (!T.listo) { T.listo = true; T.aviso = 'Tus dashboards no responden todavía; pueden estar desactualizados.'; pintarDashboards(); } }, 10000);
+  const timer = setTimeout(() => { if (!D.cargado) { D.cargado = true; D.estado = 'error'; actualizarEstado(); alerta('Tu dashboard no responde', 'Puede estar desactualizado; vuelve a cargar la página.'); } }, 10000);
   col.onSnapshot(snap => {
-    const dash = snap.docs.filter(d => d.exists && d.data().tipo === 'dashboard').map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
-    const leg = legacyADashboard(snap.docs);
-    DS.items = leg ? [...dash, leg] : dash;
-    if (!snap.metadata.fromCache) { clearTimeout(timer); T.aviso = ''; }
     H.items = snap.docs.filter(d => d.exists && d.data().tipo === 'historial').map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.fecha || 0) - (a.fecha || 0)).slice(0, MAX_HIST);
-    pintarHistorial(); T.listo = true; pintarDashboards();
-  }, () => { clearTimeout(timer); T.listo = true; T.aviso = 'No se pudieron leer tus dashboards.'; pintarDashboards(); });
+    if (!D.cargado && !snap.metadata.fromCache) {
+      clearTimeout(timer);
+      const mio = snap.docs.find(d => d.id === DOC_ID && d.exists);
+      const actuales = D.widgets.map(w => ({ texto: w.texto, consulta: w.consulta, tam: w.tam, tabla: w.tabla }));
+      let ws;
+      if (mio) ws = mezclar(mio.data().widgets || [], actuales);
+      else {
+        /* migración: dashboards guardados en versiones anteriores y el tablero de tarjetas */
+        const otros = snap.docs.filter(d => d.exists && d.data().tipo === 'dashboard').sort((a, b) => (b.data().fecha || 0) - (a.data().fecha || 0)).flatMap(d => d.data().widgets || []);
+        const viejos = snap.docs.filter(d => d.exists && d.data().tipo === 'tablero').map(d => d.data()).sort((a, b) => (a.orden ?? 1e9) - (b.orden ?? 1e9)).map(x => ({ texto: x.texto, consulta: { texto: x.texto, ia: !!x.ia, metrica: x.metrica, dim: x.dim, orden: x.orden, n: x.n, f: x.f }, tam: x.tam }));
+        ws = mezclar(otros, viejos, actuales);
+      }
+      D.widgets = ws.filter(w => w && w.consulta && w.consulta.metrica).map(w => nuevoW(w.texto, w.consulta, w.tam, w.tabla));
+      D.cargado = true; D.estado = 'guardado'; pintarWidgets(); marcarFijar();
+      if (!mio && D.widgets.length) marcarCambio();
+    }
+    pintarHistorial();
+  }, () => { clearTimeout(timer); D.estado = 'error'; actualizarEstado(); });
 }
 
 /* Página completa: lienzo de dashboard (encabezado + contenido + widgets fijados) */
 function pagina(contenido, angosta) {
-  return `<div class="pagina">${cabLienzo()}<div class="${angosta ? 'pagina__contenido--angosta' : ''}">${contenido}</div><section class="widgets" id="widgets" aria-labelledby="w-titulo">${htmlWidgets()}</section></div>`;
+  return `<div class="pagina"><div class="${angosta ? 'pagina__contenido--angosta' : ''}">${contenido}</div></div>`;
 }
 function pintarRespuesta() {
   const r = S.actual, out = S.out = responder(r);
-  if (!D.nombre) D.nombre = nombreAuto(r.texto);
   if (out.vacio) { $('resultado').innerHTML = pagina(`<section class="card card--base">${cabeza(ICON.grafica, 'No hay datos para esa búsqueda', null, 'res-titulo')}</section>${otras(SUGERIDAS, 'Prueba con')}`, true); return; }
   const total = out.filas.length, plural = out.serie ? 'quincenas' : out.metrica === 'contrato' ? 'tipos de contratación' : DIMS[out.dimTabla][1];
   const ya = enDashboard(r.texto);
@@ -1589,7 +1537,7 @@ function pintarRespuesta() {
         <button type="button" class="btn btn--text" data-accion="detalle" aria-pressed="${!!S.detalle}">${S.detalle ? 'Ver gráfica' : 'Ver tabla'}</button>
         <button type="button" class="btn btn--text" data-accion="csv">${ICON.descargar}Descargar CSV</button>
         <button type="button" class="btn btn--outlined" data-accion="copiar">Copiar resumen</button>
-        <button type="button" class="btn btn--filled" data-accion="fijar"${ya ? ' disabled' : ''}>${ya ? 'En el dashboard' : 'Fijar en el dashboard'}</button>
+        <button type="button" class="btn btn--filled" data-accion="fijar"${ya ? ' disabled' : ''}>${ya ? 'En mi dashboard' : 'Fijar en mi dashboard'}</button>
       </div>
     </section>
     <aside class="pagina__lateral" aria-label="Otras preguntas">${otras(relacionadas(r, out))}</aside>
@@ -1623,12 +1571,14 @@ function pintarNolo(r) {
 /* ---------- Chat a la derecha: hilo de la conversación; cada respuesta se abre a página completa a la izquierda ---------- */
 let idHilo = 0;
 const aTexto = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+const FRECUENTES = ['¿Qué OOAD tienen mayor porcentaje de vacancia?', '¿Cuántas vacantes de enfermería hay por OOAD?', '¿Cómo ha cambiado la vacancia en el año?', '¿Cuánto cuesta la nómina?'];
 function pintarChat() {
   const el = $('chat-hilo'); if (!el) return;
   $('chat-count').textContent = S.hilo.length ? String(S.hilo.length) : '';
+  if (!S.hilo.length) { el.innerHTML = `<div class="chat__vacio"><p>Pregunta lo que necesites sobre la plantilla y la nómina. Escribe una pregunta, un nombre o una matrícula.</p><p class="chat__vacio-t">Preguntas frecuentes</p>${FRECUENTES.map(t => `<button type="button" class="btn btn--outlined chat__sug" data-preguntar="${esc(t)}">${esc(t)}</button>`).join('')}</div>`; return; }
   el.innerHTML = S.hilo.map(e => {
     const activa = e.id === S.activo;
-    return `<div class="chat__par"><p class="chat__pregunta">${esc(e.texto)}</p><button type="button" class="chat__resp${activa ? ' chat__resp--activa' : ''}" data-chat="${esc(e.id)}"${activa ? ' aria-current="true"' : ''} aria-label="Ver la respuesta a: ${esc(e.texto)}">${e.estado === 'pensando' ? '<span class="chat__pensando">Interpretando…</span>' : `<b>${esc(e.cifra || '')}</b><span>${esc(e.frase || '')}</span>${e.fijada ? '<small class="chat__fijada">Fijada en el dashboard</small>' : ''}`}</button></div>`;
+    return `<div class="chat__par"><p class="chat__pregunta">${esc(e.texto)}</p><button type="button" class="chat__resp${activa ? ' chat__resp--activa' : ''}" data-chat="${esc(e.id)}"${activa ? ' aria-current="true"' : ''} aria-label="Ver la respuesta a: ${esc(e.texto)}">${e.estado === 'pensando' ? '<span class="chat__pensando">Interpretando…</span>' : `<b>${esc(e.cifra || '')}</b><span>${esc(e.frase || '')}</span>${e.fijada ? '<small class="chat__fijada">Fijada en mi dashboard</small>' : ''}`}</button></div>`;
   }).join('');
   el.scrollTop = el.scrollHeight;
 }
@@ -1636,18 +1586,17 @@ function buscar(texto, opciones = {}) {
   texto = String(texto).trim();
   if (!texto) { q.focus(); abrirSug(); return; }
   q.value = ''; syncBoton(); cerrarSug();
-  S.ultimoTexto = texto; mostrarResultado();
+  $('resultado').hidden = false;
   let ent = opciones.entrada;
   if (!ent) { ent = { id: 'c' + (++idHilo), texto, estado: 'pensando' }; S.hilo.push(ent); }
   S.activo = ent.id; pintarChat();
   const cerrar = (cifra, frase, tipo, consulta) => { Object.assign(ent, { estado: 'listo', cifra, frase, tipo: tipo || 'consulta', consulta: consulta || null }); pintarChat(); };
-  if (location.hash !== '#respuesta') location.hash = 'respuesta';
   const r = opciones.consulta && opciones.consulta.metrica
     ? { ...opciones.consulta, tipo: 'consulta', texto, f: { ...opciones.consulta.f } }
     : interpretar(texto, { ooad: '', unidad: '' });
   S.detalle = false; S.persona = null;
   const turno = S.turno = (S.turno || 0) + 1;
-  const enfocar = () => { window.scrollTo(0, 0); q.focus({ preventScroll: true }); };
+  const enfocar = () => { window.scrollTo(0, 0); };
   const anotar = (cifra, consulta) => { if (!opciones.entrada) registrarConsulta(texto, cifra, consulta); };
   if (r.tipo === 'persona') { pintarPersona(r); anotar('Búsqueda de persona', null); cerrar('Persona', 'Búsqueda de persona', 'persona'); }
   else if (r.tipo !== 'nolo') {
@@ -1674,29 +1623,6 @@ function buscar(texto, opciones = {}) {
   }
   enfocar();
 }
-function mostrarResultado() {
-  raiz.classList.add('con-resultado'); $('resultado').hidden = false; $('chat').hidden = false;
-  $('chat-entrada').appendChild($('form-busqueda')); q.placeholder = 'Escribe tu siguiente pregunta'; q.setAttribute('aria-label', 'Escribe tu siguiente pregunta');
-  syncBoton(); pintarChat();
-}
-function mostrarInicio() {
-  S.turno = (S.turno || 0) + 1; pintarDashboards();
-  raiz.classList.remove('con-resultado'); $('resultado').hidden = true; $('chat').hidden = true; menuHist(false);
-  $('buscador').insertBefore($('form-busqueda'), $('sip-titulo').nextSibling); q.placeholder = 'Pregunta, nombre o matrícula'; q.setAttribute('aria-label', 'Pregunta, nombre o matrícula');
-  q.value = ''; syncBoton(); window.scrollTo(0, 0);
-}
-/* El tache y «Inicio» borran la búsqueda; el botón «atrás» del navegador solo vuelve a la vista de inicio */
-function volverInicio() {
-  S.ultimoTexto = ''; $('resultado').innerHTML = '';
-  if (location.hash === '#respuesta') location.hash = 'inicio'; else mostrarInicio();
-  q.focus();
-}
-window.addEventListener('hashchange', () => {
-  if (location.hash === '#respuesta') { if (S.ultimoTexto && $('resultado').innerHTML) mostrarResultado(); else location.hash = 'inicio'; }
-  else mostrarInicio();
-});
-if (location.hash === '#respuesta') location.hash = 'inicio';
-
 /* ---------- Autocompletado: opción de menú Cartillas ---------- */
 let sugs = [], activa = -1;
 const BANCO = [...SUGERIDAS, '¿Qué unidades tienen menos vacantes?', '¿Cuántas vacantes hay en el país?', '¿Cómo han cambiado las vacantes en el año?', 'Vacantes de enfermería por OOAD', 'Personal por tipo de contratación', '¿Qué perfiles faltan en el país?', 'Vacantes por tipo de unidad'];
@@ -1733,7 +1659,7 @@ function syncBoton() {
 botonBarra.addEventListener('mousedown', e => { if (botonBarra.type === 'button') e.preventDefault(); });
 botonBarra.addEventListener('click', () => {
   if (botonBarra.type !== 'button') return;
-  if (raiz.classList.contains('con-resultado')) { q.value = ''; syncBoton(); q.focus(); abrirSug(); } else volverInicio();
+  q.value = ''; syncBoton(); q.focus(); abrirSug();
 });
 q.addEventListener('focus', abrirSug);
 q.addEventListener('input', () => { syncBoton(); abrirSug(); });
@@ -1768,34 +1694,19 @@ document.addEventListener('click', e => {
   if (wq && raiz.contains(wq)) { quitarW(wq.dataset.wQuitar); return; }
   const wa = e.target.closest('[data-w-abrir]');
   if (wa && raiz.contains(wa)) { const w = D.widgets[idxW(wa.dataset.wAbrir)]; if (w) buscar(w.texto, { consulta: w.consulta }); return; }
-  const da = e.target.closest('[data-d-abrir]');
-  if (da && raiz.contains(da)) { abrirDashboard(da.dataset.dAbrir); return; }
-  const db1 = e.target.closest('[data-d-borrar]');
-  if (db1 && raiz.contains(db1)) { DS.borrando = db1.dataset.dBorrar; pintarDashboards(); const x = raiz.querySelector('[data-d-borrar-no]'); if (x) x.focus(); return; }
-  const db2 = e.target.closest('[data-d-borrar-si]');
-  if (db2 && raiz.contains(db2)) { borrarDashboard(db2.dataset.dBorrarSi); return; }
-  if (e.target.closest('[data-d-borrar-no]')) { DS.borrando = null; pintarDashboards(); return; }
   const b = e.target.closest('[data-preguntar],[data-accion]');
   if (!b || !raiz.contains(b)) return;
   if (b.dataset.preguntar) { buscar(b.dataset.preguntar); return; }
   const a = b.dataset.accion;
-  if (a === 'inicio') { e.preventDefault(); volverInicio(); }
-  else if (a === 'detalle') { S.detalle = !S.detalle; pintarRespuesta(); const d = raiz.querySelector('[data-accion="detalle"]'); if (d) d.focus(); }
+  if (a === 'detalle') { S.detalle = !S.detalle; pintarRespuesta(); const d = raiz.querySelector('[data-accion="detalle"]'); if (d) d.focus(); }
   else if (a === 'csv') csvActual();
   else if (a === 'd-csv') csvDashboard();
-  else if (a === 'd-guardar') guardarDashboard();
-  else if (a === 'd-nuevo') nuevoDashboard();
-  else if (a === 'd-cancelar') { D.confirmando = false; const cab = raiz.querySelector('.lienzo__cab'); if (cab) cab.outerHTML = cabLienzo(); const x = raiz.querySelector('[data-accion="d-nuevo"]'); if (x) x.focus(); }
-  else if (a === 'd-descartar') { reiniciarD(); S.ultimoTexto = ''; $('resultado').innerHTML = ''; volverInicio(); }
-  else if (a === 'd-continuar') continuarBorrador();
   else if (a === 'fijar') fijarWidget();
   else if (a === 'hist') menuHist($('menu-hist').hidden);
-  else if (a === 'nueva') { S.hilo = []; S.activo = null; pintarChat(); volverInicio(); }
-  else if (a === 'hist-todas') { menuHist(false); volverInicio(); setTimeout(() => { H.todas = true; pintarHistorial(); const h = $('hist-titulo'); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ block: 'start' }); h.focus(); } }, 50); }
-  else if (a === 'hist-mas') { H.todas = !H.todas; pintarHistorial(); const x = raiz.querySelector('[data-accion="hist-mas"]'); if (x) x.focus(); }
-  else if (a === 'hist-borrar') { H.confirmando = true; pintarHistorial(); const x = raiz.querySelector('[data-accion="hist-cancelar"]'); if (x) x.focus(); }
-  else if (a === 'hist-cancelar') { H.confirmando = false; pintarHistorial(); const x = raiz.querySelector('[data-accion="hist-borrar"]'); if (x) x.focus(); }
-  else if (a === 'hist-borrar-si') borrarHistorial();
+  else if (a === 'nueva') { S.hilo = []; S.activo = null; S.actual = null; S.out = null; $('resultado').innerHTML = ''; $('resultado').hidden = true; pintarChat(); q.focus(); }
+  else if (a === 'hist-borrar') { H.confirmando = true; menuHist(true); const x = raiz.querySelector('[data-accion="hist-cancelar"]'); if (x) x.focus(); }
+  else if (a === 'hist-cancelar') { H.confirmando = false; menuHist(true); }
+  else if (a === 'hist-borrar-si') { borrarHistorial(); menuHist(true); }
   else if (a === 'copiar') {
     const t = `${S.out.cifra[0]} ${S.out.cifra[1]}. ${S.out.frase.replace(/<[^>]+>/g, '')} ${S.actual.texto} · Fuente: censo de personal, corte 15 oct 2026.`;
     const ok = () => alerta('Resumen copiado', 'Ya puedes pegarlo en un correo o documento.');
@@ -1803,8 +1714,8 @@ document.addEventListener('click', e => {
   }
   else if (a === 'sueldo') { const abierto = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!abierto)); b.textContent = abierto ? 'Mostrar sueldo' : 'Ocultar sueldo'; $('sueldo').hidden = abierto; }
 });
-document.addEventListener('input', e => { if (e.target.id === 'd-nombre') { D.nombre = e.target.value; marcarCambio(); } });
 alertasCargo();
+pintarChat();
 historialInit();
 dashboardsInit();
 })();

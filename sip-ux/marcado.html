@@ -2,41 +2,27 @@
   <div class="sip-alertas" id="alertas" aria-live="polite"></div>
   <p class="sr-only" id="anuncios" aria-live="polite"></p>
 
-  <section class="sip-buscador" id="buscador" aria-labelledby="sip-titulo">
-    <h1 class="sip-titulo" id="sip-titulo">Plantilla y nómina</h1>
-    <form class="search" id="form-busqueda" role="search" autocomplete="off">
-      <input class="search__input" id="q" type="search" aria-label="Pregunta, nombre o matrícula" placeholder="Pregunta, nombre o matrícula"
-        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias">
-      <button class="search__btn" type="submit" aria-label="Buscar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-      </button>
-      <ul class="menu" id="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
-    </form>
-  </section>
-
-  <section class="inicio-cargo" id="inicio-cargo" aria-label="Qué atender hoy">
-    <article class="card card--base" aria-labelledby="cargo-titulo">
-      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><h2 class="card__head-title" id="cargo-titulo">Qué atender hoy</h2><span class="card__count" id="cargo-cambios"></span></div>
-      <div class="alertas" id="alertas-cargo"></div>
-    </article>
-    <article class="card card--base" aria-labelledby="dash-titulo">
-      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><h2 class="card__head-title" id="dash-titulo">Mis dashboards</h2><span class="card__count" id="dash-count"></span></div>
-      <div id="dashboards"></div>
-    </article>
-    <article class="card card--base" aria-labelledby="hist-titulo">
-      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><h2 class="card__head-title" id="hist-titulo">Mis consultas anteriores</h2><span class="card__count" id="historial-count"></span></div>
-      <div id="historial"></div>
-      <div class="acciones" id="hist-acciones"></div>
-    </article>
-    <article class="card card--base" aria-labelledby="frec-titulo">
-      <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01"/></svg></span><h2 class="card__head-title" id="frec-titulo">Preguntas frecuentes de su cargo</h2></div>
-      <div class="filas" id="frec"></div>
-    </article>
-  </section>
-
   <div class="sip-cuerpo">
-    <section class="resultado" id="resultado" hidden aria-label="Respuesta"></section>
-    <aside class="chat" id="chat" hidden aria-label="Conversación">
+    <main class="lienzo" id="lienzo" aria-labelledby="sip-titulo">
+      <div class="lienzo__cab">
+        <h1 class="lienzo__h1" id="sip-titulo">Plantilla y nómina</h1>
+        <span id="d-estado" class="badge badge--yellow">Cargando…</span>
+        <div class="lienzo__acciones"><button type="button" class="btn btn--outlined" data-accion="d-csv">Descargar CSV</button></div>
+      </div>
+
+      <section class="resultado" id="resultado" hidden aria-label="Respuesta"></section>
+
+      <section class="inicio-cargo" id="inicio-cargo" aria-labelledby="cargo-titulo">
+        <article class="card card--base">
+          <div class="card__head"><span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><h2 class="card__head-title" id="cargo-titulo">Qué atender hoy</h2><span class="card__count" id="cargo-cambios"></span></div>
+          <div class="alertas" id="alertas-cargo"></div>
+        </article>
+      </section>
+
+      <section class="widgets" id="widgets" aria-labelledby="w-titulo"></section>
+    </main>
+
+    <aside class="chat" id="chat" aria-label="Conversación">
       <div class="chat__head">
         <span class="card__tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
         <h2 class="card__head-title">Conversación</h2><span class="card__count" id="chat-count"></span>
@@ -47,7 +33,16 @@
         <button type="button" class="btn-icono" data-accion="nueva" aria-label="Nueva conversación" title="Nueva conversación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
       <div class="chat__hilo" id="chat-hilo" role="log" aria-live="polite" aria-label="Preguntas de esta conversación"></div>
-      <div class="chat__entrada" id="chat-entrada"></div>
+      <div class="chat__entrada" id="chat-entrada">
+        <form class="search" id="form-busqueda" role="search" autocomplete="off">
+          <input class="search__input" id="q" type="search" aria-label="Escribe tu pregunta, un nombre o una matrícula" placeholder="Pregunta, nombre o matrícula"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias">
+          <button class="search__btn" type="submit" aria-label="Buscar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+          </button>
+          <ul class="menu" id="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
+        </form>
+      </div>
     </aside>
   </div>
 </div>
