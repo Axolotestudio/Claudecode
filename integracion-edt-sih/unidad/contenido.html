@@ -516,7 +516,7 @@
       <div class="s-seg" role="group" aria-label="Ver mejores o por revisar">
         <button class="s-seg__b" type="button" id="rk-mejores" data-rank="mejores" aria-pressed="${modo === 'mejores'}">Mejores 5</button>
         <button class="s-seg__b" type="button" id="rk-revisar" data-rank="revisar" aria-pressed="${modo === 'revisar'}">Por revisar</button></div>
-      <ol class="s-topbar">${filas.map(x => { const w = esPct ? Math.min(100, x.v) : Math.round(100 * x.v / max); return `<li><a href="#/e/${x.n.id}${tab}">${esc(x.n.nombre)}</a><span class="s-num">${fmtVal(x.v)}</span><span class="s-barra s-barra--${esPct ? nivel(x.v) : 'alto'}" role="img" aria-label="${fmtVal(x.v)}"><span style="width:${w}%"></span></span></li>`; }).join('')}</ol></section>`;
+      <ol class="s-topbar">${filas.map(x => { const w = esPct ? Math.min(100, x.v) : Math.round(100 * x.v / max); return `<li><a href="#/e/${x.n.id}${tab}">${esc(x.n.nombre)}</a><span class="s-num">${fmtVal(x.v)}</span><span class="s-barra s-barra--${esPct ? nivel(x.v) : (modo === 'revisar' ? 'bajo' : 'alto')}" role="img" aria-label="${fmtVal(x.v)}"><span style="width:${w}%"></span></span></li>`; }).join('')}</ol></section>`;
   }
   /* Contenido del drawer de una fila: top 5 primero, luego la gráfica. Sin repetir datos de la tabla */
   function bloquesNodo(it, tend) {
