@@ -485,8 +485,13 @@
     if (d.k === 't-fila') {
       const n = ctx.temaNodos.find(x => x.id === d.id); if (!n) { ui.drawer = null; return ''; }
       titulo = n.nombre;
-      cuerpo = (ctx.tema === 'infra' ? tendenciaUso([n]) : tablaPlantilla(plantilla(n)))
-        + bloqueProd(n) + `<a class="s-btn s-btn--outlined" href="#/e/${n.id}?tab=${ctx.tema}">${I.doc}Abrir detalle</a>`;
+      const hs = n.tipo === 'area' ? [] : hijos(n);
+      const medida = ctx.tema === 'infra'
+        ? { tit: 'consultas por consultorio al día', v: h => usoDe([h], ui.semana).cpc }
+        : { tit: 'atenciones por médico', v: h => { const p = plantilla(h); return p.medicos ? usoDe([h], ui.semana).at / p.medicos : null; } };
+      const vals = hs.map(h => ({ n: h, v: medida.v(h) })).filter(x => x.v != null);
+      cuerpo = bloqueTop(`Top 5 · ${medida.tit}`, vals, fmt1, false)
+        + `<a class="s-btn s-btn--outlined" href="#/e/${n.id}?tab=${ctx.tema}">${I.doc}Abrir detalle</a>`;
     } else if (ctx.tema === 'infra' && RECURSO[d.id]) {
       const [t, , i, etq] = RECURSO[d.id], nodos = ctx.temaNodos;
       titulo = t; cuerpo = tablaRecurso(d.id, nodos);
@@ -501,35 +506,35 @@
         <button class="s-btn-icono" type="button" id="drawer-cerrar" data-cerrar aria-label="Cerrar detalle"><span class="s-icono-caja">${I.cerrar}</span></button></header>
       <div class="s-drawer__cuerpo">${cuerpo}</div></aside>`;
   }
-  /* Contenido del drawer de una fila: no repite la tabla. Gráfica, listado a revisar y top 5 según el nivel */
-  function bloquesNodo(it) {
-    const n = it.n, m = it.m;
+  /* Top 5 del drawer: mejores primero, con selector a «por revisar» en el mismo bloque. vals: [{n, v}] */
+  function bloqueTop(titulo, vals, fmtVal, esPct) {
+    if (!vals.length) return `<section class="s-drawer__bloque"><h3>${titulo}</h3><p class="s-vacio-bloque">Sin niveles inferiores para comparar.</p></section>`;
+    const orden = vals.slice().sort((a, b) => a.v - b.v), modo = ui.rankModo === 'revisar' ? 'revisar' : 'mejores';
+    const filas = modo === 'mejores' ? orden.slice().reverse().slice(0, TOP) : orden.slice(0, TOP);
+    const max = Math.max(1, ...orden.map(x => x.v)), tab = ctx.tema ? '?tab=' + ctx.tema : '';
+    return `<section class="s-drawer__bloque"><h3>${titulo}</h3>
+      <div class="s-seg" role="group" aria-label="Ver mejores o por revisar">
+        <button class="s-seg__b" type="button" id="rk-mejores" data-rank="mejores" aria-pressed="${modo === 'mejores'}">Mejores 5</button>
+        <button class="s-seg__b" type="button" id="rk-revisar" data-rank="revisar" aria-pressed="${modo === 'revisar'}">Por revisar</button></div>
+      <ol class="s-topbar">${filas.map(x => { const w = esPct ? Math.min(100, x.v) : Math.round(100 * x.v / max); return `<li><a href="#/e/${x.n.id}${tab}">${esc(x.n.nombre)}</a><span class="s-num">${fmtVal(x.v)}</span><span class="s-barra s-barra--${esPct ? nivel(x.v) : 'alto'}" role="img" aria-label="${fmtVal(x.v)}"><span style="width:${w}%"></span></span></li>`; }).join('')}</ol></section>`;
+  }
+  /* Contenido del drawer de una fila: top 5 primero, luego la gráfica. Sin repetir datos de la tabla */
+  function bloquesNodo(it, tend) {
+    const n = it.n;
     const notas = n.tipo === 'medico' && typeof notasFila === 'function' && typeof notasDe === 'function'
       ? `<section class="s-drawer__bloque"><h3>Notas médicas por tipo</h3>${notasFila(notasDe(n, ui.semana))}</section>` : '';
-    const sinMeta = `<section class="s-drawer__bloque"><h3>Atenciones sin meta</h3><div class="s-tabla-scroll" role="region" aria-label="Atenciones sin meta" tabindex="0"><table class="s-tabla"><caption class="s-sr">Urgencias y hospitalización, real de la semana</caption>
-      <thead><tr><th scope="col">Atención</th><th scope="col" class="s-der">Real</th></tr></thead>
-      <tbody><tr><td>Urgencias</td><td class="s-der s-num">${fmt(m.ur)}</td></tr><tr><td>Hospitalización</td><td class="s-der s-num">${fmt(m.hr)}</td></tr></tbody></table></div></section>`;
     const abrir = `<a class="s-btn s-btn--outlined" href="#/e/${n.id}">${I.doc}Abrir ${n.tipo === 'medico' ? 'expediente' : 'detalle'}</a>`;
-    if (n.tipo === 'medico') return `${sinMeta}${notas}${abrir}`;
+    if (n.tipo === 'medico') return `${tend}${notas}${abrir}`;
+    let top;
     if (n.tipo === 'area') {
-      const pers = personalArea(n).map(p => { const x = p.med ? item(p.med, ui.semana) : null; return { p, cump: x && x.plan > 0 ? x.cump : null }; });
-      const conMeta = pers.filter(x => x.cump != null).sort((a, b) => a.cump - b.cump);
-      const sin = pers.filter(x => x.cump == null).sort((a, b) => a.p.nombre.localeCompare(b.p.nombre, 'es'));
-      const filas = conMeta.concat(sin);
-      const lista = `<section class="s-drawer__bloque"><h3>Personal a revisar · ${fmt(filas.length)}</h3><div class="s-tabla-scroll" role="region" aria-label="Personal a revisar" tabindex="0"><table class="s-tabla"><caption class="s-sr">Personal del servicio, de menor a mayor cumplimiento</caption>
-        <thead><tr><th scope="col">Personal</th><th scope="col" class="s-der">Cumplimiento</th></tr></thead>
-        <tbody>${filas.map(x => `<tr><td><div>${esc(x.p.nombre)}</div><div class="s-fila__sub">${NOMBRE_CAT[x.p.cat]}</div></td><td class="s-der s-num">${x.cump == null ? '<span class="s-sinmeta">Sin meta</span>' : x.cump + ' %'}</td></tr>`).join('')}</tbody></table></div></section>`;
-      const mejores = conMeta.slice().reverse().slice(0, TOP).map(x => ({ n: x.p.med, v: x.cump }));
-      return `${sinMeta}${lista}${ranking(`Top ${TOP} mejores del servicio`, mejores, v => `${v} %`)}${abrir}`;
+      const vals = personalArea(n).map(p => { const x = p.med ? item(p.med, ui.semana) : null; return x && x.plan > 0 && x.cump != null ? { n: p.med, v: x.cump } : null; }).filter(Boolean);
+      top = bloqueTop('Personal · cumplimiento', vals, v => `${v} %`, true);
+    } else {
+      const hs = hijos(n).map(h => item(h, ui.semana));
+      const plural = { ooad: 'OOAD', umae: 'Unidades', unidad: 'Unidades', area: 'Servicios', medico: 'Personal' }[hs.length ? hs[0].n.tipo : ''] || 'Entidades';
+      top = bloqueTop(`${plural} · cumplimiento`, hs.filter(x => x.plan > 0 && x.cump != null).map(x => ({ n: x.n, v: x.cump })), v => `${v} %`, true);
     }
-    const hs = hijos(n).map(h => item(h, ui.semana));
-    const plural = { ooad: 'OOAD', umae: 'Unidades', unidad: 'Unidades', area: 'Servicios', medico: 'Personal' }[hs.length ? hs[0].n.tipo : ''] || 'Entidades';
-    const aRevisar = hs.filter(x => x.plan > 0 && x.brecha > 0).sort((a, b) => b.brecha - a.brecha);
-    const listado = `<section class="s-drawer__bloque"><h3>Por revisar: ${plural.toLowerCase()} · ${fmt(aRevisar.length)}</h3>${aRevisar.length
-      ? `<ol class="s-top">${aRevisar.map(x => `<li><a href="#/e/${x.id}">${esc(x.nombre)}</a><span class="s-num s-brecha">Faltan ${fmt(x.brecha)}</span></li>`).join('')}</ol>`
-      : '<p class="s-vacio-bloque">Ninguna con brecha.</p>'}</section>`;
-    const mejores = hs.filter(x => x.plan > 0 && x.cump != null).sort((a, b) => b.cump - a.cump).slice(0, TOP).map(x => ({ n: x.n, v: x.cump }));
-    return `${sinMeta}${listado}${ranking(`Top ${TOP} mejores: ${plural.toLowerCase()}`, mejores, v => `${v} %`)}${abrir}`;
+    return `${top}${tend}${abrir}`;
   }
   function drawer() {
     if (ui.drawer && ui.drawer.k === 't-pers') { const n = nodos[ui.drawer.id]; if (n) return drawerPersona(n); ui.drawer = null; return ''; }
@@ -549,7 +554,7 @@
     const datosMed = it && it.n.tipo === 'medico' ? (() => { const e = expediente(it.n); return `<p class="s-drawer__dato">${esc(estatusMedico(it.n))} · ${esc(e.turno)} · Categoría contractual: ${esc(e.categoria)}</p>`; })() : '';
     const tend = `<section class="s-drawer__bloque"><h3>Real frente a planeado, últimas 8 semanas</h3>${tendencia(set)}</section>`;
     let resto;
-    if (it) resto = bloquesNodo(it);
+    if (it) resto = bloquesNodo(it, tend);
     else {
       const top = ctx.items.filter(x => x.plan > 0 && x.brecha > 0).sort((a, b) => b.brecha - a.brecha).slice(0, TOP);
       resto = `<section class="s-drawer__bloque"><h3>Mayores faltantes en la semana ${ui.semana}</h3>${top.length
@@ -559,7 +564,7 @@
     return `<aside class="s-drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-titulo">
       <header class="s-drawer__cab"><div><h2 id="drawer-titulo" tabindex="-1">${esc(titulo)}</h2><p>${esc(sub)}</p></div>
         <button class="s-btn-icono" type="button" id="drawer-cerrar" data-cerrar aria-label="Cerrar detalle"><span class="s-icono-caja">${I.cerrar}</span></button></header>
-      <div class="s-drawer__cuerpo">${datosMed}${tabla}${tend}${resto}</div></aside>`;
+      <div class="s-drawer__cuerpo">${datosMed}${tabla}${it ? '' : tend}${resto}</div></aside>`;
   }
 
   /* Detalle del médico */
@@ -1094,6 +1099,7 @@
     if (ev.target.closest('[data-nav-fondo]')) { ui.navAbierto = false; return render(); }
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.nav) { if (b.dataset.nav === 'colapsar') ui.navColapsado = !ui.navColapsado; else ui.navAbierto = b.dataset.nav === 'abrir'; return render(); }
+    if (b.dataset.rank) { ui.rankModo = b.dataset.rank; const rid = b.id; render({ sinSalida: true }); const rx = document.getElementById(rid); if (rx) rx.focus(); return; }
     if (b.dataset.drawer) {
       const mismo = ui.drawer && ui.drawer.k === b.dataset.drawer && ui.drawer.id === b.dataset.id;
       if (mismo) return cerrarDrawer();
