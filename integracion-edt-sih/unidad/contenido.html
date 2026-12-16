@@ -347,7 +347,7 @@
     const cump = pct == null ? '' : `<div class="s-resumen__cump"><div class="s-resumen__cump-cab">${tagCump(pct)}<span class="s-bloque__meta">${falta > 0 ? `Faltan <strong class="s-num">${fmt(falta)}</strong>` : 'Meta cumplida'}</span></div></div>`;
     const semana = sPlan ? `<p class="s-resumen__sem">Semana ${ui.semana}: real <strong class="s-num">${fmt(sReal)}</strong> de <strong class="s-num">${fmt(sPlan)}</strong> planeados · cumplimiento <strong class="s-num">${sPct} %</strong> · faltan <strong class="s-num">${fmt(sFalta)}</strong></p>` : '';
     return `<section class="s-seccion" aria-labelledby="t-acu"><div class="s-seccion__cab"><h2 id="t-acu" class="s-seccion__h" tabindex="-1">Productividad acumulada <strong>${al}</strong></h2><p class="s-periodo">Periodo comprendido de la semana <mark class="s-num">1</mark> a la semana <mark class="s-num">${ui.semana}</mark></p></div>
-      <section class="s-panel s-panel--prod s-resumen" aria-label="Resumen de productividad acumulada">
+      <section class="s-panel s-panel--prod s-resumen" aria-label="Resumen de productividad acumulada" data-nivel="${ctx.nivelCard || ''}">
         <button class="s-bloque__abrir" type="button" id="card-acu" data-drawer="acu" aria-pressed="${!!sel}" aria-label="Ver detalle de la productividad acumulada"></button>
         <div class="s-acu">
           <div class="s-acu__col">
@@ -1058,6 +1058,7 @@
     ctx.items = []; ctx.agg = null; ctx.tema = null; ctx.temaNodos = []; ctx.temaHijos = false;
     const n = id ? obtener(id) : NACIONAL;
     if (id && !n) { location.hash = '#/'; return; }
+    ctx.nivelCard = !id ? 'nac' : ({ ooad: 'ooad', umae: 'ooad', unidad: 'unidad' }[n.tipo] || '');
     ctx.alcance = hash === '#/p' ? 'Personal' : !id ? ({ todo: 'Nivel Nacional', ooad: 'OOAD', umae: 'UMAE' }[RUTAS_SECCION[hash] || 'todo']) : n.nombre;
     if (!id && !(hash in RUTAS_SECCION) && hash !== '#/p') { location.hash = '#/'; return; }
     const act = document.activeElement, focoId = act && act.id && $app.contains(act) ? act.id : null, caret = act && act.selectionStart;

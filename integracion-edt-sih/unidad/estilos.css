@@ -990,6 +990,10 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
 .s-fila:has(.s-ojo):hover, .s-tabla tbody tr:has(.s-ojo):hover, .s-rank__fila--ojo:hover { background: var(--color-primary-50); }
 .s-fila:has(.s-ojo[aria-pressed="true"]), .s-tabla tbody tr:has(.s-ojo[aria-pressed="true"]), .s-rank__fila--ojo:has(.s-ojo[aria-pressed="true"]) { background: var(--color-primary-50); box-shadow: inset 3px 0 0 var(--color-primary-500); }
 
+/* Tarjeta de productividad acumulada: el fondo cambia con el nivel (nacional verde agua, OOAD/UMAE amarillo, unidad azul) */
+.s-panel--prod[data-nivel="ooad"] { background: linear-gradient(90deg, var(--color-pollen-100) 0%, var(--color-surface) 85%); }
+.s-panel--prod[data-nivel="unidad"] { background: linear-gradient(90deg, var(--color-sky-50) 0%, var(--color-surface) 85%); }
+
 /* Director de unidad */
 .s-contenido { max-width: none; margin: 0; }
 .s-alertas { margin-top: var(--space-4); padding: var(--space-4) var(--space-5); }

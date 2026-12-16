@@ -1249,6 +1249,10 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
 .s-fila:has(.s-ojo):hover, .s-tabla tbody tr:has(.s-ojo):hover, .s-rank__fila--ojo:hover { background: var(--color-primary-50); }
 .s-fila:has(.s-ojo[aria-pressed="true"]), .s-tabla tbody tr:has(.s-ojo[aria-pressed="true"]), .s-rank__fila--ojo:has(.s-ojo[aria-pressed="true"]) { background: var(--color-primary-50); box-shadow: inset 3px 0 0 var(--color-primary-500); }
 
+/* Tarjeta de productividad acumulada: el fondo cambia con el nivel (nacional verde agua, OOAD/UMAE amarillo, unidad azul) */
+.s-panel--prod[data-nivel="ooad"] { background: linear-gradient(90deg, var(--color-pollen-100) 0%, var(--color-surface) 85%); }
+.s-panel--prod[data-nivel="unidad"] { background: linear-gradient(90deg, var(--color-sky-50) 0%, var(--color-surface) 85%); }
+
 /* Director de unidad */
 .s-contenido { max-width: none; margin: 0; }
 .s-alertas { margin-top: var(--space-4); padding: var(--space-4) var(--space-5); }
@@ -1636,7 +1640,7 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
     const cump = pct == null ? '' : `<div class="s-resumen__cump"><div class="s-resumen__cump-cab">${tagCump(pct)}<span class="s-bloque__meta">${falta > 0 ? `Faltan <strong class="s-num">${fmt(falta)}</strong>` : 'Meta cumplida'}</span></div></div>`;
     const semana = sPlan ? `<p class="s-resumen__sem">Semana ${ui.semana}: real <strong class="s-num">${fmt(sReal)}</strong> de <strong class="s-num">${fmt(sPlan)}</strong> planeados · cumplimiento <strong class="s-num">${sPct} %</strong> · faltan <strong class="s-num">${fmt(sFalta)}</strong></p>` : '';
     return `<section class="s-seccion" aria-labelledby="t-acu"><div class="s-seccion__cab"><h2 id="t-acu" class="s-seccion__h" tabindex="-1">Productividad acumulada <strong>${al}</strong></h2><p class="s-periodo">Periodo comprendido de la semana <mark class="s-num">1</mark> a la semana <mark class="s-num">${ui.semana}</mark></p></div>
-      <section class="s-panel s-panel--prod s-resumen" aria-label="Resumen de productividad acumulada">
+      <section class="s-panel s-panel--prod s-resumen" aria-label="Resumen de productividad acumulada" data-nivel="${ctx.nivelCard || ''}">
         <button class="s-bloque__abrir" type="button" id="card-acu" data-drawer="acu" aria-pressed="${!!sel}" aria-label="Ver detalle de la productividad acumulada"></button>
         <div class="s-acu">
           <div class="s-acu__col">
@@ -2347,6 +2351,7 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
     ctx.items = []; ctx.agg = null; ctx.tema = null; ctx.temaNodos = []; ctx.temaHijos = false;
     const n = id ? obtener(id) : NACIONAL;
     if (id && !n) { location.hash = '#/'; return; }
+    ctx.nivelCard = !id ? 'nac' : ({ ooad: 'ooad', umae: 'ooad', unidad: 'unidad' }[n.tipo] || '');
     ctx.alcance = hash === '#/p' ? 'Personal' : !id ? ({ todo: 'Nivel Nacional', ooad: 'OOAD', umae: 'UMAE' }[RUTAS_SECCION[hash] || 'todo']) : n.nombre;
     if (!id && !(hash in RUTAS_SECCION) && hash !== '#/p') { location.hash = '#/'; return; }
     const act = document.activeElement, focoId = act && act.id && $app.contains(act) ? act.id : null, caret = act && act.selectionStart;
