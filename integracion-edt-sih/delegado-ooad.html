@@ -1244,6 +1244,11 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
 .s-topbar a { font-weight: var(--font-weight-medium); overflow-wrap: anywhere; }
 .s-topbar .s-barra { grid-column: 1 / -1; width: 100%; }
 
+/* Toda la fila abre el drawer: hover y fila seleccionada visibles */
+.s-fila:has(.s-ojo), .s-tabla tbody tr:has(.s-ojo), .s-rank__fila--ojo { cursor: pointer; }
+.s-fila:has(.s-ojo):hover, .s-tabla tbody tr:has(.s-ojo):hover, .s-rank__fila--ojo:hover { background: var(--color-primary-50); }
+.s-fila:has(.s-ojo[aria-pressed="true"]), .s-tabla tbody tr:has(.s-ojo[aria-pressed="true"]), .s-rank__fila--ojo:has(.s-ojo[aria-pressed="true"]) { background: var(--color-primary-100); box-shadow: inset 3px 0 0 var(--color-primary-500); }
+
 /* Versión delegado: a todo el ancho */
 .s-contenido { max-width: none; margin: 0; }
 
@@ -2347,6 +2352,11 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
   }
   $app.addEventListener('click', ev => {
     if (ev.target.closest('[data-nav-fondo]')) { ui.navAbierto = false; return render(); }
+    /* Toda la fila dispara el drawer (el ojo queda para teclado y como indicador) */
+    if (!ev.target.closest('a, button, input, select, textarea, label, summary') && !String(window.getSelection()).length) {
+      const fila = ev.target.closest('.s-fila, .s-tabla tbody tr, .s-rank__fila--ojo'), o = fila && fila.querySelector('.s-ojo');
+      if (o) return o.click();
+    }
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.nav) { if (b.dataset.nav === 'colapsar') ui.navColapsado = !ui.navColapsado; else ui.navAbierto = b.dataset.nav === 'abrir'; return render(); }
     if (b.dataset.rank) { ui.rankModo = b.dataset.rank; const rid = b.id; render({ sinSalida: true }); const rx = document.getElementById(rid); if (rx) rx.focus(); return; }
