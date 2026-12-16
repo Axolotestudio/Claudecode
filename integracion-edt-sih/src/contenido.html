@@ -237,7 +237,7 @@
   const ui = { semana: SEMANA_ACTUAL, vistas: {}, conteo: 0, drawer: null, retorno: null, enfocar: false, navColapsado: false, navAbierto: false };
   const ctx = { items: [], agg: null };
   function vista(id, def) {
-    ui.vistas[id] = ui.vistas[id] || Object.assign({ pagina: 1, q: '', estado: '', tipo: '', tipoU: '', area: '', tab: 'prod', ver: 'areas', cat: '', orden: { k: 'cump', dir: 1 }, ordenI: { k: 'cpc', dir: 1 }, ordenP: { k: 'apm', dir: 1 }, ordenPer: { k: 'cat', dir: 1 }, abiertos: {} }, def);
+    ui.vistas[id] = ui.vistas[id] || Object.assign({ pagina: 1, q: '', estado: '', tipo: '', tipoU: '', area: '', tab: 'prod', ver: 'areas', cat: '', orden: { k: id === 'N' ? 'nombre' : 'cump', dir: 1 }, ordenI: { k: 'cpc', dir: 1 }, ordenP: { k: 'apm', dir: 1 }, ordenPer: { k: 'cat', dir: 1 }, abiertos: {} }, def);
     ui.idvActual = id;
     if (ui.pendiente) { aplicarParams(ui.vistas[id], ui.pendiente); ui.pendiente = null; }
     return ui.vistas[id];
@@ -407,7 +407,7 @@
   function ordenar(items, o) {
     const val = x => (x == null ? (o.dir > 0 ? Infinity : -Infinity) : x);
     return items.slice().sort((a, b) => {
-      if (o.k === 'nombre') return o.dir * a.nombre.localeCompare(b.nombre, 'es');
+      if (o.k === 'nombre') return o.dir * a.nombre.localeCompare(b.nombre, 'es', { numeric: true });
       const x = val(a[o.k]), y = val(b[o.k]);
       if (x === y) return a.nombre.localeCompare(b.nombre, 'es');
       return (x < y ? -1 : 1) * o.dir;
@@ -431,7 +431,7 @@
         const filas = pag.length ? pag.map(it => o.medico ? filaMedico(it, idv, v, true) : filaEntidad(it)).join('') : '<li class="s-vacio">Sin resultados con los filtros actuales.</li>';
     return `<section class="s-seccion" aria-labelledby="t-${idv}">
       <div class="s-lista__barra"><h2 id="t-${idv}" class="s-seccion__h" tabindex="-1">${o.titulo} <span class="s-pill s-num">${fmt(total)}</span></h2></div>
-      <div class="s-lista__cab"><span>${o.medico ? 'Médico' : (o.columna || 'Unidad o área')}</span><span>Consultas</span><span>Cirugías</span>${botonOrden(idv, v, 'cump', 'Cumplimiento')}${botonOrden(idv, v, 'brecha', 'Faltan')}</div>
+      <div class="s-lista__cab">${o.ordenNombre ? botonOrden(idv, v, 'nombre', o.columna) : `<span>${o.medico ? 'Médico' : (o.columna || 'Unidad o área')}</span>`}<span>Consultas</span><span>Cirugías</span>${botonOrden(idv, v, 'cump', 'Cumplimiento')}${botonOrden(idv, v, 'brecha', 'Faltan')}</div>
       <ul class="s-lista" aria-label="${esc(o.etiqueta)}">${filas}</ul>${paginacion(idv, v, total)}</section>`;
   }
   /* Drawer lateral: detalle de la card o fila seleccionada */
@@ -809,8 +809,15 @@
       <ol class="s-rank__lista">${filas}</ol>
     </section>`;
   }
+  /* Tabla de Todo el país: con un estado filtrado muestra sus unidades, para no repetir la tarjeta de acumulado */
+  function tablaNac(v, tipo, sel, items, titulo) {
+    const porUnidad = !!v.estado && tipo !== 'umae';
+    const filas = porUnidad ? sel.flatMap(h => h.tipo === 'ooad' ? hijos(h) : [h]).map(h => item(h, ui.semana)) : items;
+    const t = porUnidad ? `Unidades de ${v.estado}` : titulo;
+    return [filas, { titulo: t, etiqueta: 'Atención médica por ' + t, medico: false, columna: porUnidad ? 'Unidad' : 'OOAD o UMAE', ordenNombre: true }];
+  }
   function vNacional() {
-    const idv = 'N', v = vista(idv, { orden: { k: 'cump', dir: 1 } }), tipo = v.tipo, tema = temaValido(v);
+    const idv = 'N', v = vista(idv, { orden: { k: 'nombre', dir: 1 } }), tipo = v.tipo, tema = temaValido(v);
     const etiq = { ooad: 'OOAD', umae: 'UMAE' }[tipo] || 'Todo el país';
     const estados = [...new Set(RAICES.filter(h => !tipo || h.tipo === tipo).map(h => h.estado))].sort((a, b) => a.localeCompare(b, 'es'));
     const q = norm(v.q.trim());
@@ -825,7 +832,7 @@
     if (tema === 'prod') {
       const items = sel.map(h => item(h, ui.semana));
       const nodosNiv = [...(tipo === 'umae' ? [] : RAICES.filter(h => h.tipo === 'ooad' && (!v.estado || estadoDe(h) === v.estado)).flatMap(hijos)), ...(tipo === 'ooad' ? [] : RAICES.filter(h => h.tipo === 'umae' && (!v.estado || estadoDe(h) === v.estado)))];
-      cuerpo += indicadores(items, titulo) + tarjetaNiveles(v.estado || (tipo ? etiq : ''), nodosNiv) + (tipo ? '' : tarjetaLejos(v)) + listado(idv, v, items, { titulo, etiqueta: 'Atención médica por ' + titulo, medico: false, columna: 'OOAD o UMAE' });
+      cuerpo += indicadores(items, titulo) + tarjetaNiveles(v.estado || (tipo ? etiq : ''), nodosNiv) + (tipo ? '' : tarjetaLejos(v)) + listado(idv, v, ...tablaNac(v, tipo, sel, items, titulo));
     } else if (tema === 'infra') cuerpo += panelInfra(idv, v, sel, { hijos: true, titulo: 'Capacidad por ' + titulo, columna: 'OOAD o UMAE', sub: subEntidad });
     else cuerpo += panelPlantilla(idv, v, sel, { hijos: true, titulo: 'Plantilla por ' + titulo, columna: 'OOAD o UMAE', sub: subEntidad });
     return conTema(idv, v, encabezado({ tipo: 'vista', nombre: etiq }, null), cuerpo);
