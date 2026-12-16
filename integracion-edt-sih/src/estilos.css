@@ -959,3 +959,19 @@ button.s-rank__fila:focus-visible { outline: 2px solid var(--color-primary-700);
 @container (max-width: 900px) { .s-pers__datos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @container (max-width: 640px) { .s-pers__datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .s-contenido { max-width: none; }
+
+/* ===== Ojo: único disparador del panel de detalle ===== */
+.s-ojo { display: inline-grid; place-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-primary-600); cursor: pointer; }
+.s-ojo svg { width: 20px; height: 20px; }
+.s-ojo:hover { background: var(--color-primary-50); color: var(--color-primary-800); }
+.s-ojo[aria-pressed="true"] { background: var(--color-primary-100); color: var(--color-primary-800); }
+.s-ojo:focus-visible { outline: 2px solid var(--color-primary-700); outline-offset: 2px; }
+.s-ojo-td { width: 52px; text-align: center; }
+.s-fila__abrir--texto { cursor: default; }
+.s-fila__abrir--texto:hover { background: transparent; }
+.s-fila__abrir--texto:hover .s-fila__nombre { color: inherit; text-decoration: none; }
+.s-rank__fila--ojo { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .6fr) 40px; }
+@media (min-width: 1101px) {
+  .s-fila__linea, .s-lista__cab { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .8fr) 40px; }
+  .s-fila__linea > .s-ojo { justify-self: center; }
+}

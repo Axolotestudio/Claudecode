@@ -227,6 +227,7 @@
     consultorio: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 8v6M9 11h6"/>'),
     mapa: svg('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
     edificio: svg('<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M10 21v-3h4v3"/>'),
+    ojo: svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
     hamburguesa: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
     persona: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>'),
     doc: svg('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>')
@@ -377,8 +378,12 @@
   }
   /* Único CTA de la fila: el nombre abre el drawer con el detalle */
   function botonDrawer(it, sub) {
-    const sel = ui.drawer && ui.drawer.k === 'fila' && ui.drawer.id === it.id;
-    return `<button class="s-fila__abrir" type="button" id="dr-${it.id}" data-drawer="fila" data-id="${it.id}" aria-pressed="${!!sel}"><span class="s-fila__nombre">${esc(it.nombre)}</span><span class="s-fila__sub">${esc(sub)}</span></button>`;
+    return `<div class="s-fila__abrir s-fila__abrir--texto"><span class="s-fila__nombre">${esc(it.nombre)}</span><span class="s-fila__sub">${esc(sub)}</span></div>`;
+  }
+  /* Ojo: único disparador del panel de detalle */
+  function ojo(k, id, nombre) {
+    const sel = ui.drawer && ui.drawer.k === k && ui.drawer.id === id;
+    return `<button class="s-ojo" type="button" id="dr-${id}" data-drawer="${k}" data-id="${id}" aria-pressed="${!!sel}" aria-label="Ver detalle de ${esc(nombre)}" title="Ver detalle">${I.ojo}</button>`;
   }
   /* Nivel de atención (criterio IMSS): UMF = primer nivel; HGZ y HGR = segundo nivel; UMAE = tercer nivel */
   const NIVEL_LABEL = { p1: 'Primer nivel', p2: 'Segundo nivel', p3: 'Tercer nivel' };
@@ -386,11 +391,11 @@
   function filaEntidad(it) {
     const nl = nivelDe(it.n);
     const sub = [nl ? NIVEL_LABEL[nl] : '', it.estado, `${fmt(it.medicos)} médicos`, it.titular].filter(Boolean).join(' · ');
-    return `<li class="s-fila" data-real="${it.real}"><div class="s-fila__linea"><div class="s-fila__id">${botonDrawer(it, sub)}</div>${metricasFila(it)}</div></li>`;
+    return `<li class="s-fila" data-real="${it.real}"><div class="s-fila__linea"><div class="s-fila__id">${botonDrawer(it, sub)}</div>${metricasFila(it)}${ojo('fila', it.id, it.nombre)}</div></li>`;
   }
   function filaMedico(it, idv, v, expandible) {
     const m = it.n;
-    return `<li class="s-fila s-fila--medico" data-real="${it.real}"><div class="s-fila__linea"><div class="s-fila__id">${avatar(m.persona, 's-avatar--fila')}${botonDrawer(it, `Matrícula ${it.matricula} · ${it.area}`)}</div>${metricasFila(it)}</div></li>`;
+    return `<li class="s-fila s-fila--medico" data-real="${it.real}"><div class="s-fila__linea"><div class="s-fila__id">${avatar(m.persona, 's-avatar--fila')}${botonDrawer(it, `Matrícula ${it.matricula} · ${it.area}`)}</div>${metricasFila(it)}${ojo('fila', it.id, it.nombre)}</div></li>`;
   }
   const DIR_INICIAL = { nombre: 1, cat: 1, cump: 1, brecha: -1, cam: -1, qui: -1, con: -1, cpc: 1, cpq: 1, hpc: 1, tot: -1, med: -1, res: -1, enf: -1, otr: -1, apm: 1 };
   function botonOrden(idv, v, k, texto) {
@@ -607,8 +612,7 @@
   }
   function paginar(v, filas) { const pags = Math.max(1, Math.ceil(filas.length / POR_PAGINA)); if (v.pagina > pags) v.pagina = pags; return filas.slice((v.pagina - 1) * POR_PAGINA, v.pagina * POR_PAGINA); }
   function botonTema(h, sub) {
-    const sel = ui.drawer && ui.drawer.k === 't-fila' && ui.drawer.id === h.id;
-    return `<button class="s-fila__abrir" type="button" id="dr-${h.id}" data-drawer="t-fila" data-id="${h.id}" aria-pressed="${!!sel}"><span class="s-fila__nombre">${esc(h.nombre)}</span>${sub ? `<span class="s-fila__sub">${esc(sub)}</span>` : ''}</button>`;
+    return `<div class="s-fila__abrir s-fila__abrir--texto"><span class="s-fila__nombre">${esc(h.nombre)}</span>${sub ? `<span class="s-fila__sub">${esc(sub)}</span>` : ''}</div>`;
   }
   function celdaNombre(h, tema, sub) {
     return `<a class="s-celda-nombre" href="#/e/${h.id}?tab=${tema}"><span class="s-celda-nombre__t">${esc(h.nombre)}</span>${sub ? `<span class="s-celda-nombre__s">${esc(sub)}</span>` : ''}</a>`;
@@ -635,13 +639,13 @@
     const ord = ordenar(filas, v.ordenI), pag = paginar(v, ord);
     ui.conteo = ord.length;
     const cuerpo = pag.length ? pag.map(f => `<tr><td>${botonTema(f.n, o.sub ? o.sub(f.n) : '')}</td><td class="s-der s-num">${fmt(f.cam)}</td><td class="s-der s-num">${fmt(f.qui)}</td><td class="s-der s-num">${fmt(f.con)}</td>
-      <td class="s-der s-num">${fmt1(f.cpc)}</td><td class="s-der s-num">${fmt1(f.cpq)}</td><td class="s-der s-num">${fmt1(f.hpc)}</td></tr>`).join('')
-      : '<tr><td colspan="7" class="s-vacio">Sin resultados con los filtros actuales.</td></tr>';
+      <td class="s-der s-num">${fmt1(f.cpc)}</td><td class="s-der s-num">${fmt1(f.cpq)}</td><td class="s-der s-num">${fmt1(f.hpc)}</td><td class="s-ojo-td">${ojo('t-fila', f.n.id, f.n.nombre)}</td></tr>`).join('')
+      : '<tr><td colspan="8" class="s-vacio">Sin resultados con los filtros actuales.</td></tr>';
     return html + `<section class="s-seccion" aria-labelledby="t-${idv}">
       <div class="s-lista__barra"><h2 id="t-${idv}" class="s-seccion__h" tabindex="-1">${o.titulo} <span class="s-pill s-num">${fmt(ord.length)}</span></h2></div>
       <div class="s-card s-tabla-card"><div class="s-tabla-scroll" role="region" aria-labelledby="t-${idv}" tabindex="0"><table class="s-tabla s-tabla--ord"><caption class="s-sr">${o.titulo}: capacidad instalada y uso en la semana ${ui.semana}</caption>
         <thead><tr><th scope="col">${o.columna}</th>${thOrden(idv, v, 'ordenI', 'cam', 'Camas', 1)}${thOrden(idv, v, 'ordenI', 'qui', 'Quirófanos', 1)}${thOrden(idv, v, 'ordenI', 'con', 'Consultorios', 1)}
-          ${thOrden(idv, v, 'ordenI', 'cpc', 'Consultas por consultorio al día', 1)}${thOrden(idv, v, 'ordenI', 'cpq', 'Cirugías por quirófano al día', 1)}${thOrden(idv, v, 'ordenI', 'hpc', 'Hospitalización por cama', 1)}</tr></thead>
+          ${thOrden(idv, v, 'ordenI', 'cpc', 'Consultas por consultorio al día', 1)}${thOrden(idv, v, 'ordenI', 'cpq', 'Cirugías por quirófano al día', 1)}${thOrden(idv, v, 'ordenI', 'hpc', 'Hospitalización por cama', 1)}<th scope="col"><span class="s-sr">Detalle</span></th></tr></thead>
         <tbody>${cuerpo}</tbody></table></div></div>${paginacion(idv, v, ord.length)}</section>`;
   }
 
@@ -671,12 +675,12 @@
     const filas = nodos.map(h => { const p = plantilla(h), x = usoDe([h], ui.semana); return { n: h, nombre: h.nombre, tot: p.total, med: p.medicos, res: p.RE, enf: p.EN, otr: p.otras, apm: p.medicos ? x.at / p.medicos : null }; });
     const ord = ordenar(filas, v.ordenP), pag = paginar(v, ord);
     ui.conteo = ord.length;
-    const cuerpo = pag.length ? pag.map(f => `<tr><td>${botonTema(f.n, o.sub ? o.sub(f.n) : '')}</td><td class="s-der s-num">${fmt(f.tot)}</td><td class="s-der s-num">${fmt(f.med)}</td><td class="s-der s-num">${fmt(f.res)}</td><td class="s-der s-num">${fmt(f.enf)}</td><td class="s-der s-num">${fmt(f.otr)}</td><td class="s-der s-num">${fmt1(f.apm)}</td></tr>`).join('')
-      : '<tr><td colspan="7" class="s-vacio">Sin resultados con los filtros actuales.</td></tr>';
+    const cuerpo = pag.length ? pag.map(f => `<tr><td>${botonTema(f.n, o.sub ? o.sub(f.n) : '')}</td><td class="s-der s-num">${fmt(f.tot)}</td><td class="s-der s-num">${fmt(f.med)}</td><td class="s-der s-num">${fmt(f.res)}</td><td class="s-der s-num">${fmt(f.enf)}</td><td class="s-der s-num">${fmt(f.otr)}</td><td class="s-der s-num">${fmt1(f.apm)}</td><td class="s-ojo-td">${ojo('t-fila', f.n.id, f.n.nombre)}</td></tr>`).join('')
+      : '<tr><td colspan="8" class="s-vacio">Sin resultados con los filtros actuales.</td></tr>';
     return html + `<section class="s-seccion" aria-labelledby="t-${idv}">
       <div class="s-lista__barra"><h2 id="t-${idv}" class="s-seccion__h" tabindex="-1">${o.titulo} <span class="s-pill s-num">${fmt(ord.length)}</span></h2></div>
       <div class="s-card s-tabla-card"><div class="s-tabla-scroll" role="region" aria-labelledby="t-${idv}" tabindex="0"><table class="s-tabla s-tabla--ord"><caption class="s-sr">${o.titulo}: plantilla y atenciones por médico en la semana ${ui.semana}</caption>
-        <thead><tr><th scope="col">${o.columna}</th>${thOrden(idv, v, 'ordenP', 'tot', 'Personal total', 1)}${thOrden(idv, v, 'ordenP', 'med', 'Médicos', 1)}${thOrden(idv, v, 'ordenP', 'res', 'Residentes', 1)}${thOrden(idv, v, 'ordenP', 'enf', 'Enfermeras', 1)}${thOrden(idv, v, 'ordenP', 'otr', 'Otras categorías', 1)}${thOrden(idv, v, 'ordenP', 'apm', 'Atenciones por médico', 1)}</tr></thead>
+        <thead><tr><th scope="col">${o.columna}</th>${thOrden(idv, v, 'ordenP', 'tot', 'Personal total', 1)}${thOrden(idv, v, 'ordenP', 'med', 'Médicos', 1)}${thOrden(idv, v, 'ordenP', 'res', 'Residentes', 1)}${thOrden(idv, v, 'ordenP', 'enf', 'Enfermeras', 1)}${thOrden(idv, v, 'ordenP', 'otr', 'Otras categorías', 1)}${thOrden(idv, v, 'ordenP', 'apm', 'Atenciones por médico', 1)}<th scope="col"><span class="s-sr">Detalle</span></th></tr></thead>
         <tbody>${cuerpo}</tbody></table></div></div>${paginacion(idv, v, ord.length)}</section>`;
   }
   /* Personas del servicio: médicos del EDT (con productividad) y resto de la plantilla del SIH (sin meta) */
@@ -696,8 +700,7 @@
     return (n._pers = lista);
   }
   function botonPersona(p) {
-    const sel = ui.drawer && ui.drawer.k === 't-pers' && ui.drawer.id === p.nodo.id;
-    return `<button class="s-fila__abrir" type="button" id="dr-${p.nodo.id}" data-drawer="t-pers" data-id="${p.nodo.id}" aria-pressed="${!!sel}"><span class="s-fila__nombre">${esc(p.nombre)}</span><span class="s-fila__sub s-num">Matrícula ${p.matricula}</span></button>`;
+    return `<div class="s-fila__abrir s-fila__abrir--texto"><span class="s-fila__nombre">${esc(p.nombre)}</span><span class="s-fila__sub s-num">Matrícula ${p.matricula}</span></div>`;
   }
   function drawerPersona(n) {
     const e = expediente(n), dato = (t, val) => `<tr><th scope="row">${t}</th><td>${esc(val)}</td></tr>`;
@@ -725,12 +728,12 @@
     ui.conteo = filas.length;
     if (!ctx.agg) { ctx.items = personas.filter(p => p.med).map(p => item(p.med, ui.semana)); ctx.agg = { personas: true }; }
     const cuerpo = pag.length ? pag.map(p => `<tr><td>${p.med ? botonDrawer(ctx.items.find(x => x.id === p.med.id), `Matrícula ${p.matricula}`) : botonPersona(p)}</td>
-      <td>${NOMBRE_CAT[p.cat]}</td><td>${p.estatus}</td><td>${p.turno}</td><td>${esc(p.adsc)}</td><td class="s-der s-num">${p.it ? `<b>${fmt(p.it.m.cr)}</b> de ${fmt(p.it.m.cp)}` : '—'}</td><td class="s-der s-num">${p.it ? `<b>${fmt(p.it.m.qr)}</b> de ${fmt(p.it.m.qp)}` : '—'}</td><td>${p.med ? cumpFila(p.cump) : '<span class="s-sinmeta">Sin productividad medida</span>'}</td><td class="s-der s-num">${p.it ? `<span class="${p.it.brecha > 0 && p.it.plan > 0 ? 's-brecha' : ''}">${brechaTxt(p.it)}</span>` : '—'}</td></tr>`).join('')
-      : '<tr><td colspan="9" class="s-vacio">Sin resultados con los filtros actuales.</td></tr>';
+      <td>${NOMBRE_CAT[p.cat]}</td><td>${p.estatus}</td><td>${p.turno}</td><td>${esc(p.adsc)}</td><td class="s-der s-num">${p.it ? `<b>${fmt(p.it.m.cr)}</b> de ${fmt(p.it.m.cp)}` : '—'}</td><td class="s-der s-num">${p.it ? `<b>${fmt(p.it.m.qr)}</b> de ${fmt(p.it.m.qp)}` : '—'}</td><td>${p.med ? cumpFila(p.cump) : '<span class="s-sinmeta">Sin productividad medida</span>'}</td><td class="s-der s-num">${p.it ? `<span class="${p.it.brecha > 0 && p.it.plan > 0 ? 's-brecha' : ''}">${brechaTxt(p.it)}</span>` : '—'}</td><td class="s-ojo-td">${p.med ? ojo('fila', p.med.id, p.nombre) : ojo('t-pers', p.nodo.id, p.nombre)}</td></tr>`).join('')
+      : '<tr><td colspan="10" class="s-vacio">Sin resultados con los filtros actuales.</td></tr>';
     return `<section class="s-seccion" aria-labelledby="t-${idv}">
       <div class="s-lista__barra"><h2 id="t-${idv}" class="s-seccion__h" tabindex="-1">${esc(titulo)} <span class="s-pill s-num">${fmt(filas.length)}</span></h2></div>
       <div class="s-card s-tabla-card"><div class="s-tabla-scroll" role="region" aria-labelledby="t-${idv}" tabindex="0"><table class="s-tabla s-tabla--ord"><caption class="s-sr">${esc(titulo)} con su cumplimiento en la semana ${ui.semana}</caption>
-        <thead><tr><th scope="col">Personal / matrícula</th>${thOrden(idv, v, 'ordenPer', 'cat', 'Categoría')}<th scope="col">Estatus</th><th scope="col">Turno</th><th scope="col">Adscripción</th><th scope="col" class="s-der">Consultas</th><th scope="col" class="s-der">Cirugías</th>${thOrden(idv, v, 'ordenPer', 'cump', 'Cumplimiento semana ' + ui.semana)}${thOrden(idv, v, 'ordenPer', 'brecha', 'Faltan', 1)}</tr></thead>
+        <thead><tr><th scope="col">Personal / matrícula</th>${thOrden(idv, v, 'ordenPer', 'cat', 'Categoría')}<th scope="col">Estatus</th><th scope="col">Turno</th><th scope="col">Adscripción</th><th scope="col" class="s-der">Consultas</th><th scope="col" class="s-der">Cirugías</th>${thOrden(idv, v, 'ordenPer', 'cump', 'Cumplimiento semana ' + ui.semana)}${thOrden(idv, v, 'ordenPer', 'brecha', 'Faltan', 1)}<th scope="col"><span class="s-sr">Detalle</span></th></tr></thead>
         <tbody>${cuerpo}</tbody></table></div></div>${paginacion(idv, v, filas.length)}</section>`;
   }
 
@@ -750,10 +753,10 @@
     const padreTxt = h => h.tipo === 'ooad' || h.tipo === 'umae' ? '' : h.tipo === 'unidad' ? h.padre.nombre : h.padre.nombre;
     const filas = top.map(it => {
       const h = it.n, sub = [estadoDe(h), padreTxt(h)].filter(Boolean).join(' · ');
-      return `<li><button class="s-rank__fila" type="button" data-drawer="fila" data-id="${h.id}">
+      return `<li class="s-rank__fila s-rank__fila--ojo">
         <span class="s-rank__nombre">${esc(h.nombre)}<span class="s-rank__sub">${esc(sub)}</span></span>
         <span class="s-rank__cump">${tagCump(it.cump)}<span class="s-barra s-barra--${nivel(it.cump)}" role="img" aria-label="Cumplimiento ${it.cump} %"><span style="width:${Math.min(100, it.cump)}%"></span></span></span>
-        <span class="s-rank__falta s-num">${it.brecha > 0 ? `Faltan ${fmt(it.brecha)}` : 'Cumple'}</span></button></li>`;
+        <span class="s-rank__falta s-num">${it.brecha > 0 ? `Faltan ${fmt(it.brecha)}` : 'Cumple'}</span>${ojo('fila', h.id, h.nombre)}</li>`;
     }).join('');
     return `<section class="s-card s-rank" aria-labelledby="t-rank">
       <div class="s-rank__cab"><div><h2 id="t-rank" class="s-seccion__h">Más lejos de la meta</h2>
