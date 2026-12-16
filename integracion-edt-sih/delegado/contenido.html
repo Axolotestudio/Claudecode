@@ -1027,7 +1027,7 @@
     if (!rutaActual()) { location.hash = '#/e/' + OOAD_DELEGADO; return; }
     ui.pendiente = opts.inicial || opts.url ? parametrosDeURL() : null;
     const hash = location.hash.split('?')[0], id = rutaActual();
-    if (ultimaRuta !== hash) { ui.drawer = null; ui.navAbierto = false; }
+    if (ultimaRuta !== hash) { ui.drawer = null; ui.navAbierto = false; if (ultimaRuta === '#/p' && ui.vistas.P) { ui.vistas.P.q = ''; ui.vistas.P.pagina = 1; } /* la búsqueda de personal no se arrastra al salir de Personal */ }
     ctx.items = []; ctx.agg = null; ctx.tema = null; ctx.temaNodos = []; ctx.temaHijos = false;
     const n = id ? obtener(id) : NACIONAL;
     if (id && !n) { location.hash = '#/'; return; }
