@@ -1518,6 +1518,18 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 a.s-fila__enlace { text-decoration: none; color: inherit; }
 a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-decoration: underline; }
 
+/* Búsqueda de personal en la fila de pestañas (patrón ECSUS): píldora con lupa a la derecha */
+.s-tabsbar { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin: 0 0 var(--space-4); border-bottom: 1px solid var(--color-neutral-100); }
+.s-tabsbar .s-subtabs { flex: 1 1 auto; min-width: 0; margin: 0; border-bottom: 0; }
+.s-pildora { position: relative; flex: 0 1 360px; margin: 0 0 var(--space-2); }
+.s-pildora__in { width: 100%; height: 40px; padding: 0 var(--space-12, 48px) 0 var(--space-4); border: 1px solid var(--color-primary-300); border-radius: 999px; background: var(--color-surface); font: inherit; font-size: var(--font-size-sm); color: var(--color-neutral-700); }
+.s-pildora__in::placeholder { color: var(--color-neutral-500); }
+.s-pildora__in:focus-visible { outline: 2px solid var(--color-primary-700); outline-offset: 2px; }
+.s-pildora__btn { position: absolute; top: 0; right: 4px; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--color-neutral-500); cursor: pointer; }
+.s-pildora__btn:hover { color: var(--color-primary-700); }
+.s-pildora__btn svg { width: 20px; height: 20px; }
+@media (max-width: 760px) { .s-tabsbar { flex-direction: column; align-items: stretch; gap: var(--space-2); border-bottom: 0; } .s-tabsbar .s-subtabs { border-bottom: 1px solid var(--color-neutral-100); } .s-pildora { flex: none; margin: 0 0 var(--space-2); } }
+
   </style>
 </head>
 <body>
@@ -2204,8 +2216,13 @@ a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-d
   function pestanasTema(idv, actual) {
     return `<div class="s-subtabs" role="tablist" aria-label="Tema de consulta">${TEMAS.map(([k, t, ic]) => `<button class="s-subtab" type="button" role="tab" id="tab-${idv}-${k}" data-vista="${idv}" data-tab="${k}" aria-selected="${k === actual}" aria-controls="panel-${idv}" tabindex="${k === actual ? 0 : -1}">${I[ic]}<span>${t}</span></button>`).join('')}</div>`;
   }
-  function conTema(idv, v, cab, cuerpo) {
-    return cab + pestanasTema(idv, v.tab) + `<div id="panel-${idv}" role="tabpanel" aria-labelledby="tab-${idv}-${v.tab}">${cuerpo}</div>`;
+  /* Búsqueda de personal en la fila de pestañas (patrón ECSUS: campo en píldora con lupa a la derecha); lleva a Personal con el estado ya elegido */
+  function busquedaPersonal() {
+    const p = vista('P');
+    return `<form class="s-pildora" role="search" data-buscar-personal><label class="s-sr" for="qp-N">Buscar personal por nombre o matrícula</label><input class="s-pildora__in" id="qp-N" type="search" autocomplete="off" value="${esc(p.q || '')}" placeholder="Ingrese nombre o matrícula"><button class="s-pildora__btn" type="submit" aria-label="Buscar personal">${I.buscar}</button></form>`;
+  }
+  function conTema(idv, v, cab, cuerpo, extra) {
+    return cab + (extra ? `<div class="s-tabsbar">${pestanasTema(idv, v.tab)}${extra}</div>` : pestanasTema(idv, v.tab)) + `<div id="panel-${idv}" role="tabpanel" aria-labelledby="tab-${idv}-${v.tab}">${cuerpo}</div>`;
   }
   function temaValido(v) { if (!TEMAS.some(([k]) => k === v.tab)) v.tab = 'prod'; return v.tab; }
 
@@ -2393,17 +2410,16 @@ a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-d
     </section>`;
   }
   function vNacional() {
-    const idv = 'N', v = vista(idv, { orden: { k: 'cump', dir: 1 } }), tipo = v.tipo, tema = temaValido(v);
+    const idv = 'N', v = vista(idv, { orden: { k: 'cump', dir: 1 } }), tipo = '', tema = temaValido(v); v.tipo = '';
     const etiq = { ooad: 'OOAD', umae: 'UMAE' }[tipo] || 'Todo el país';
     const estados = [...new Set(RAICES.filter(h => !tipo || h.tipo === tipo).map(h => h.estado))].sort((a, b) => a.localeCompare(b, 'es'));
     const q = norm(v.q.trim());
-    const sel = RAICES.filter(h => (!tipo || h.tipo === tipo) && (!v.estado || h.estado === v.estado) && (!q || norm(`${h.nombre} ${h.titular} ${h.estado}`).includes(q)));
+    const sel = RAICES.filter(h => (!tipo || h.tipo === tipo) && (!v.estado || h.estado === v.estado) && (!q || norm(`${h.nombre} ${h.titular} ${h.estado}`).includes(q) || (h.tipo === 'ooad' && hijos(h).some(u => norm(u.nombre).includes(q)))));
     const campos = selectCampo(idv, 'estado', 'Estado', [['', 'Seleccionar'], ...estados.map(e => [e, e])], v.estado).replace('class="s-field"', 'class="s-field s-field--estado"').replace('class="s-select"', v.estado ? 'class="s-select"' : 'class="s-select is-vacio"')
-      + campoCombo(idv, v, 'tipo', 'Tipo de búsqueda', [['', 'Seleccionar'], ['ooad', 'OOAD'], ['umae', 'UMAE']], tipo || '', { ooad: 'OOAD', umae: 'UMAE' }[tipo] || 'OOAD/UMAE');
+      + campoBuscar(idv, v, 'Unidad médica', 'Nombre de la unidad');
     const act = [];
-    if (tipo) act.push(['tipo', `Tipo: ${etiq}`]);
     if (v.estado) act.push(['estado', `Estado: ${v.estado}`]);
-    if (v.q) act.push(['q', `Buscar: “${v.q}”`]);
+    if (v.q) act.push(['q', `Unidad: “${v.q}”`]);
     const titulo = tipo ? etiq : 'OOAD y UMAE';
     let cuerpo = barra(idv, campos, act);
     if (tema === 'prod') {
@@ -2411,8 +2427,8 @@ a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-d
       const nodosNiv = [...(tipo === 'umae' ? [] : RAICES.filter(h => h.tipo === 'ooad' && (!v.estado || estadoDe(h) === v.estado)).flatMap(hijos)), ...(tipo === 'ooad' ? [] : RAICES.filter(h => h.tipo === 'umae' && (!v.estado || estadoDe(h) === v.estado)))];
       cuerpo += indicadores(items, titulo) + tarjetaNiveles(v.estado || (tipo ? etiq : ''), nodosNiv) + (tipo ? '' : tarjetaLejos(v)) + listado(idv, v, items, { titulo, etiqueta: 'Atención médica por ' + titulo, medico: false, columna: 'OOAD o UMAE' });
     } else if (tema === 'infra') cuerpo += panelInfra(idv, v, sel, { hijos: true, titulo: 'Capacidad por ' + titulo, columna: 'OOAD o UMAE', sub: subEntidad });
-    else cuerpo += `<p class="s-acceso-personal"><a class="s-btn s-btn--outlined" href="#/p">${I.personas}Buscar personal por estado</a></p>` + panelPlantilla(idv, v, sel, { hijos: true, titulo: 'Plantilla por ' + titulo, columna: 'OOAD o UMAE', sub: subEntidad });
-    return conTema(idv, v, encabezado({ tipo: 'vista', nombre: 'Todo el país' }, null), cuerpo);
+    else cuerpo += panelPlantilla(idv, v, sel, { hijos: true, titulo: 'Plantilla por ' + titulo, columna: 'OOAD o UMAE', sub: subEntidad });
+    return conTema(idv, v, encabezado({ tipo: 'vista', nombre: 'Todo el país' }, null), cuerpo, tema === 'plant' ? busquedaPersonal() : '');
   }
   /* Personal: solo por estado, para no cargar más de 100 000 médicos a la vez */
   function medicosDe(n) { return n.tipo === 'medico' ? [n] : hijos(n).flatMap(medicosDe); }
@@ -2430,7 +2446,7 @@ a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-d
     if (v.cat) act.push(['cat', `Categoría: ${NOMBRE_CAT[v.cat]}`]);
     if (v.q) act.push(['q', `Buscar: “${v.q}”`]);
     const cab = encabezado({ tipo: 'vista', nombre: 'Personal' }, null).replace('<div class="s-titulo">', '<a class="s-btn-atras" href="#/" aria-label="Regresar a Nivel nacional">' + I.flecha + '</a><div class="s-titulo">') + barra(idv, campos, act);
-    if (!v.estado) return cab + '<p class="s-vacio-bloque">Elige un estado para ver su personal.</p>';
+    if (!v.estado) return cab + `<p class="s-vacio-bloque">${v.q.trim() ? `Elige un estado para buscar «${esc(v.q.trim())}» en su personal.` : 'Elige un estado para ver su personal.'}</p>`;
     const todas = RAICES.filter(h => h.estado === v.estado).flatMap(areasDe).flatMap(personalArea);
     const personas = todas.filter(p => (!v.cat || p.cat === v.cat) && (!q || norm(`${p.nombre} ${p.matricula}`).includes(q)));
     const medicos = personas.filter(p => p.med).map(p => item(p.med, ui.semana));
@@ -2727,6 +2743,13 @@ a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-d
       return anunciar(`Página ${v.pagina}`);
     }
     if (b.dataset.tab) { const v = vista(b.dataset.vista); if (b.classList.contains('s-subtab') && v.tab !== b.dataset.tab) { v.qs = v.qs || {}; v.qs[v.tab] = v.q; v.q = v.qs[b.dataset.tab] || ''; } v.tab = b.dataset.tab; v.pagina = 1; ui.drawer = null; render(); return anunciar(b.textContent.trim()); }
+  });
+  $app.addEventListener('submit', ev => {
+    const f = ev.target.closest('form[data-buscar-personal]'); if (!f) return;
+    ev.preventDefault();
+    const p = vista('P', { orden: { k: 'cump', dir: 1 } }), nac = vista('N');
+    p.q = f.querySelector('input').value.trim(); p.pagina = 1; if (nac.estado) p.estado = nac.estado;
+    location.hash = '#/p';
   });
   $app.addEventListener('input', ev => {
     const t = ev.target; if (!t.matches('input.s-input')) return;

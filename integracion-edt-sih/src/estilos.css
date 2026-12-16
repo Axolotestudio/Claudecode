@@ -1258,3 +1258,15 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 /* Infraestructura: las filas de la tabla llevan directo al detalle */
 a.s-fila__enlace { text-decoration: none; color: inherit; }
 a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-decoration: underline; }
+
+/* Búsqueda de personal en la fila de pestañas (patrón ECSUS): píldora con lupa a la derecha */
+.s-tabsbar { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin: 0 0 var(--space-4); border-bottom: 1px solid var(--color-neutral-100); }
+.s-tabsbar .s-subtabs { flex: 1 1 auto; min-width: 0; margin: 0; border-bottom: 0; }
+.s-pildora { position: relative; flex: 0 1 360px; margin: 0 0 var(--space-2); }
+.s-pildora__in { width: 100%; height: 40px; padding: 0 var(--space-12, 48px) 0 var(--space-4); border: 1px solid var(--color-primary-300); border-radius: 999px; background: var(--color-surface); font: inherit; font-size: var(--font-size-sm); color: var(--color-neutral-700); }
+.s-pildora__in::placeholder { color: var(--color-neutral-500); }
+.s-pildora__in:focus-visible { outline: 2px solid var(--color-primary-700); outline-offset: 2px; }
+.s-pildora__btn { position: absolute; top: 0; right: 4px; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--color-neutral-500); cursor: pointer; }
+.s-pildora__btn:hover { color: var(--color-primary-700); }
+.s-pildora__btn svg { width: 20px; height: 20px; }
+@media (max-width: 760px) { .s-tabsbar { flex-direction: column; align-items: stretch; gap: var(--space-2); border-bottom: 0; } .s-tabsbar .s-subtabs { border-bottom: 1px solid var(--color-neutral-100); } .s-pildora { flex: none; margin: 0 0 var(--space-2); } }
