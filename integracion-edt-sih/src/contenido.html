@@ -868,7 +868,7 @@
       cuerpo += indicadores(items, titulo) + tarjetaNiveles(v.estado || (tipo ? etiq : ''), nodosNiv) + (tipo ? '' : tarjetaLejos(v)) + listado(idv, v, items, { titulo, etiqueta: 'Atención médica por ' + titulo, medico: false, columna: 'OOAD o UMAE' });
     } else if (tema === 'infra') cuerpo += panelInfra(idv, v, sel, { hijos: true, titulo: 'Capacidad por ' + titulo, columna: 'OOAD o UMAE', sub: subEntidad });
     else cuerpo += panelPlantilla(idv, v, sel, { hijos: true, titulo: 'Plantilla por ' + titulo, columna: 'OOAD o UMAE', sub: subEntidad });
-    return conTema(idv, v, encabezado({ tipo: 'vista', nombre: 'Todo el país' }, null), cuerpo, tema === 'plant' ? busquedaPersonal() : '');
+    return conTema(idv, v, encabezado({ tipo: 'vista', nombre: 'Todo el país' }, null), cuerpo, busquedaPersonal());
   }
   /* Personal: solo por estado, para no cargar más de 100 000 médicos a la vez */
   function medicosDe(n) { return n.tipo === 'medico' ? [n] : hijos(n).flatMap(medicosDe); }
