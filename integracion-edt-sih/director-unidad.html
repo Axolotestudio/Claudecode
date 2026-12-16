@@ -1524,6 +1524,9 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 a.s-fila__enlace { text-decoration: none; color: inherit; }
 a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-decoration: underline; }
 
+/* Hospitalizaciones: sin meta, aparte del total */
+.s-panel--prod .s-resumen__nota { margin: var(--space-4) 0 0; font-size: var(--font-size-sm); color: var(--color-neutral-600); }
+
   </style>
 </head>
 <body>
@@ -1965,16 +1968,15 @@ a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-d
         <button class="s-bloque__abrir" type="button" id="card-acu" data-drawer="acu" aria-pressed="${!!sel}" aria-label="Ver detalle de la productividad acumulada"></button>
         <div class="s-hoja">
           <div class="s-hoja__heroe">
-            <p class="s-hoja__etq"><span class="s-hoja__icono" aria-hidden="true">${I.pulso}</span>Productividad real acumulada</p>
+            <p class="s-hoja__etq"><span class="s-hoja__icono" aria-hidden="true">${I.pulso}</span>Real acumulado de consultas y cirugías</p>
             <p class="s-hoja__num s-num">${fmt(real)}</p>
             <p class="s-hoja__de">de <strong class="s-num">${fmt(plan)}</strong> planeadas</p>
           </div>
           <table class="s-hoja__tabla"><caption class="s-sr">Real y planeado acumulados por tipo de atención</caption>
             <thead><tr><th scope="col"><span class="s-sr">Tipo de atención</span></th><th scope="col">Real</th><th scope="col">Planeado</th></tr></thead>
             <tbody><tr><th scope="row">Consultas</th><td class="s-num">${fmt(r.cr)}</td><td class="s-num">${fmt(r.cp)}</td></tr>
-              <tr><th scope="row">Cirugías</th><td class="s-num">${fmt(r.qr)}</td><td class="s-num">${fmt(r.qp)}</td></tr>
-              <tr><th scope="row">Hospitalizaciones</th><td class="s-num">${fmt(r.hr)}</td><td class="s-hoja__sinmeta">Sin meta</td></tr></tbody></table>
-        </div>${semana}
+              <tr><th scope="row">Cirugías</th><td class="s-num">${fmt(r.qr)}</td><td class="s-num">${fmt(r.qp)}</td></tr></tbody></table>
+        </div><p class="s-resumen__nota">Hospitalizaciones: <strong class="s-num">${fmt(r.hr)}</strong> · no tienen meta y no suman al total</p>${semana}
           </section></section>`;
   }
 
@@ -2382,24 +2384,6 @@ a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-d
       ${top.length ? `<div class="s-rank__th" aria-hidden="true"><span></span><span>Cumplimiento</span><span>Faltante</span></div><ol class="s-rank__lista">${filas}</ol>` : '<p class="s-vacio-bloque">Sin resultados con este filtro.</p>'}
     </section>`;
   }
-  /* Tarjeta «Por nivel de atención»: una fila por nivel, con cumplimiento y faltante. Respeta el filtro de estado. */
-  function tarjetaNiveles(titulo, nodos) {
-    const g = { p1: { n: 0, real: 0, plan: 0 }, p2: { n: 0, real: 0, plan: 0 }, p3: { n: 0, real: 0, plan: 0 } };
-    nodos.forEach(h => { const k = nivelDe(h); if (!k) return; const it = item(h, ui.semana); g[k].n++; g[k].real += it.real; g[k].plan += it.plan; });
-    const filas = ['p1', 'p2', 'p3'].filter(k => g[k].n > 0).map(k => {
-      const x = g[k], pct = x.plan ? Math.round(x.real / x.plan * 100) : null, falta = x.plan - x.real;
-      const etq = k === 'p1' ? 'UMF' : k === 'p2' ? 'HGZ y HGR' : 'UMAE';
-      return `<li class="s-rank__fila s-rank__fila--fija">
-        <span class="s-rank__nombre">${NIVEL_LABEL[k]}<span class="s-rank__sub">${etq} · ${fmt(x.n)} ${k === 'p3' ? 'UMAE' : 'unidades'}</span></span>
-        <span class="s-rank__cump">${pct == null ? '<span class="s-sinmeta">Sin meta</span>' : `${pctCump(pct)}<span class="s-barra s-barra--${nivel(pct)}" role="img" aria-label="Cumplimiento ${pct} %"><span style="width:${Math.min(100, pct)}%"></span></span>`}</span>
-        <span class="s-rank__falta s-num">${pct == null ? '' : falta > 0 ? `Faltan ${fmt(falta)}` : 'Cumple'}</span></li>`;
-    }).join('');
-    return `<section class="s-card s-rank s-niveles" aria-labelledby="t-niv">
-      <div class="s-rank__cab"><div><h2 id="t-niv" class="s-seccion__h">Por nivel de atención</h2>
-        <p class="s-rank__sub">Semana ${ui.semana}${titulo ? ' · ' + esc(titulo) : ''}</p></div></div>
-      <div class="s-rank__th" aria-hidden="true"><span></span><span>Cumplimiento</span><span>Faltante</span></div><ol class="s-rank__lista">${filas}</ol>
-    </section>`;
-  }
   function vNacional() {
     const idv = 'N', v = vista(idv, { orden: { k: 'cump', dir: 1 } }), tipo = v.tipo, tema = temaValido(v);
     const etiq = { ooad: 'OOAD', umae: 'UMAE' }[tipo] || 'Todo el país';
@@ -2415,8 +2399,7 @@ a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-d
     let cuerpo = barra(idv, campos, act);
     if (tema === 'prod') {
       const items = sel.map(h => item(h, ui.semana));
-      const nodosNiv = [...(tipo === 'umae' ? [] : RAICES.filter(h => h.tipo === 'ooad' && (!v.estado || estadoDe(h) === v.estado)).flatMap(hijos)), ...(tipo === 'ooad' ? [] : RAICES.filter(h => h.tipo === 'umae' && (!v.estado || estadoDe(h) === v.estado)))];
-      cuerpo += indicadores(items, titulo) + tarjetaNiveles(v.estado || (tipo ? etiq : ''), nodosNiv) + (tipo ? '' : tarjetaLejos(v)) + listado(idv, v, items, { titulo, etiqueta: 'Atención médica por ' + titulo, medico: false, columna: 'OOAD o UMAE' });
+      cuerpo += indicadores(items, titulo) + (tipo ? '' : tarjetaLejos(v)) + listado(idv, v, items, { titulo, etiqueta: 'Atención médica por ' + titulo, medico: false, columna: 'OOAD o UMAE' });
     } else if (tema === 'infra') cuerpo += panelInfra(idv, v, sel, { hijos: true, titulo: 'Capacidad por ' + titulo, columna: 'OOAD o UMAE', sub: subEntidad });
     else cuerpo += panelPlantilla(idv, v, sel, { hijos: true, titulo: 'Plantilla por ' + titulo, columna: 'OOAD o UMAE', sub: subEntidad });
     return conTema(idv, v, encabezado({ tipo: 'vista', nombre: etiq }, null), cuerpo);
@@ -2474,7 +2457,7 @@ a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-d
     let cuerpo = barra(idv, campos, act);
     if (tema === 'prod') {
       const items = sel.map(u => item(u, ui.semana));
-      cuerpo += indicadores(items, 'unidades') + tarjetaNiveles(ctx.alcance, hijos(n)) + listado(idv, v, items, { titulo: 'Unidades médicas', etiqueta: 'Atención médica por unidad', medico: false, columna: 'Unidad médica' });
+      cuerpo += indicadores(items, 'unidades') + listado(idv, v, items, { titulo: 'Unidades médicas', etiqueta: 'Atención médica por unidad', medico: false, columna: 'Unidad médica' });
     } else if (tema === 'infra') cuerpo += panelInfra(idv, v, sel, { hijos: true, titulo: 'Capacidad por unidad', columna: 'Unidad médica' });
     else cuerpo += panelPlantilla(idv, v, sel, { hijos: true, titulo: 'Plantilla por unidad', columna: 'Unidad médica' });
     return conTema(idv, v, encabezado(n, n.titular ? `Titular: ${esc(n.titular)}` : ''), cuerpo);

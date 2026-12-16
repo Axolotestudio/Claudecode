@@ -1264,3 +1264,6 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 /* Infraestructura: las filas de la tabla llevan directo al detalle */
 a.s-fila__enlace { text-decoration: none; color: inherit; }
 a.s-fila__enlace:hover .s-fila__nombre { color: var(--color-primary-700); text-decoration: underline; }
+
+/* Hospitalizaciones: sin meta, aparte del total */
+.s-panel--prod .s-resumen__nota { margin: var(--space-4) 0 0; font-size: var(--font-size-sm); color: var(--color-neutral-600); }
