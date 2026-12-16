@@ -729,7 +729,7 @@
     if (!ctx.agg) { ctx.items = personas.filter(p => p.med).map(p => item(p.med, ui.semana)); ctx.agg = { personas: true }; }
     const cuerpo = pag.length ? pag.map(p => `<tr><td>${p.med ? botonDrawer(ctx.items.find(x => x.id === p.med.id), `Matrícula ${p.matricula}`) : botonPersona(p)}</td>
       <td>${NOMBRE_CAT[p.cat]}</td><td>${p.estatus}</td><td>${p.turno}</td><td>${esc(p.adsc)}</td><td class="s-der s-num">${p.it ? `<b>${fmt(p.it.m.cr)}</b> de ${fmt(p.it.m.cp)}` : '—'}</td><td class="s-der s-num">${p.it ? `<b>${fmt(p.it.m.qr)}</b> de ${fmt(p.it.m.qp)}` : '—'}</td><td>${p.med ? cumpFila(p.cump) : '<span class="s-sinmeta">Sin productividad medida</span>'}</td><td class="s-der s-num">${p.it ? `<span class="${p.it.brecha > 0 && p.it.plan > 0 ? 's-brecha' : ''}">${brechaTxt(p.it)}</span>` : '—'}</td><td class="s-ojo-td">${p.med ? ojo('fila', p.med.id, p.nombre) : ojo('t-pers', p.nodo.id, p.nombre)}</td></tr>`).join('')
-      : '<tr><td colspan="10" class="s-vacio">Sin resultados con los filtros actuales.</td></tr>';
+      : '<tr><td colspan="11" class="s-vacio">Sin resultados con los filtros actuales.</td></tr>';
     return `<section class="s-seccion" aria-labelledby="t-${idv}">
       <div class="s-lista__barra"><h2 id="t-${idv}" class="s-seccion__h" tabindex="-1">${esc(titulo)} <span class="s-pill s-num">${fmt(filas.length)}</span></h2></div>
       <div class="s-card s-tabla-card"><div class="s-tabla-scroll" role="region" aria-labelledby="t-${idv}" tabindex="0"><table class="s-tabla s-tabla--ord"><caption class="s-sr">${esc(titulo)} con su cumplimiento en la semana ${ui.semana}</caption>
