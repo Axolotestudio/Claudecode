@@ -1,0 +1,10 @@
+| Campo | Valor |
+|---|---|
+| Usuario y perfil | La directora de la Dirección de Innovación y Desarrollo Tecnológico (OOAD 09, Oficinas Centrales). Conoce el portafolio y a su gente; no es PM y hoy usa la misma herramienta del PM. Quiere editar como PM sin esperar a nadie y rendir cuentas al director general. |
+| Tarea principal | Dar seguimiento (trazabilidad de proyectos y plantilla, y corte para rendir cuentas) |
+| Volumen real | 202 proyectos (107 en curso, de ellos 35 atrasados; 81 finalizados, 8 pausados, 6 cancelados); 681 personas (234 asignadas, 72 sobreasignadas, 144 con disponibilidad, 447 sin asignación); 11 direcciones y 30 procesos; equipos de hasta 15 personas por proyecto. |
+| Sistema de diseño | Sistema de diseño IMSS (artifact 5815e60a-a634-4a7d-a826-d3229b8aa43e), sin otro kit |
+| Entregable | Maqueta HTML de una pantalla (sección nueva dentro del mismo SYCAPR, misma base de datos que el PM) con datos de ejemplo. Supongo que se queda en archivo y solo se publica como artifact con «apruebo entrega»; si es otro destino, cambia el paso 7. |
+| Acuerdos previos | Sección dentro del mismo sistema, no perfil espejo. La directora edita como PM (incluye cancelar con motivo, nunca borrar, y mover personas entre proyectos). Motivo obligatorio solo en fecha fin, estatus, avance y equipo; aviso siempre al PM. Bitácora de cambios visible, con la marca «Dirección» cuando edita ella. Cortes fijos para rendir cuentas. Casos queda fuera. |
+| Excepciones aprobadas | Ninguna |
+| Criterio de terminado | Desde la sección, la directora puede: (1) ver en una pantalla cuántos proyectos van en tiempo y cuántos atrasados, con direcciones ordenadas por % de atraso; (2) abrir un proyecto atrasado, editar una fecha con motivo y ver ese cambio en la bitácora marcado «Dirección»; (3) ver los sobreasignados y mover a una persona a un proyecto con holgura; (4) fijar un corte y compararlo contra el anterior. Sin desborde horizontal a 1440, 1280 y 390 px, y el auditor sin bloqueantes. Supongo que el formato para el director general es corte comparable con exportar; si es lámina o PDF fijo, cambia la acción exportar. |
