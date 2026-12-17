@@ -12,7 +12,7 @@ Tareas que la sección tiene que cubrir (requisito de usuario, no función):
 Persona provisional (hipótesis, por validar): Directora de área técnica. Conoce el portafolio y a su gente; entra en ventanas cortas entre juntas; necesita una cifra que pueda defender ante el director general y por eso necesita saber quién movió cada dato.
 
 ## Orden
-De lo general a lo particular, con una vuelta de acción al final: portafolio (¿cómo voy?) → dirección o proceso con más atraso → proyecto → persona → editar con motivo → ver el cambio en la bitácora → fijar corte. Antes de una junta, el orden se invierte: abre el corte anterior y lo compara con el actual.
+De lo general a lo particular, con una vuelta de acción al final: portafolio (¿cómo voy?) → dirección o proceso con más atraso → proyecto (consulta) → editar con motivo → ver el cambio en la bitácora → fijar corte. Antes de una junta, el orden se invierte: abre el corte anterior y lo compara con el actual.
 
 ## Volumen
 - 202 proyectos: 107 en curso (72 en tiempo y 35 atrasados), 81 finalizados, 8 pausados, 6 cancelados. Año cartera 2026.
@@ -21,37 +21,38 @@ De lo general a lo particular, con una vuelta de acción al final: portafolio (�
 - Equipo de hasta 15 personas por proyecto, con dedicación en porcentaje.
 - Atraso en dos tramos hoy: 5 a 15 % (12 proyectos) y más de 15 % (23).
 - Ejemplo de proyecto abierto: fin 30 nov 2026, 99 % de avance, 0 actividades, 15 integrantes.
-Datos de la maqueta serán ejemplo y se marcarán como tales.
+Las tablas muestran 10 filas por página.
 
 ## Vocabulario
 Palabras de la persona usuaria: proyecto, atrasado, en tiempo, dirección, proceso, plantilla, persona, sobreasignada, con holgura (hoy «disponibilidad»), avance, fecha fin, motivo, corte, bitácora, equipo, integrante, director general.
-Palabras del sistema actual que se cambian: «En proceso» (significa en tiempo), «En curso» presentado como par de «En proceso» y «Atrasados» (lo incluye), «Sobreasignado» como etiqueta de estado (se usa «Sobreasignadas» en conteos y «Sobreasignación» en la persona), «Sin asignación» como alerta (no se sabe si deben estar asignadas).
+Palabras del sistema actual que se cambian: «En proceso» (significa en tiempo), «En curso» presentado como par de «En proceso» y «Atrasados» (lo incluye), «Eliminar» (se cancela, no se borra), «Sin asignación» como alerta (no se sabe si deben estar asignadas).
 
 ## Estructura de contenidos
-Sección nueva «Seguimiento» dentro del Gestor de proyectos, con tres vistas por pestaña:
-1. Resumen: frase de salud; tarjetas En tiempo, Atrasados, Finalizados, Pausados (sin traslape); direcciones ordenadas por % de atraso; los 5 proyectos con más días vencidos.
-2. Plantilla: tarjetas de capacidad; lista de sobreasignadas con sus proyectos; lista de personas con holgura; acción mover persona.
-3. Cortes y bitácora: lista de cortes fijos; comparación de dos cortes; bitácora de cambios (fecha, quién, qué campo, valor anterior y nuevo, motivo, marca «Dirección»).
-Detalle de proyecto en panel lateral editable, con semáforo, días de atraso, responsable, fecha original y fecha actual, último avance en resumen con «ver más», equipo y su bitácora. Criterio de agrupación: por riesgo, con volumen como dato secundario.
+Sección nueva «Seguimiento» dentro del Gestor de proyectos. Título de página sobre el fondo, fuera de los contenedores. Orden en la página: filtros primero, luego tarjetas, luego tablas.
+1. Pestaña Resumen: filtros (año cartera y estatus como etiquetas seleccionables; dirección con barra de búsqueda); tarjetas En tiempo, Atrasados, Finalizados, Pausados, sin traslape; tabla de direcciones ordenada por % de atraso por omisión; tabla de los proyectos con más días vencidos.
+2. Pestaña Plantilla: tarjetas Con holgura, Capacidad completa, Sobreasignadas, Sin asignación; tabla de sobreasignadas con sus proyectos; tabla de personas con holgura; acción Mover persona.
+3. Pestaña Cortes: tabla de cortes fijados; comparación de dos cortes.
+Consulta de proyecto o persona: panel lateral (Drawer) solo de lectura, con lista de datos y botón Editar. Captura: página aparte «Editar proyecto» (y «Mover persona») con campos en tarjetas de sección con encabezado, barra fija inferior a la derecha. Bitácora: modal flotante que se abre desde un botón en el encabezado de la sección (todo el sistema) y desde el encabezado del panel de proyecto (solo ese proyecto). Criterio de agrupación: por riesgo, con el volumen como dato secundario. Sin frase narrativa de salud: la salud se lee en las tarjetas.
 
 ## Navegación
-Entra por «Seguimiento» en el menú lateral del Gestor, en la pestaña Resumen. De una dirección o un proyecto de la lista abre el panel lateral; de la persona sobreasignada, el panel de persona con sus proyectos. Se sale cerrando el panel o con la ruta de migas; volver al Resumen conserva el filtro. Los filtros (año cartera, dirección, proceso) son los mismos que usa el PM y se heredan. No hay modal sobre modal.
+Entra por «Seguimiento» en el menú lateral del Gestor, en la pestaña Resumen. Fila de tabla o dirección: el ícono de ojo abre el panel lateral. Del panel, «Editar» lleva a la página de edición; el botón regresar de la barra de navegación vuelve a la pestaña de origen con los filtros. «Bitácora» abre el modal y se cierra con su X o con Esc. «Fijar corte» y «Exportar» están en la barra fija inferior de la pestaña Cortes y de Resumen. Los filtros (año cartera, estatus, búsqueda de dirección) son los mismos que usa el PM y se heredan. No hay modal sobre modal ni stepper.
 
 ## Etiquetas
-Sección: Seguimiento. Pestañas: Resumen, Plantilla, Cortes y bitácora. Tarjetas: En tiempo, Atrasados, Finalizados, Pausados; en plantilla: Con holgura, Capacidad completa, Sobreasignadas, Sin asignación. Acciones: Editar, Guardar cambio, Cancelar proyecto (no «Eliminar»), Mover persona, Fijar corte, Comparar cortes, Exportar. Campo de motivo: «Motivo del cambio». Marca en bitácora: «Dirección». Aviso al PM: «Se avisó a (nombre del PM)».
+Sección: Seguimiento. Pestañas: Resumen, Plantilla, Cortes. Tarjetas: En tiempo, Atrasados, Finalizados, Pausados; en plantilla: Con holgura, Capacidad completa, Sobreasignadas, Sin asignación. Acciones: Editar, Guardar cambio, Cancelar proyecto (no «Eliminar»), Mover persona, Fijar corte, Exportar, Bitácora, Cancelar. Campo: «Motivo del cambio». Marca en bitácora: «Dirección». Aviso al PM: «Se avisó a (nombre del PM)» como alerta flotante al guardar.
 
 ## Requisitos
-- R1. El Resumen muestra en una pantalla cuántos proyectos van en tiempo y cuántos atrasados, sin tarjetas que se traslapen, y cuadra con el total (202).
-- R2. Las direcciones se ordenan por % de atraso por omisión, con el conteo de proyectos como columna secundaria.
-- R3. La directora puede editar fecha fin, estatus, avance, equipo y textos del proyecto desde el panel; los cuatro primeros piden «Motivo del cambio» y los textos no.
-- R4. Cancelar un proyecto pide motivo, cambia su estatus a Cancelado y no lo borra.
+- R1. Las tarjetas muestran cuántos proyectos van en tiempo y cuántos atrasados, sin traslape, y los totales cuadran con 202; la de atrasados lleva su % de los que están en curso.
+- R2. La tabla de direcciones se ordena por % de atraso por omisión, con el conteo de proyectos como columna secundaria; 10 filas con paginación.
+- R3. La directora puede editar fecha fin, estatus, avance, equipo y textos del proyecto en la página de edición; los cuatro primeros piden «Motivo del cambio» y los textos no.
+- R4. Cancelar un proyecto pide motivo, cambia su estatus a Cancelado y no lo borra; el botón es de error (contorno).
 - R5. Toda edición, de ella o del PM, aparece en la bitácora con fecha, quién, campo, valor anterior, valor nuevo y motivo; la de ella lleva la marca «Dirección».
-- R6. Toda edición de la directora en un proyecto ajeno avisa al PM, y el aviso se ve.
-- R7. En Plantilla aparecen primero las sobreasignadas con sus proyectos y, junto, las personas con holgura; Mover persona cambia la asignación sin salir de la sección.
+- R6. Toda edición de la directora en un proyecto ajeno avisa al PM con una alerta flotante al guardar.
+- R7. En Plantilla aparecen primero las sobreasignadas con sus proyectos y, junto, las personas con holgura; Mover persona cambia la asignación desde una página aparte y regresa a Plantilla.
 - R8. «Sin asignación» no se presenta como alerta; su significado se define o se pregunta antes de darle color de advertencia.
 - R9. Fijar corte guarda una foto que no cambia aunque los datos vivos cambien; se pueden comparar dos cortes y exportar la comparación.
-- R10. Alerta visible cuando el avance es alto y el proyecto tiene 0 actividades.
+- R10. El panel o la tabla marcan con texto cuando el avance es alto y el proyecto tiene 0 actividades.
 - R11. Sin desborde horizontal a 1440, 1280 y 390 px; teclado y foco visible en todas las acciones; el estado (atrasado, en tiempo, sobreasignada) no depende solo del color.
-- Choque: lo pedido («editar sin esperar») y el control de cambios que necesita rendir cuentas se resuelven con bitácora y motivo, no con restringir la edición. Ya aprobado por la persona en «Uso tus recomendaciones».
-- Choque: la barra de distribución y la lista de barras horizontales no existen en el sistema de diseño; se preguntan en el paso 3, no se arman.
+- R12. Las tarjetas son clicables y la seleccionada se marca como en el sistema; las etiquetas de estatus no se parten ni se apilan.
+- Choques con las reglas del equipo, resueltos por la persona el 17/12/2026 («Apruebo todo»): edición en página aparte y no en panel o modal; bitácora como modal desde un botón en el encabezado y no como pestaña; sin frase narrativa de salud ni alerta fija; filtros como etiquetas seleccionables; acciones principales en la barra fija inferior.
+- Piezas que el sistema no documenta (se declaran en el paso 3 y requieren que la persona las anote en aprobadas.md): rejilla de página, etiqueta de estatus en celda de tabla, lista de descripción en el panel, tabla en modal, campos de formulario en tarjeta.
 - Validación pendiente: probar con la directora y con al menos un PM la tarea «cambia la fecha de este proyecto atrasado y reconstruye quién la movió antes».
