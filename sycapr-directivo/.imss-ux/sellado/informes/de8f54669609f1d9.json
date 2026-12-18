@@ -1,0 +1,15 @@
+{
+  "tipo": "informe",
+  "informe": "de8f54669609f1d9.md",
+  "informe_sha": "84836af7de616995269808f92e0b9bb5e7d17605479c117d5060b6f371b0d359",
+  "html": "/home/user/Claudecode/sycapr-directivo/pantalla.html",
+  "html_sha": "de8f54669609f1d983124abcbb934834906350dde8e4bd1d3c8b69eb8f2d3f5c",
+  "bloqueantes": 2,
+  "ids": [
+    "alerta-tapada-por-panel",
+    "tablebox-sin-separacion"
+  ],
+  "agent_id": "ad9e710c01e70751b",
+  "ts": "2026-12-18T16:29:54.128Z",
+  "firma": "cbd8115b914809173e808da32041cab2a04a249a3d651038fd85f1deab795149"
+}

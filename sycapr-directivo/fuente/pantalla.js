@@ -386,7 +386,6 @@
     }
     $('#dr-titulo').textContent = tit; $('#dr-cuerpo').innerHTML = b; $('#dr-pie').innerHTML = pie;
     abrir('drawer');
-    if (tipo === 'proy') { var pr = porId(id); if (pr.avance >= 90 && pr.acts === 0) toast('warn', 'Avance sin actividades', pr.nombre + ' reporta ' + pr.avance + ' % de avance y 0 actividades registradas.'); }
   }
 
   function bitacoraModal(pid) {
