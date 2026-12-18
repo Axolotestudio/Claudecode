@@ -70,7 +70,7 @@ Pantalla: pantalla.html. Las marcadas (auto) las comprobó scripts/revisar.js so
 - [navbar-no1] Barra de navegación, no se usa: Muchas secciones o con subniveles: usa Side navigation. → No aplica: son pocas secciones y no hay subniveles.
 - [navbar-no2] Barra de navegación, no se usa: Vistas dentro de una sección: usa Tab. → Aplicada: las vistas Resumen, Plantilla y Cortes van en pestañas, no en la barra.
 - [tab-r1] Pestañas: Van alineadas a la izquierda y debajo del título de su sección; nunca a la altura del título. → Cumple (auto): cada c-tabs va justo debajo de su título
-- [tab-r2] Pestañas: Siempre hay una pestaña seleccionada. → Aplicada: Resumen arranca seleccionada y el JS mantiene siempre una seleccionada.
+- [tab-r2] Pestañas: Siempre hay una pestaña seleccionada. → Aplicada: Resumen arranca seleccionada y el JS mantiene siempre una seleccionada; flechas, Inicio y Fin mueven la selección y solo la pestaña activa entra en el orden de tabulación.
 - [tab-r3] Pestañas: Etiquetas de una o dos palabras. → Aplicada: etiquetas de una palabra: Resumen, Plantilla y Cortes.
 - [tab-r4] Pestañas: Todas las pestañas llevan icono de 20 px de la iconografía del sistema, o ninguna. → Aplicada: ninguna pestaña lleva icono.
 - [tab-r5] Pestañas: Si no caben, la barra se desplaza en horizontal; no pasan a otra línea. → Aplicada: c-tabs del sistema se desplaza en horizontal si no caben.
@@ -87,7 +87,7 @@ Pantalla: pantalla.html. Las marcadas (auto) las comprobó scripts/revisar.js so
 - [search-bar-no1] Barra de búsqueda, no se usa: Para capturar un dato de formulario. → Aplicada: no se usa para capturar datos de formulario.
 - [search-bar-no2] Barra de búsqueda, no se usa: Para elegir de una lista cerrada: usa Combobox. → Aplicada: la elección de proyecto de destino usa combobox.
 - [table-r1] Tabla: Sin bordes verticales; filas separadas por línea inferior; encabezado con fondo. → Cumple (auto): todas las clases y estilos vienen del sistema o de faltantes declarados
-- [table-r2] Tabla: Texto a la izquierda, números a la derecha. → Aplicada: texto a la izquierda y cifras con is-num, con el encabezado alineado a la derecha.
+- [table-r2] Tabla: Texto a la izquierda, números a la derecha. → No aplica: choque con lo pedido, pendiente de decidir con la persona. Texto a la izquierda y cifras a la derecha (is-num) sí; el encabezado de las columnas numéricas queda a la izquierda porque el sistema empuja el icono de orden con margin-left:auto y no hay clase documentada para alinearlo a la derecha; hacerlo con estilo en línea rompe la regla de no fijar estilos.
 - [table-r3] Tabla: Las acciones por fila van en la última columna. → Aplicada: el ojo y el lápiz de cada fila van en la última columna «Acciones».
 - [table-r4] Tabla: Usa Table state para vacío, carga y error. → Aplicada: el estado vacío usa c-empty con «Limpiar filtros»; carga y error no aplican porque los datos están en la maqueta y no se consultan.
 - [table-no1] Tabla, no se usa: Pares de etiqueta y valor de un solo registro: usa Description list. → Aplicada: el detalle de un registro va en el panel lateral, no en tabla; los pares etiqueta y valor del panel van en texto simple.

@@ -1,0 +1,20 @@
+{
+  "tipo": "informe",
+  "informe": "a972e721014b1edd.md",
+  "informe_sha": "03030de31ba3f033428d85a11653bd819799ccc0d688e0d031500545e7763d32",
+  "html": "/home/user/Claudecode/sycapr-directivo/pantalla.html",
+  "html_sha": "a972e721014b1edd037e71c39e4de4254d1d4275795d1cc93fa0eb1ce477daec",
+  "bloqueantes": 7,
+  "ids": [
+    "tabs-sin-teclado",
+    "modal-sin-trampa-foco",
+    "error-campo-sin-vinculo",
+    "tabla-encabezado-numerico",
+    "estilo-en-linea",
+    "tablebox-mal-armado",
+    "reglas-falsas"
+  ],
+  "agent_id": "ab031bf72110cbd47",
+  "ts": "2026-12-18T00:16:22.866Z",
+  "firma": "0de6c6318ac4530e1f3e8fe37d38712cb671b56f6be8652df52c5a8fffc54a01"
+}

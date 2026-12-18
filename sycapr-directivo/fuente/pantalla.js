@@ -145,10 +145,10 @@
     var vis = rows.slice((T.page - 1) * per, T.page * per);
     var h = '<thead><tr>';
     T.cols.forEach(function (c) {
-      if (c.nosort) { h += '<th><span' + (c.num ? ' style="justify-content:flex-end"' : '') + '>' + c.t + '</span></th>'; return; }
-      h += '<th><button type="button" data-act="sort" data-tb="' + id + '" data-k="' + c.k + '"' + (c.num ? ' style="justify-content:flex-end"' : '') + '>' + c.t + P_ICO.sort + '</button></th>';
+      if (c.nosort) { h += '<th><span>' + c.t + '</span></th>'; return; }
+      h += '<th><button type="button" data-act="sort" data-tb="' + id + '" data-k="' + c.k + '">' + c.t + P_ICO.sort + '</button></th>';
     });
-    if (T.acciones) h += '<th style="width:96px"><span>Acciones</span></th>';
+    if (T.acciones) h += '<th><span>Acciones</span></th>';
     h += '</tr></thead><tbody>';
     var n = T.cols.length + (T.acciones ? 1 : 0);
     if (!rows.length) h += emptyRow(n);
@@ -312,11 +312,15 @@
   function marcar(id, msg) {
     var e = document.getElementById(id); var f = e && e.closest('.c-field'); if (!f) return;
     var h = $('.c-field__help span', f); if (!f.dataset.help) f.dataset.help = h.textContent;
+    h.id = 'ayuda-' + id; e.setAttribute('aria-invalid', 'true'); e.setAttribute('aria-describedby', h.id);
     f.classList.add('c-field--error'); h.textContent = msg;
   }
   function limpiarError(t) {
     var f = t.closest && t.closest('.c-field');
-    if (f && f.classList.contains('c-field--error')) { f.classList.remove('c-field--error'); $('.c-field__help span', f).textContent = f.dataset.help || ''; }
+    if (f && f.classList.contains('c-field--error')) {
+      f.classList.remove('c-field--error'); $('.c-field__help span', f).textContent = f.dataset.help || '';
+      t.removeAttribute('aria-invalid'); t.removeAttribute('aria-describedby');
+    }
   }
   function errEdicion() {
     var c = cambios(); var sens = c.est || c.fin || c.av; var av = valor('e-av');
@@ -336,8 +340,19 @@
     ['v-main', 'v-edit', 'v-mover'].forEach(function (i) { document.getElementById(i).hidden = i !== v; });
     window.scrollTo(0, 0);
   }
-  function abrir(id) { var e = document.getElementById(id); e.hidden = false; var b = $('.c-ghost', e); if (b) b.focus(); }
-  function cerrar(id) { document.getElementById(id).hidden = true; }
+  var ORIGEN = {};
+  function abrir(id) { var e = document.getElementById(id); ORIGEN[id] = document.activeElement; e.hidden = false; var b = $('.c-ghost', e); if (b) b.focus(); }
+  function cerrar(id) {
+    var e = document.getElementById(id); e.hidden = true;
+    var o = ORIGEN[id]; ORIGEN[id] = null; if (o && o.isConnected && !o.closest('[hidden]')) o.focus();
+  }
+  function cerrarVeil(v) { if (v.id) cerrar(v.id); else v.hidden = true; }
+  function activarTab(b) {
+    $$('.c-tab').forEach(function (x) { var s = x === b; x.setAttribute('aria-selected', String(s)); x.tabIndex = s ? 0 : -1; });
+    ['resumen', 'plantilla', 'cortes'].forEach(function (k) { document.getElementById('p-' + k).hidden = k !== b.dataset.t; });
+    document.getElementById('barra-main').hidden = b.dataset.t === 'plantilla';
+    b.focus();
+  }
 
   function toast(k, titulo, texto) {
     var c = { ok: ['c-alert--ok', P_ICO.okc], info: ['c-alert--info', P_ICO.infoc], warn: ['c-alert--warn', P_ICO.warn] }[k];
@@ -500,12 +515,11 @@
       cerrarPops(p); p.hidden = !abre; pop.setAttribute('aria-expanded', String(abre)); return;
     }
     if (!t.closest('.c-pop')) cerrarPops(null);
-    if (t.classList && t.classList.contains('c-veil')) { t.hidden = true; return; }
+    if (t.classList && t.classList.contains('c-veil')) { cerrarVeil(t); return; }
     var a = t.closest('[data-act]'); if (!a) return;
     var act = a.dataset.act;
     if (act === 'tab') {
-      $$('.c-tab').forEach(function (b) { var s = b === a; b.setAttribute('aria-selected', String(s)); b.tabIndex = s ? 0 : -1; });
-      ['resumen', 'plantilla', 'cortes'].forEach(function (k) { document.getElementById('p-' + k).hidden = k !== a.dataset.t; });
+      activarTab(a);
     } else if (act === 'press') {
       S.filtros[a.dataset.f] = !S.filtros[a.dataset.f]; a.setAttribute('aria-pressed', String(S.filtros[a.dataset.f])); TB.tabla_proy.page = 1; renderTabla('tabla_proy');
     } else if (act === 'sort') {
@@ -514,7 +528,7 @@
       var T2 = TB[a.dataset.tb]; var n = T2.page;
       T2.page = a.dataset.p === 'prev' ? Math.max(1, n - 1) : a.dataset.p === 'next' ? n + 1 : +a.dataset.p; renderTabla(a.dataset.tb);
     } else if (act === 'ver') { drawer(a.dataset.tipo, a.dataset.id); }
-    else if (act === 'close') { var v = a.closest('.c-veil'); if (v) v.hidden = true; }
+    else if (act === 'close') { var v = a.closest('.c-veil'); if (v) cerrarVeil(v); }
     else if (act === 'bitacora') { bitacoraModal(null); }
     else if (act === 'bitacora-p') { bitacoraModal(S.sel || S.cur); }
     else if (act === 'editar') { editar(a.dataset.id); }
@@ -582,6 +596,25 @@
   });
 
   document.addEventListener('keydown', function (ev) {
+    var tb = ev.target.closest && ev.target.closest('.c-tab');
+    if (tb && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(ev.key) >= 0) {
+      var ts = $$('.c-tab'); var i = ts.indexOf(tb);
+      i = ev.key === 'Home' ? 0 : ev.key === 'End' ? ts.length - 1 : (i + (ev.key === 'ArrowRight' ? 1 : -1) + ts.length) % ts.length;
+      ev.preventDefault(); activarTab(ts[i]); return;
+    }
+    if (ev.key === 'Tab') {
+      var ab = $$('.c-veil').filter(function (v) { return !v.hidden; }).pop();
+      if (ab) {
+        var f = $$('button, input, textarea, [href]', ab).filter(function (x) { return !x.disabled && !x.closest('[hidden]') && x.tabIndex >= 0; });
+        if (f.length) {
+          var first = f[0], last = f[f.length - 1];
+          if (!ab.contains(document.activeElement)) { ev.preventDefault(); first.focus(); }
+          else if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+          else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+        }
+      }
+      return;
+    }
     if (ev.key !== 'Escape' && ev.key !== 'Esc') return;
     var abiertos = $$('.c-pop').filter(function (p) { return !p.hidden; });
     if (abiertos.length) { cerrarPops(null); return; }

@@ -8,49 +8,31 @@
   </div>
   <h2>Seguimiento</h2>
   <div class="c-tabs" role="tablist">
-    <button class="c-tab" role="tab" type="button" aria-selected="true" tabindex="0" data-act="tab" data-t="resumen">Resumen</button>
-    <button class="c-tab" role="tab" type="button" aria-selected="false" tabindex="-1" data-act="tab" data-t="plantilla">Plantilla</button>
-    <button class="c-tab" role="tab" type="button" aria-selected="false" tabindex="-1" data-act="tab" data-t="cortes">Cortes</button>
+    <button class="c-tab" role="tab" type="button" id="tb-resumen" aria-controls="p-resumen" aria-selected="true" tabindex="0" data-act="tab" data-t="resumen">Resumen</button>
+    <button class="c-tab" role="tab" type="button" id="tb-plantilla" aria-controls="p-plantilla" aria-selected="false" tabindex="-1" data-act="tab" data-t="plantilla">Plantilla</button>
+    <button class="c-tab" role="tab" type="button" id="tb-cortes" aria-controls="p-cortes" aria-selected="false" tabindex="-1" data-act="tab" data-t="cortes">Cortes</button>
   </div>
 
-  <div id="p-resumen" role="tabpanel">
-    <div class="c-tablebox">
-      <div class="c-tablebox__title">Salud del portafolio</div>
-      <table class="c-table" id="tabla_salud"></table>
-      <div class="c-tablebox__title">Direcciones por porcentaje de atraso</div>
-      <table class="c-table" id="tabla_dir"></table>
-      <div class="c-tablebox__foot" id="pg-dir"></div>
-      <div class="c-tablebox__title">Proyectos</div>
-      <div class="c-tablebox__title" id="chips-proy"></div>
-      <table class="c-table" id="tabla_proy"></table>
-      <div class="c-tablebox__foot" id="pg-proy"></div>
-    </div>
+  <div id="p-resumen" role="tabpanel" aria-labelledby="tb-resumen">
+    <div class="c-tablebox"><div class="c-tablebox__title">Salud del portafolio</div><table class="c-table" id="tabla_salud"></table></div>
+    <div class="c-tablebox"><div class="c-tablebox__title">Direcciones por porcentaje de atraso</div><table class="c-table" id="tabla_dir"></table><div class="c-tablebox__foot" id="pg-dir"></div></div>
+    <div id="chips-proy"></div>
+    <div class="c-tablebox"><div class="c-tablebox__title">Proyectos</div><table class="c-table" id="tabla_proy"></table><div class="c-tablebox__foot" id="pg-proy"></div></div>
   </div>
 
-  <div id="p-plantilla" role="tabpanel" hidden>
-    <div class="c-tablebox">
-      <div class="c-tablebox__title">Capacidad</div>
-      <table class="c-table" id="tabla_cap"></table>
-      <div class="c-tablebox__title">Personas sobreasignadas</div>
-      <table class="c-table" id="tabla_sobre"></table>
-      <div class="c-tablebox__foot" id="pg-sobre"></div>
-      <div class="c-tablebox__title">Personas con holgura</div>
-      <table class="c-table" id="tabla_holg"></table>
-      <div class="c-tablebox__foot" id="pg-holg"></div>
-    </div>
+  <div id="p-plantilla" role="tabpanel" aria-labelledby="tb-plantilla" hidden>
+    <div class="c-tablebox"><div class="c-tablebox__title">Capacidad</div><table class="c-table" id="tabla_cap"></table></div>
+    <div class="c-tablebox"><div class="c-tablebox__title">Personas sobreasignadas</div><table class="c-table" id="tabla_sobre"></table><div class="c-tablebox__foot" id="pg-sobre"></div></div>
+    <div class="c-tablebox"><div class="c-tablebox__title">Personas con holgura</div><table class="c-table" id="tabla_holg"></table><div class="c-tablebox__foot" id="pg-holg"></div></div>
   </div>
 
-  <div id="p-cortes" role="tabpanel" hidden>
-    <div class="c-tablebox">
-      <div class="c-tablebox__title">Cortes fijados</div>
-      <table class="c-table" id="tabla_cortes"></table>
-      <div class="c-tablebox__title">Comparación de cortes</div>
-      <div class="c-tablebox__title" id="sel-cortes"></div>
-      <table class="c-table" id="tabla_comp"></table>
-    </div>
+  <div id="p-cortes" role="tabpanel" aria-labelledby="tb-cortes" hidden>
+    <div class="c-tablebox"><div class="c-tablebox__title">Cortes fijados</div><table class="c-table" id="tabla_cortes"></table></div>
+    <div id="sel-cortes"></div>
+    <div class="c-tablebox"><div class="c-tablebox__title">Comparación de cortes</div><table class="c-table" id="tabla_comp"></table></div>
   </div>
 
-  <div class="r-barra-fija"><div class="c-form__bar"><span class="c-rel">
+  <div class="r-barra-fija" id="barra-main"><div class="c-form__bar"><span class="c-rel">
     <button class="c-btn c-btn--outlined" type="button" data-act="exportar">Exportar</button>
     <button class="c-btn c-btn--filled" type="button" data-act="corte">Fijar corte</button>
   </span></div></div>
