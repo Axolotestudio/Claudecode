@@ -1,0 +1,12 @@
+{
+  "tipo": "informe",
+  "informe": "086858538ce2c614.md",
+  "informe_sha": "18c441820bb901e3a2ea467f303e7365744f9b01338e508a55b238c92de6ac5c",
+  "html": "/home/user/Claudecode/sycapr-directivo/pantalla.html",
+  "html_sha": "086858538ce2c614eb97f424834be4eae4337d0d545e5322cbd6d4e2efcd3891",
+  "bloqueantes": 0,
+  "ids": [],
+  "agent_id": "ad9e710c01e70751b",
+  "ts": "2026-12-18T16:32:03.092Z",
+  "firma": "bca0c7a6c0ea71ce246012647e6b403c37c32c0e6a50601516a739dd6564b1a4"
+}

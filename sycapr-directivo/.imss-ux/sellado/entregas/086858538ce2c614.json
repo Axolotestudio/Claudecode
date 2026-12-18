@@ -1,0 +1,10 @@
+{
+  "tipo": "entrega",
+  "html": "/home/user/Claudecode/sycapr-directivo/pantalla.html",
+  "html_sha": "086858538ce2c614eb97f424834be4eae4337d0d545e5322cbd6d4e2efcd3891",
+  "informe": "086858538ce2c614.md",
+  "excepciones": [],
+  "regresion": "pasó",
+  "ts": "2026-12-18T16:33:04.176Z",
+  "firma": "2fdc6ca85ad092c494350950a085d650fbae6c0e4724278bafc046f61eb87ae0"
+}
