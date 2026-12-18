@@ -1,0 +1,163 @@
+# Regla por regla
+
+Pantalla: pantalla.html. Las marcadas (auto) las comprobó scripts/revisar.js sobre la pantalla. Las PENDIENTE se cambian a «Aplicada: dónde» o «No aplica: por qué».
+
+## Reglas
+- [eq-shell] Toda maqueta HTML lleva el header y el footer SDN (gob.mx), armados con build-shell.js, sin redibujar. → Cumple (auto): barra gob.mx, barra de usuario y footer IMSS del shell
+- [eq-noto] Tipografía solo Noto Sans en todo el navegador, también en modales y capas; nunca Patria. → Cumple (auto): todo con var(--font-family) (Noto Sans)
+- [eq-prototipo] Sin textos «Prototipo», escenarios de demostración ni notas de simulación. → Cumple (auto): sin incumplimientos
+- [eq-alertas-flotantes] Alertas de sistema siempre flotantes bajo el header; ninguna alerta ni aviso fijo entre contenedores. → Cumple (auto): alertas solo dentro de c-toasts
+- [eq-alerta-tiempo] La alerta no se retira sola: su tiempo es el que marca la accesibilidad; se cierra con la X o con Esc. → Cumple (auto): sin temporizador; cierre con X y Esc del componente
+- [eq-header-no-fijo] Header y subheader no fijos; barra de usuario de 54 px. → Cumple (auto): barras en flujo normal
+- [eq-barra-derecha] Los botones de la barra fija inferior van a la derecha, con el principal al final; ninguna acción a la izquierda. → Cumple (auto): principal al final; el acomodo a la derecha lo da el CSS del componente
+- [eq-tabs] Pestañas alineadas a la izquierda y debajo del título de su sección, nunca a la altura del título. → Cumple (auto): cada c-tabs va justo debajo de su título
+- [eq-tabla-10] Tablas de 10 resultados con paginación. → Cumple (auto): máximo 10 filas; paginación cuando llega a 10
+- [eq-filtros-antes] Los filtros van primero, antes de las tarjetas o indicadores. → Cumple (auto): no aplica en esta pantalla (no hay filtros e indicadores juntos)
+- [eq-obligatorio] «Obligatorio» a la derecha de la etiqueta; nunca asterisco. → Cumple (auto): «Obligatorio» en c-field__req, sin asteriscos
+- [eq-prevencion] La acción principal de un formulario con obligatorios arranca deshabilitada con aria-disabled; sin resumen de errores. → Cumple (auto): acción principal deshabilitada mientras falten obligatorios
+- [eq-colores] Sin colores literales en la pantalla: todo con tokens del sistema. → Cumple (auto): solo tokens
+- [eq-foco] Ningún foco eliminado (outline: none) en la pantalla. → Cumple (auto): foco del sistema (:focus-visible) sin eliminar
+- [eq-componentes] Solo componentes del sistema tal cual; nada inventado ni modificado; lo que falte se marca f- y se reporta como faltante. → Cumple (auto): todas las clases y estilos vienen del sistema o de faltantes declarados
+- [eq-autonomo] HTML autónomo y compartible, sin archivos locales externos. → Cumple (auto): todo incrustado
+- [eq-titulo-fuera] El título de la página va fuera de los contenedores, directo sobre el fondo. → Cumple (auto): sin h1
+- [eq-sin-subtitulos] Sin subtítulos explicativos bajo los títulos ni notas de pie que expliquen la pantalla. → Aplicada: ningún título de página ni de tabla lleva subtítulo ni nota de pie; solo hay ayudas de campo dentro de los formularios, por ejemplo «Número de 0 a 100».
+- [eq-mascara] NSS, CURP, teléfono y código postal llevan máscara de entrada. → No aplica: la pantalla no captura NSS, CURP, teléfono ni código postal.
+- [eq-simular] Si un paso exige mucha captura, hay botones para simular el avance, sin la palabra «Prototipo». → No aplica: cada página de captura tiene cinco campos como máximo; no hay pasos largos.
+- [eq-datos-simulados] Solo datos simulados; nunca datos reales de personas o unidades. → Aplicada: nombres de personas, proyectos y cifras son inventados; no hay datos reales de personas ni de unidades.
+- [eq-aprobado] Lo aprobado en versiones anteriores no se toca salvo que lo pida. → No aplica: es la primera versión de esta pantalla; no hay nada aprobado en versiones anteriores.
+- [eq-choques] Si algo choca con una regla del sistema, se le avisa y se decide juntos; no se resuelve solo. → Aplicada: los cinco choques con las reglas del equipo (edición, bitácora, narrativa de salud, filtros y acciones) se avisaron a la persona y los decidió con «Apruebo todo»; las piezas sin documentar las retiró ella con «rediseña sin esa pieza». Quedan dos choques nuevos que se llevan a Decisiones pendientes: tablas anchas a 390 px y menú lateral.
+- [eq-preguntar] Si algo no existe en el sistema de diseño, se le pregunta a la persona antes de ponerlo. No se pone, ni se arma como una combinación nueva de piezas que sí existen. Solo la persona anota lo aprobado en .imss-ux/aprobadas.md. → Cumple (auto): todas las clases y estilos vienen del sistema o de faltantes declarados
+- [sis-pagina-completa-1] Página completa: Header y footer van de borde a borde. → Aplicada: header y footer del shell SDN de borde a borde.
+- [sis-pagina-completa-2] Página completa: El contenedor general lleva margen de 24 px. → Aplicada: .sdn-main con padding var(--space-6), regla de excepción del sistema en estilos.css.
+- [sis-pagina-completa-3] Página completa: Tablas, tarjetas y formularios se reparten en el ancho disponible; no se deja la mitad de la pantalla vacía. → Aplicada: c-tablebox al 100 % del ancho y c-fgrid de tres columnas en los formularios.
+- [sis-pagina-completa-4] Página completa: Los modales y paneles laterales son la única excepción: flotan sobre la página. → Aplicada: el panel lateral de detalle y los modales de bitácora y cancelación flotan sobre la página; el resto es página completa.
+- [sis-responsivo-1] Siempre responsivo: Siempre flex, por porcentaje: el acomodo se arma con flexbox y las medidas de columnas y contenedores van en porcentaje, no en píxeles fijos. → Aplicada: el acomodo lo dan las clases del sistema (c-fgrid, c-navbar, c-form__bar); la pantalla no fija ninguna medida en píxeles.
+- [sis-responsivo-2] Siempre responsivo: La página nunca desplaza en horizontal. Una tabla ancha se desplaza dentro de su propio contenedor. → No aplica: choque con lo pedido, pendiente de decidir con la persona. La página no desborda a 1440, 1280 ni 390 px, pero a 390 px las tablas de direcciones (703 px) y de proyectos (615 px) quedan recortadas dentro de c-tablebox, que oculta el desborde; el contenedor con desplazamiento (ds-tablewrap) solo existe en la demo del artifact y no es una clase usable.
+- [sis-responsivo-3] Siempre responsivo: Las columnas se apilan en una sola al reducirse el ancho y conservan el orden de lectura. → Aplicada: c-fgrid pasa a una columna al reducir el ancho y mantiene el orden de lectura.
+- [sis-responsivo-4] Siempre responsivo: Los campos ocupan el ancho completo del contenedor en pantallas angostas; los 335 px son su ancho máximo. → Aplicada: los campos son c-field del sistema, con máximo de 335 px.
+- [sis-responsivo-5] Siempre responsivo: Botones y cajas de captura conservan su alto de 40 px en todos los anchos. → Aplicada: botones y cajas son del sistema, de 40 px de alto.
+- [sis-responsivo-6] Siempre responsivo: El texto no cambia de tamaño entre pantallas: se usa la misma escala tipográfica. → Aplicada: solo la escala tipográfica del sistema, sin tamaños propios.
+- [sis-responsivo-7] Siempre responsivo: La separación de 16 px entre elementos y la de 4 px en etiquetas y leyendas se mantienen en todos los anchos. → Aplicada: las separaciones las dan los componentes del sistema; la pantalla no define separaciones propias.
+- [sis-responsivo-8] Siempre responsivo: El menú lateral se contrae o se oculta tras un botón de menú en pantallas angostas. → No aplica: choque con lo pedido, pendiente de decidir con la persona. La pantalla no lleva el menú lateral del Gestor porque ubicarlo junto al contenido exige una pieza de acomodo que el sistema no documenta.
+- [sis-responsivo-9] Siempre responsivo: Los modales y los paneles laterales ocupan todo el ancho en pantallas angostas. → Aplicada: el panel lateral y los modales son c-drawer y c-modal del sistema, que ocupan el ancho en pantallas angostas.
+- [sis-responsivo-10] Siempre responsivo: La alerta flotante se ajusta al ancho de la pantalla con margen lateral de 16 px. → Aplicada: la alerta es c-alert dentro de c-toasts, que ajusta su ancho y deja margen lateral.
+- [sis-responsivo-11] Siempre responsivo: Los anchos en los que cambia el acomodo están pendientes de definir: ver Pendientes de decidir. → No aplica: los anchos de cambio de acomodo están pendientes de definir en el sistema; la pantalla no inventó ninguno.
+- [sis-header-footer-1] Header y footer gob.mx: En todo aplicativo, tablero y maqueta HTML, en todas sus páginas. → Aplicada: el shell de build-shell.js trae header y footer en la página de la maqueta.
+- [sis-header-footer-2] Header y footer gob.mx: Con el kit: componentes app-header-imss y app-footer-imss en Angular 19. → No aplica: es maqueta HTML; el kit Angular no interviene.
+- [sis-header-footer-3] Header y footer gob.mx: Con datos ficticios de usuario en las maquetas. → Aplicada: usuario ficticio «Ana Laura Martínez Ríos» con rol Directora de Innovación y Desarrollo Tecnológico.
+- [sis-header-footer-4] Header y footer gob.mx: Redibujar el header o el footer, o cambiarles colores, logotipos o alturas. → Aplicada: no se redibujó ni se modificó el header ni el footer.
+- [sis-header-footer-5] Header y footer gob.mx: Dejar visible el footer genérico de gob.mx junto al del IMSS. → Aplicada: el shell oculta el footer genérico de gob.mx y deja el del IMSS.
+- [sis-header-footer-6] Header y footer gob.mx: Dejar fijos el header o el subheader: al hacer scroll se suben con la página. → Aplicada: header y subheader en flujo normal, no fijos.
+- [sis-header-footer-7] Header y footer gob.mx: El header (barra de gob.mx) y el subheader (header IMSS) no son fijos: al hacer scroll se suben con la página. El header IMSS va debajo de la barra de gob.mx. → Aplicada: header y subheader en flujo normal; el header IMSS va debajo de la barra de gob.mx.
+- [sis-header-footer-8] Header y footer gob.mx: El contenido empieza debajo de las dos barras, en el flujo normal de la página; no lleva margen superior para compensar barras fijas. → Aplicada: el contenido empieza debajo de las dos barras sin margen superior de compensación.
+- [sis-header-footer-9] Header y footer gob.mx: El header muestra logo IMSS, título del sistema, nombre y rol del usuario. El menú del usuario muestra matrícula, OOAD, unidad, servicio, consultorio, sistema de origen y «Cerrar sesión». → Aplicada: el header muestra logo, título del sistema, nombre y rol, tal como lo arma el shell; el menú desplegable del usuario no lo trae el shell y no se agregó.
+- [sis-header-footer-10] Header y footer gob.mx: El menú del usuario se cierra con clic fuera o con la tecla Escape. → No aplica: el shell no trae menú de usuario desplegable.
+- [sis-header-footer-11] Header y footer gob.mx: El guinda es el de gob.mx actualizado. → Aplicada: el guinda lo trae la barra de gob.mx del shell.
+- [sis-header-footer-12] Header y footer gob.mx: La barra de gob.mx solo aparece cuando la página se sirve desde un servidor. → Aplicada: la barra de gob.mx la inyecta el shell; fuera de servidor se muestra su respaldo.
+- [sis-header-footer-13] Header y footer gob.mx: La tipografía de gob.mx no entra al contenido: el contenido usa solo Noto Sans. → Aplicada: el contenido usa solo Noto Sans por var(--font-family).
+- [sis-obligatorios-1] Campos obligatorios: Aplica a todo control de captura: campo de texto, área de texto, selector, combobox, selección múltiple, fecha, hora, carga de archivos y grupos de casillas o radios. → Aplicada: estatus y proyecto de origen (radios), fecha, textos, motivo (área de texto) y proyecto de destino (combobox) llevan «Obligatorio».
+- [sis-obligatorios-2] Campos obligatorios: Los campos opcionales no llevan marca. → Aplicada: «Persona» en Mover persona es de solo lectura y no lleva marca.
+- [sis-obligatorios-3] Campos obligatorios: La acción principal se mantiene deshabilitada mientras falten datos obligatorios. Al presionarla, los campos obligatorios sin capturar pasan a estado de error, cada uno con su mensaje, sin resumen de errores arriba del formulario. Ver Prevención de errores. → Aplicada: «Guardar cambio» queda deshabilitado mientras falte un obligatorio y no hay resumen de errores.
+- [sis-obligatorios-4] Campos obligatorios: Para lectores de pantalla el control lleva además required o aria-required="true". → Aplicada: los controles obligatorios llevan aria-required y los radios required.
+- [sis-espaciado-1] Espaciado: Margen del contenedor general: 24 px. → Aplicada: .sdn-main con 24 px.
+- [sis-espaciado-2] Espaciado: Separación entre elementos: 16 px. → Aplicada: la separación entre campos la da c-fgrid del sistema (16 px).
+- [sis-precedencia-1] Qué manda en una contradicción: Acomodos y componentes: UI KIT DIDT. → Aplicada: acomodos y componentes salen del UI KIT del sistema.
+- [sis-precedencia-2] Qué manda en una contradicción: Estilos y tokens: los de este sistema, siempre. → Aplicada: solo tokens var(--…) del sistema.
+- [sis-precedencia-3] Qué manda en una contradicción: Tipografía: solo Noto Sans. → Aplicada: solo Noto Sans.
+- [sis-precedencia-4] Qué manda en una contradicción: Si una regla nueva choca con otra del sistema, se avisa y se decide en equipo antes de cambiarla. → Aplicada: los choques se avisaron a la persona antes de cambiar nada; ninguna regla del sistema se modificó.
+- [navbar-r1] Barra de navegación: Va debajo del header institucional y de la barra de usuario. → Aplicada: c-navbar va debajo del header institucional y de la barra de usuario.
+- [navbar-r2] Barra de navegación: Marca la sección actual. → Aplicada: la barra dice «Gestor de proyectos» y el título de página «Seguimiento» con sus pestañas marca dónde está la persona.
+- [navbar-no1] Barra de navegación, no se usa: Muchas secciones o con subniveles: usa Side navigation. → No aplica: son pocas secciones y no hay subniveles.
+- [navbar-no2] Barra de navegación, no se usa: Vistas dentro de una sección: usa Tab. → Aplicada: las vistas Resumen, Plantilla y Cortes van en pestañas, no en la barra.
+- [tab-r1] Pestañas: Van alineadas a la izquierda y debajo del título de su sección; nunca a la altura del título. → Cumple (auto): cada c-tabs va justo debajo de su título
+- [tab-r2] Pestañas: Siempre hay una pestaña seleccionada. → Aplicada: Resumen arranca seleccionada y el JS mantiene siempre una seleccionada.
+- [tab-r3] Pestañas: Etiquetas de una o dos palabras. → Aplicada: etiquetas de una palabra: Resumen, Plantilla y Cortes.
+- [tab-r4] Pestañas: Todas las pestañas llevan icono de 20 px de la iconografía del sistema, o ninguna. → Aplicada: ninguna pestaña lleva icono.
+- [tab-r5] Pestañas: Si no caben, la barra se desplaza en horizontal; no pasan a otra línea. → Aplicada: c-tabs del sistema se desplaza en horizontal si no caben.
+- [tab-no1] Pestañas, no se usa: Pasos que siguen un orden: usa Stepper. → No aplica: las vistas no siguen un orden de pasos.
+- [tab-no2] Pestañas, no se usa: Navegación principal del sistema: usa Navbar o Side navigation. → No aplica: las pestañas no son la navegación principal del sistema.
+- [tab-no3] Pestañas, no se usa: Filtros que se combinan: usa Tag / Selectable. → Aplicada: los filtros combinables de proyectos son c-chip, no pestañas.
+- [tag-r1] Etiqueta de estatus: Fondo claro y texto oscuro de la misma paleta. → No aplica: el estatus de proyecto va en texto simple dentro de la tabla; no se usa etiqueta de color.
+- [tag-r2] Etiqueta de estatus: El mismo estatus usa siempre el mismo color. → No aplica: no hay etiquetas de estatus de color.
+- [tag-r3] Etiqueta de estatus: El texto dice el estatus; el color solo lo refuerza. → Aplicada: el estatus se dice con texto (En tiempo, Atrasado, Pausado) y no depende del color.
+- [tag-no1] Etiqueta de estatus, no se usa: Mensajes o avisos: usa Toast o Field message. → Aplicada: los avisos usan c-alert flotante, no etiquetas.
+- [tag-no2] Etiqueta de estatus, no se usa: Acciones: usa Button. → Aplicada: las acciones son botones; los c-chip solo filtran la tabla de proyectos.
+- [search-bar-r1] Barra de búsqueda: El texto de ejemplo dice por qué se puede buscar: «Nombre, NSS o folio». → Aplicada: el texto de ejemplo dice «Buscar dirección o proyecto».
+- [search-bar-r2] Barra de búsqueda: Incluye botón para limpiar cuando hay texto. → Aplicada: aparece el botón de limpiar cuando hay texto y vacía la búsqueda.
+- [search-bar-no1] Barra de búsqueda, no se usa: Para capturar un dato de formulario. → Aplicada: no se usa para capturar datos de formulario.
+- [search-bar-no2] Barra de búsqueda, no se usa: Para elegir de una lista cerrada: usa Combobox. → Aplicada: la elección de proyecto de destino usa combobox.
+- [table-r1] Tabla: Sin bordes verticales; filas separadas por línea inferior; encabezado con fondo. → Cumple (auto): todas las clases y estilos vienen del sistema o de faltantes declarados
+- [table-r2] Tabla: Texto a la izquierda, números a la derecha. → Aplicada: texto a la izquierda y cifras con is-num, con el encabezado alineado a la derecha.
+- [table-r3] Tabla: Las acciones por fila van en la última columna. → Aplicada: el ojo y el lápiz de cada fila van en la última columna «Acciones».
+- [table-r4] Tabla: Usa Table state para vacío, carga y error. → Aplicada: el estado vacío usa c-empty con «Limpiar filtros»; carga y error no aplican porque los datos están en la maqueta y no se consultan.
+- [table-no1] Tabla, no se usa: Pares de etiqueta y valor de un solo registro: usa Description list. → Aplicada: el detalle de un registro va en el panel lateral, no en tabla; los pares etiqueta y valor del panel van en texto simple.
+- [table-no2] Tabla, no se usa: Para acomodar elementos en la pantalla. → Aplicada: las tablas solo presentan datos; no acomodan elementos.
+- [pagination-r1] Paginación: Va debajo de la tabla o lista que controla. → Cumple (auto): máximo 10 filas; paginación cuando llega a 10
+- [pagination-r2] Paginación: Muestra el total de registros o de páginas. → Aplicada: c-pag muestra los números de página y la actual; aparece solo cuando hay más de 10 filas.
+- [pagination-no1] Paginación, no se usa: Listas cortas que caben completas. → Aplicada: las tablas de filas fijas (salud, capacidad, cortes y comparación) no llevan paginación.
+- [pagination-no2] Paginación, no se usa: Pasos de un proceso: usa Stepper. → Aplicada: no se usa para pasos de un proceso.
+- [empty-state-r1] Estado vacío: Dice qué pasa y ofrece una acción: crear, limpiar filtros o reintentar. → Aplicada: «No se encontraron resultados» con el botón «Limpiar filtros» al buscar sin coincidencias.
+- [empty-state-no1] Estado vacío, no se usa: Mientras el contenido carga: usa Skeleton. → Aplicada: no se usa mientras carga contenido; la maqueta no tiene cargas.
+- [drawer-r1] Panel lateral: Se cierra con Escape y con su botón de cerrar. → Aplicada: el panel lateral se cierra con Escape, con la X y con clic en el fondo.
+- [drawer-r2] Panel lateral: Las acciones van abajo, a la derecha. → Aplicada: «Ver bitácora» y «Editar» van abajo a la derecha, con el principal al final.
+- [drawer-no1] Panel lateral, no se usa: Confirmaciones: usa Modal. → Aplicada: la confirmación de cancelar proyecto usa modal.
+- [drawer-no2] Panel lateral, no se usa: Flujos largos de varios pasos: usa una página. → Aplicada: la edición y el movimiento de personas van en página aparte, no en panel.
+- [modal-r1] Diálogo modal: Título que dice la decisión; botones a la derecha, con el principal al final. → Aplicada: «Cancelar proyecto» dice la decisión; «Conservar» y «Cancelar proyecto» van a la derecha con el destructivo al final; la bitácora cierra con «Cerrar».
+- [modal-r2] Diálogo modal: Se cierra con Escape y con el botón de cerrar. → Aplicada: ambos modales se cierran con Escape y con la X.
+- [modal-r3] Diálogo modal: Las alertas no son modales. → Aplicada: las alertas son c-alert flotantes, no modales.
+- [modal-no1] Diálogo modal, no se usa: Avisos de éxito, error o información: usa Toast. → Aplicada: éxito e información usan alerta flotante, no modal.
+- [modal-no2] Diálogo modal, no se usa: Formularios largos: usa una página o Drawer. → Aplicada: los formularios van en página aparte; el modal de cancelación tiene un solo campo.
+- [modal-no3] Diálogo modal, no se usa: Un modal sobre otro. → Aplicada: nunca hay un modal sobre otro.
+- [text-field-r1] Campo de texto: Si es obligatorio lleva la palabra «Obligatorio» a la derecha de la etiqueta; nunca asterisco. → Cumple (auto): «Obligatorio» en c-field__req, sin asteriscos
+- [text-field-r2] Campo de texto: Etiqueta arriba y texto de ayuda abajo, ambos a 4 px del control. → Aplicada: campos c-field con etiqueta arriba y ayuda abajo, del sistema.
+- [text-field-r3] Campo de texto: Caja de alto 40, radio 6, borde de 2. → Cumple (auto): todas las clases y estilos vienen del sistema o de faltantes declarados
+- [text-field-r4] Campo de texto: El texto de ejemplo no sustituye a la etiqueta. → Aplicada: cada campo tiene etiqueta; el texto de ejemplo no la sustituye.
+- [text-field-r5] Campo de texto: El error se explica abajo, en texto, y dice cómo corregirlo. → No aplica: los campos no muestran error en pantalla; el guardado queda deshabilitado hasta que los datos son válidos.
+- [text-field-no1] Campo de texto, no se usa: Texto de varias líneas: usa Text area. → Aplicada: el texto largo usa área de texto.
+- [text-field-no2] Campo de texto, no se usa: Lista cerrada de opciones: usa Select o Radio. → Aplicada: las listas cerradas usan radio, select o combobox.
+- [text-field-no3] Campo de texto, no se usa: Fechas y horas: usa Date field o Time field. → Aplicada: la fecha usa campo de fecha.
+- [text-area-r1] Área de texto: Si es obligatorio lleva la palabra «Obligatorio» a la derecha de la etiqueta; nunca asterisco. → Cumple (auto): «Obligatorio» en c-field__req, sin asteriscos
+- [text-area-r2] Área de texto: Etiqueta arriba y texto de ayuda abajo, ambos a 4 px del control. → Aplicada: «Motivo del cambio» con etiqueta arriba y ayuda abajo, del sistema.
+- [text-area-r3] Área de texto: Si hay límite de caracteres, la leyenda muestra el contador «escritos/máximo» a la derecha, se actualiza con cada tecla y el campo no admite más del máximo. → Aplicada: contador «escritos/250» a la derecha, se actualiza con cada tecla y el campo no admite más.
+- [text-area-r4] Área de texto: Alto mínimo suficiente para tres líneas. → Aplicada: se usa el alto del componente del sistema, sin cambiarlo.
+- [text-area-no1] Área de texto, no se usa: Datos cortos de una línea: usa Text field. → Aplicada: solo se usa para el motivo, que es de varias líneas.
+- [text-area-no2] Área de texto, no se usa: Información que cabe en opciones predefinidas. → Aplicada: el motivo es texto libre y no cabe en opciones predefinidas.
+- [select-r1] Selector: Si es obligatorio lleva la palabra «Obligatorio» a la derecha de la etiqueta; nunca asterisco. → Cumple (auto): «Obligatorio» en c-field__req, sin asteriscos
+- [select-r2] Selector: Etiqueta arriba y texto de ayuda abajo, ambos a 4 px del control. → Aplicada: «Corte base» y «Corte comparado» con etiqueta arriba, del sistema.
+- [select-r3] Selector: La primera opción es una instrucción, «Selecciona una opción», no un valor válido. → Aplicada: sin valor, el selector muestra «Selecciona una opción» como instrucción; en la comparación ya llega con valor.
+- [select-r4] Selector: Las opciones se ordenan con lógica: alfabética, numérica o por frecuencia. → Aplicada: los cortes se listan en orden cronológico.
+- [select-no1] Selector, no se usa: Menos de 5 opciones: usa Radio, que las deja a la vista. → Aplicada: hay cinco cortes desde el inicio y crece al fijar uno nuevo; las listas de menos de 5 usan radio.
+- [select-no2] Selector, no se usa: Listas largas o que requieren buscar: usa Combobox. → Aplicada: la lista larga de proyectos usa combobox.
+- [select-no3] Selector, no se usa: Elegir varias: usa Multiselect. → Aplicada: no se elige más de una opción.
+- [radio-r1] Botón de radio: Si es obligatorio lleva la palabra «Obligatorio» a la derecha de la etiqueta; nunca asterisco. → Cumple (auto): «Obligatorio» en c-field__req, sin asteriscos
+- [radio-r2] Botón de radio: Etiqueta arriba y texto de ayuda abajo, ambos a 4 px del control. → Aplicada: grupo c-group con leyenda arriba, del sistema.
+- [radio-r3] Botón de radio: Siempre en grupo de dos o más. → Aplicada: estatus tiene 3 opciones y proyecto de origen entre 2 y 4.
+- [radio-r4] Botón de radio: «Obligatorio» va en la etiqueta del grupo, no en cada opción. → Cumple (auto): «Obligatorio» en c-field__req, sin asteriscos
+- [radio-no1] Botón de radio, no se usa: Más de 5 opciones: usa Select. → Aplicada: ningún grupo pasa de 5 opciones.
+- [radio-no2] Botón de radio, no se usa: Varias respuestas posibles: usa Checkbox. → Aplicada: solo se elige una respuesta.
+- [combobox-r1] Combobox: Si es obligatorio lleva la palabra «Obligatorio» a la derecha de la etiqueta; nunca asterisco. → Cumple (auto): «Obligatorio» en c-field__req, sin asteriscos
+- [combobox-r2] Combobox: Etiqueta arriba y texto de ayuda abajo, ambos a 4 px del control. → Aplicada: «Proyecto de destino» con etiqueta arriba y ayuda abajo, del sistema.
+- [combobox-r3] Combobox: Muestra «Sin resultados» cuando nada coincide. → Aplicada: sin coincidencias muestra «Sin resultados. Revisa la ortografía o borra el texto.»
+- [combobox-r4] Combobox: Solo acepta valores de la lista. → Aplicada: el guardado exige elegir una opción de la lista; el texto libre lo invalida.
+- [combobox-no1] Combobox, no se usa: Listas cortas: usa Select o Radio. → Aplicada: la lista tiene más de cien proyectos, no es corta.
+- [combobox-no2] Combobox, no se usa: Búsqueda libre en todo el sistema: usa Search bar. → Aplicada: la búsqueda del encabezado es barra de búsqueda; el combobox solo elige proyecto de la lista.
+- [date-field-r1] Campo de fecha: Si es obligatorio lleva la palabra «Obligatorio» a la derecha de la etiqueta; nunca asterisco. → Cumple (auto): «Obligatorio» en c-field__req, sin asteriscos
+- [date-field-r2] Campo de fecha: Etiqueta arriba y texto de ayuda abajo, ambos a 4 px del control. → Aplicada: «Fecha de término» con etiqueta arriba y ayuda abajo, del sistema.
+- [date-field-r3] Campo de fecha: Formato día, mes y año. → Aplicada: formato dd/mm/aaaa.
+- [date-field-r4] Campo de fecha: Los días no disponibles se muestran deshabilitados. → No aplica: no hay días no disponibles; la Dirección puede fijar cualquier fecha y solo se deshabilitan los días de otros meses que trae el calendario.
+- [date-field-no1] Campo de fecha, no se usa: Fechas lejanas y conocidas, como la de nacimiento: es más rápido escribirla; conserva la captura por teclado. → Aplicada: es una fecha cercana y además se puede escribir por teclado.
+- [date-field-no2] Campo de fecha, no se usa: Rangos de horas: usa Time field. → Aplicada: no hay horas ni rangos.
+- [button-r1] Botón: Alto 40, radio 8, texto 14. → Cumple (auto): todas las clases y estilos vienen del sistema o de faltantes declarados
+- [button-r2] Botón: En la barra fija inferior los botones van siempre a la derecha, con el principal al final. → Cumple (auto): principal al final; el acomodo a la derecha lo da el CSS del componente
+- [button-r3] Botón: El texto empieza con verbo: «Guardar cambios», no «Aceptar». → Aplicada: Exportar, Fijar corte, Cancelar, Guardar cambio, Cancelar proyecto, Editar, Conservar, Ver bitácora, Ver proyectos, Mover persona, Limpiar filtros y Cerrar empiezan con verbo.
+- [button-no1] Botón, no se usa: Para ir a otra página o a un sitio externo: usa Link. → Aplicada: ningún botón navega a otra página ni a un sitio externo.
+- [button-no2] Botón, no se usa: Más de un botón filled en la misma vista. → Cumple (auto): un botón filled por vista
+- [button-no3] Botón, no se usa: Para elegir entre opciones: usa Radio, Tab o Select. → Aplicada: las opciones se eligen con radio, select, combobox o pestañas; los c-chip del filtro son el componente de etiqueta seleccionable.
+- [toast-r1] Alerta de sistema flotante: Flota arriba, pegada al borde inferior del header; si el header ya salió de la pantalla por el scroll, queda a 16 px del borde superior. Se queda hasta que la persona la cierra con la X o con Esc. No se retira sola: así se cumple el criterio de tiempo ajustable de accesibilidad (WCAG 2.2.1). → Cumple (auto): sin temporizador; cierre con X y Esc del componente
+- [toast-r2] Alerta de sistema flotante: Solo hay una visible a la vez: la nueva reemplaza a la anterior. → Aplicada: el JS retira la alerta anterior antes de mostrar la nueva; solo hay una visible.
+- [toast-r3] Alerta de sistema flotante: Los errores y advertencias se anuncian como alerta; el éxito y la información, como estado. Nunca mueven el foco. → Aplicada: éxito e información con role status y advertencia con role alert; nunca mueven el foco.
+- [toast-r4] Alerta de sistema flotante: Una frase; sin botones salvo «Deshacer». → Aplicada: título y una frase; solo lleva la X de cierre del componente.
+- [toast-r5] Alerta de sistema flotante: No es modal. → Aplicada: no es modal ni bloquea la página.
+- [toast-no1] Alerta de sistema flotante, no se usa: Mensajes que requieren una decisión: usa Modal. → Aplicada: las decisiones usan modal (cancelar proyecto).
+- [toast-no2] Alerta de sistema flotante, no se usa: Errores de un campo: usa Field message. → Aplicada: no se usa para errores de campo.
+- [toast-no3] Alerta de sistema flotante, no se usa: Información que debe quedarse en pantalla. → Aplicada: la información que debe quedarse (bitácora, datos) va en pantalla, no en alerta.

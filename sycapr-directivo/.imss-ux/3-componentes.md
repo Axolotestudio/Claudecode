@@ -2,7 +2,6 @@
 Artifact 5815e60a-a634-4a7d-a826-d3229b8aa43e, versión 1797545493-4cad.
 
 ## Inventario
-- side-navigation | c-side c-side__item c-side__ico c-side__txt c-side__tip c-side__chev c-side__group c-side__sub is-selected | menú lateral del Gestor, con Seguimiento seleccionado
 - navbar | c-navbar c-navbar__back c-navbar__sep c-navbar__title c-btn c-btn--text | título de página, botón regresar y botón Bitácora en el encabezado
 - tab | c-tabs c-tab | pestañas Resumen, Plantilla y Cortes
 - tag | c-chip | filtros de año cartera y estatus como etiquetas seleccionables
@@ -14,7 +13,9 @@ Artifact 5815e60a-a634-4a7d-a826-d3229b8aa43e, versión 1797545493-4cad.
 - modal | c-veil c-modal c-modal__head c-modal__body c-modal__foot c-ghost c-btn c-btn--outlined | bitácora
 - text-field | c-field c-field__label c-field__labels c-field__req c-field__box c-field__help | avance y textos del proyecto en la página de edición
 - text-area | c-field c-field--wide c-field__label c-field__labels c-field__req c-field__box c-field__help | Motivo del cambio
-- select | c-field c-field__label c-field__labels c-field__req c-field__box c-val is-ph c-pop c-opts c-opt | estatus y proyecto destino
+- select | c-field c-field__label c-field__labels c-field__req c-field__box c-val is-ph c-pop c-opts c-opt | corte base y corte comparado
+- radio | c-group c-radio c-lbl c-group__opts c-field__labels c-field__label c-field__req | estatus del proyecto y proyecto de origen
+- combobox | c-field c-field__label c-field__labels c-field__req c-field__box c-pop c-opts c-opt | proyecto de destino al mover una persona
 - date-field | c-field c-field__label c-field__labels c-field__req c-field__box c-pop c-cal c-cal__head c-cal__grid c-day c-ghost is-today is-out | fecha fin
 - button | c-btn c-btn--filled c-btn--outlined c-btn--text c-btn--error | acciones de la barra fija inferior y de las páginas
 - toast | c-alert c-alert--ok c-alert--info c-alert__ico c-alert__txt | confirmación al guardar y aviso al PM

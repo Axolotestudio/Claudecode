@@ -1,0 +1,113 @@
+<div id="v-main">
+  <div class="c-navbar">
+    <button class="c-navbar__back" type="button" aria-label="Regresar"><span><svg class="i i--16" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
+    <span class="c-navbar__sep"></span>
+    <span class="c-navbar__title">Gestor de proyectos</span>
+    <button class="c-btn c-btn--text" type="button" data-act="bitacora">Ver bitácora</button>
+    <div class="c-search"><input id="buscar" type="search" aria-label="Buscar dirección o proyecto" placeholder="Buscar dirección o proyecto" data-clearable><button class="c-ghost" type="button" data-act="clear" data-clear aria-label="Limpiar búsqueda" hidden><svg class="i i--20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="c-search__sep" data-clear hidden></span><button class="c-ghost" type="button" aria-label="Buscar"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button></div>
+  </div>
+  <h2>Seguimiento</h2>
+  <div class="c-tabs" role="tablist">
+    <button class="c-tab" role="tab" type="button" aria-selected="true" tabindex="0" data-act="tab" data-t="resumen">Resumen</button>
+    <button class="c-tab" role="tab" type="button" aria-selected="false" tabindex="-1" data-act="tab" data-t="plantilla">Plantilla</button>
+    <button class="c-tab" role="tab" type="button" aria-selected="false" tabindex="-1" data-act="tab" data-t="cortes">Cortes</button>
+  </div>
+
+  <div id="p-resumen" role="tabpanel">
+    <div class="c-tablebox">
+      <div class="c-tablebox__title">Salud del portafolio</div>
+      <table class="c-table" id="tabla_salud"></table>
+      <div class="c-tablebox__title">Direcciones por porcentaje de atraso</div>
+      <table class="c-table" id="tabla_dir"></table>
+      <div class="c-tablebox__foot" id="pg-dir"></div>
+      <div class="c-tablebox__title">Proyectos</div>
+      <div class="c-tablebox__title" id="chips-proy"></div>
+      <table class="c-table" id="tabla_proy"></table>
+      <div class="c-tablebox__foot" id="pg-proy"></div>
+    </div>
+  </div>
+
+  <div id="p-plantilla" role="tabpanel" hidden>
+    <div class="c-tablebox">
+      <div class="c-tablebox__title">Capacidad</div>
+      <table class="c-table" id="tabla_cap"></table>
+      <div class="c-tablebox__title">Personas sobreasignadas</div>
+      <table class="c-table" id="tabla_sobre"></table>
+      <div class="c-tablebox__foot" id="pg-sobre"></div>
+      <div class="c-tablebox__title">Personas con holgura</div>
+      <table class="c-table" id="tabla_holg"></table>
+      <div class="c-tablebox__foot" id="pg-holg"></div>
+    </div>
+  </div>
+
+  <div id="p-cortes" role="tabpanel" hidden>
+    <div class="c-tablebox">
+      <div class="c-tablebox__title">Cortes fijados</div>
+      <table class="c-table" id="tabla_cortes"></table>
+      <div class="c-tablebox__title">Comparación de cortes</div>
+      <div class="c-tablebox__title" id="sel-cortes"></div>
+      <table class="c-table" id="tabla_comp"></table>
+    </div>
+  </div>
+
+  <div class="r-barra-fija"><div class="c-form__bar"><span class="c-rel">
+    <button class="c-btn c-btn--outlined" type="button" data-act="exportar">Exportar</button>
+    <button class="c-btn c-btn--filled" type="button" data-act="corte">Fijar corte</button>
+  </span></div></div>
+</div>
+
+<div id="v-edit" hidden>
+  <div class="c-navbar">
+    <button class="c-navbar__back" type="button" aria-label="Regresar" data-act="volver"><span><svg class="i i--16" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
+    <span class="c-navbar__sep"></span>
+    <span class="c-navbar__title">Gestor de proyectos</span>
+    <button class="c-btn c-btn--text" type="button" data-act="bitacora-p">Ver bitácora</button>
+  </div>
+  <h2>Editar proyecto</h2>
+  <div class="c-fgrid" id="form-edit"></div>
+  <div class="r-barra-fija"><div class="c-form__bar"><span class="c-rel">
+    <button class="c-btn c-btn--error" type="button" data-act="cancelar-proy">Cancelar proyecto</button>
+    <button class="c-btn c-btn--outlined" type="button" data-act="volver">Cancelar</button>
+    <span class="c-rel"><button class="c-btn c-btn--filled" type="button" data-act="guardar" id="b-guardar" aria-disabled="true" aria-describedby="tip-guardar">Guardar cambio</button><span class="c-tip" role="tooltip" id="tip-guardar">Realiza un cambio para guardar</span></span>
+  </span></div></div>
+</div>
+
+<div id="v-mover" hidden>
+  <div class="c-navbar">
+    <button class="c-navbar__back" type="button" aria-label="Regresar" data-act="volver"><span><svg class="i i--16" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
+    <span class="c-navbar__sep"></span>
+    <span class="c-navbar__title">Gestor de proyectos</span>
+  </div>
+  <h2>Mover persona</h2>
+  <div class="c-fgrid" id="form-mover"></div>
+  <div class="r-barra-fija"><div class="c-form__bar"><span class="c-rel">
+    <button class="c-btn c-btn--outlined" type="button" data-act="volver">Cancelar</button>
+    <span class="c-rel"><button class="c-btn c-btn--filled" type="button" data-act="guardar-mov" id="b-mover" aria-disabled="true" aria-describedby="tip-mover">Guardar cambio</button><span class="c-tip" role="tooltip" id="tip-mover">Completa los datos obligatorios para continuar</span></span>
+  </span></div></div>
+</div>
+
+<div class="c-veil c-veil--right" id="drawer" hidden>
+  <div class="c-drawer" role="dialog" aria-modal="true" aria-label="Detalle">
+    <div class="c-modal__head"><span id="dr-titulo">Detalle</span><button class="c-ghost" type="button" data-act="close" aria-label="Cerrar"><svg class="i i--20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="c-modal__body" id="dr-cuerpo"></div>
+    <div class="c-modal__foot" id="dr-pie"></div>
+  </div>
+</div>
+
+<div class="c-veil" id="m-bitacora" hidden>
+  <div class="c-modal" role="dialog" aria-modal="true" aria-label="Bitácora">
+    <div class="c-modal__head"><span id="bit-titulo">Bitácora</span><button class="c-ghost" type="button" data-act="close" aria-label="Cerrar"><svg class="i i--20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="c-modal__body" id="bit-cuerpo"></div>
+    <div class="c-modal__foot"><button class="c-btn c-btn--outlined" type="button" data-act="close">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="c-veil" id="m-cancel" hidden>
+  <div class="c-modal" role="dialog" aria-modal="true" aria-label="Cancelar proyecto">
+    <div class="c-modal__head">Cancelar proyecto<button class="c-ghost" type="button" data-act="close" aria-label="Cerrar"><svg class="i i--20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="c-modal__body">
+      <div class="c-field c-field--wide"><div class="c-field__labels"><label class="c-field__label" for="cancel-motivo">Motivo de la cancelación</label><span class="c-field__req">Obligatorio</span></div><textarea class="c-field__box" maxlength="250" data-limit="250" id="cancel-motivo" placeholder="Escribe aquí"></textarea><div class="c-field__help"><span>El proyecto no se elimina; queda en estatus Cancelado</span><span data-count>0/250</span></div></div>
+    </div>
+    <div class="c-modal__foot"><button class="c-btn c-btn--outlined" type="button" data-act="close">Conservar</button><span class="c-rel"><button class="c-btn c-btn--error" type="button" data-act="confirmar-cancel" id="b-cancel" aria-disabled="true" aria-describedby="tip-cancel">Cancelar proyecto</button><span class="c-tip" role="tooltip" id="tip-cancel">Completa los datos obligatorios para continuar</span></span></div>
+  </div>
+</div>

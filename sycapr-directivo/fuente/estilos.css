@@ -1,0 +1,2 @@
+.sdn-main { padding: var(--space-6); }
+.r-barra-fija { position: sticky; bottom: 0; z-index: 10; background: var(--color-background); padding: var(--space-4) 0; }
